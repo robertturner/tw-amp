@@ -1,0 +1,391 @@
+
+#include <firmware_updater.h>
+#include <uart.h>
+#include <adc.h>
+#include "bmsCmdProc.h"
+#include "batMon.h"
+#include "params.h"
+
+static unsigned rxBuff1[BMS_PROC_RX_BUFF_LEN / 4], txBuff1[BMS_PROC_TX_BUFF_LEN / 4];
+
+static bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxDataLen);
+
+BmsSlave bmsNode0(&(Uart::Uart0), &(Uart::Uart1), slaveCmdProcess, BmsComms::TYPE_TWAMP, rxBuff1, sizeof(rxBuff1), txBuff1, sizeof(txBuff1));
+
+enum BmsCmds
+{
+	CMDS_START_READ_VOLTAGE = BmsProc::CMDS_RESET_ADDRESS + 0x10,
+	CMDS_GET_INCREMENTING_VAL,
+	CMDS_SET_INCREMENTING_VAL,
+	CMDS_GET_USER_DATA,
+	CMDS_GET_PARAM,
+	CMDS_SET_PARAM,
+	CMDS_GET_NUM_PARAMS,
+	CMDS_GET_VAR,
+	CMDS_GET_NUM_VARS,
+	CMDS_SET_BALANCE
+};
+
+enum BmsVars
+{
+	VARS_BATMON_BATV,
+	VARS_BATMON_FILTERED_V_REF,
+	VARS_V_REF,
+
+	VARS_END
+};
+
+
+static uint8_t incrementingVal = 0;
+
+bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxDataLen)
+{
+	uint8_t ourAddress = bmsComms->Parent()->DevAddress();
+	if (ourAddress == BMS_NO_ADDRESS)
+		return false;
+
+	unsigned destAddress = msg->dest;
+	BmsProc::CMDS command = (BmsProc::CMDS)msg->cmd;
+	unsigned msgId = msg->id;
+	unsigned src = msg->src;
+
+	bool isForward = command & BmsProc::CMDS_FORWARD;
+	if (isForward) // It's up to us to forward
+	{
+		if (destAddress > ourAddress)
+			bmsComms->RxForward(msg, rxDataLen);
+		command = (BmsProc::CMDS)(~BmsProc::CMDS_FORWARD & command);
+	}
+
+	if (IS_RESPONSE(msgId) || destAddress == BMS_NEXT_NODE || src != BMS_MASTER_ADDRESS)
+	{
+		return false;
+	}
+	else
+	{
+		bool successful = true;
+		BmsProc::wordAlignedByte_t *rxDataW = msg->data;
+		uint8_t *rxData = (uint8_t*)rxDataW;
+		switch ((int)command)
+		{
+		case CMDS_START_READ_VOLTAGE:
+			{
+				if (destAddress == BMS_BROADCAST)
+					return false;
+				if (rxDataLen != 1)
+				{
+					successful = false;
+					break;
+				}
+				for (int i = rxData[0]; i; --i)
+					BatMon::readVoltage();
+				unsigned v = BatMon::getFilteredV().RawVal;
+				bmsComms->RxRespond(src, command, msgId, (uint8_t*)&v, 2);
+			}
+			break;
+
+		case CMDS_GET_INCREMENTING_VAL:
+		case CMDS_SET_INCREMENTING_VAL:
+			{
+				unsigned expectLen = ((int)command == CMDS_GET_INCREMENTING_VAL) ? 0 : 1;
+				if (rxDataLen != expectLen)
+				{
+					successful = false;
+					break;
+				}
+				if ((int)command == CMDS_GET_INCREMENTING_VAL)
+				{
+					++incrementingVal;
+				}
+				else // CMDS_SET_INCREMENTING_VAL
+				{
+					incrementingVal = rxData[0];
+				}
+				if (destAddress != BMS_BROADCAST)
+					bmsComms->RxRespond(src, command, msgId, &incrementingVal, 1);
+			}
+			break;
+
+		case CMDS_GET_USER_DATA:
+			{
+				if (destAddress == BMS_BROADCAST)
+					return false;
+				if (rxDataLen != 2)
+				{
+					successful = false;
+					break;
+				}
+				uint16_t addr = *((uint16_t*)rxDataW);
+				if (addr > ((FirmwareManager::PageSize * 2) - 1))
+				{
+					successful = false;
+					break;
+				}
+				uint32_t data = *(((uint32_t*)FirmwareManager::FirmwareDetailsPageLoc) + addr);
+				bmsComms->RxRespond(src, command, msgId, (uint8_t*)&data, 4);
+			}
+			break;
+
+		case CMDS_GET_PARAM:
+			{
+				if (destAddress == BMS_BROADCAST)
+					return false;
+				if (rxDataLen != 2)
+				{
+					successful = false;
+					break;
+				}
+				uint16_t index = *((uint16_t*)rxDataW);
+				int32_t val = 0;
+				if (ParamManager::getParam32(index, val))
+				{
+					uint32_t resp[2];
+					*resp = val;
+					((uint16_t*)resp)[2] = index;
+					((uint16_t*)resp)[3] = (uint16_t)paramTypes[index];
+					bmsComms->RxRespond(src, command, msgId, (uint8_t*)resp, 8);
+				}
+				else
+				{
+					successful = false;
+					break;
+				}
+			}
+			break;
+
+		case CMDS_SET_PARAM:
+			{
+				if (destAddress == BMS_BROADCAST)
+					return false;
+				if (rxDataLen != 6)
+				{
+					successful = false;
+					break;
+				}
+				int32_t val = *((int32_t*)rxDataW);
+				uint16_t index = *(((uint16_t*)rxDataW) + 2);
+				if (ParamManager::setParam32(index, val))
+					bmsComms->RxRespond(src, command, msgId, 0, 0);
+				else
+				{
+					successful = false;
+					break;
+				}
+			}
+			break;
+
+		case CMDS_GET_NUM_PARAMS:
+			{
+				if (destAddress == BMS_BROADCAST)
+					return false;
+				if (rxDataLen != 0)
+				{
+					successful = false;
+					break;
+				}
+				unsigned num = ParamManager::getExpectedNum();
+				if (num > INT16_MAX)
+					num = INT16_MAX;
+				uint16_t v = (uint16_t)num;
+				bmsComms->RxRespond(src, command, msgId, (uint8_t*)&v, 2);
+			}
+			break;
+
+		case CMDS_GET_VAR:
+			{
+				if (destAddress == BMS_BROADCAST)
+					return false;
+				if (rxDataLen != 2)
+				{
+					successful = false;
+					break;
+				}
+				uint16_t index = *((uint16_t*)rxDataW);
+				int32_t val = 0;
+				successful = true;
+				dataTypes type = q0;
+				switch (index)
+				{
+				case VARS_BATMON_BATV:
+					{
+						val = BatMon::getFilteredV().RawVal;
+						type = q12;
+					}
+					break;
+				case VARS_BATMON_FILTERED_V_REF:
+					{
+						val = BatMon::getFilteredVRef().RawVal;
+						type = q12;
+					}
+					break;
+				case VARS_V_REF:
+					{
+						val = Adc::readChannel(Adc::ChBandgap);
+						type = q0;
+					}
+					break;
+				default:
+					successful = false;
+				}
+				if (successful)
+				{
+					uint32_t resp[2];
+					*resp = val;
+					((uint16_t*)resp)[2] = index;
+					((uint16_t*)resp)[3] = (uint16_t)type;
+					bmsComms->RxRespond(src, command, msgId, (uint8_t*)resp, 8);
+				}
+			}
+			break;
+
+		case CMDS_GET_NUM_VARS:
+			{
+				if (destAddress == BMS_BROADCAST)
+					return false;
+				if (rxDataLen != 0)
+				{
+					successful = false;
+					break;
+				}
+				uint16_t v = (uint16_t)VARS_END;
+				bmsComms->RxRespond(src, command, msgId, (uint8_t*)&v, 2);
+			}
+			break;
+
+		case CMDS_SET_BALANCE:
+			{
+				if (rxDataLen != 1)
+				{
+					successful = false;
+					break;
+				}
+				BatMon::setBalance(rxData[0]);
+				bmsComms->RxRespond(src, command, msgId, 0, 0);
+			}
+			break;
+
+		case BmsProc::CMDS_PROG_START_BOOT:
+		case BmsProc::CMDS_PROG_BOOTLOADER:
+			{
+				if (destAddress == BMS_BROADCAST)
+					return false;
+				if (command == BmsProc::CMDS_PROG_START_BOOT)
+				{
+					if (rxDataLen != 8)
+					{
+						successful = false;
+						break;
+					}
+				}
+				else
+				{
+					if (!rxDataLen)
+					{
+						successful = false;
+						break;
+					}
+				}
+				M051Ctrl::regUnlock();
+				if (command == BmsProc::CMDS_PROG_START_BOOT)
+				{
+					FirmwareManager::enableISP(true);
+					FirmwareManager::enableLDUpdate(true); // Only needed for LD rom update apparently...
+					unsigned size = rxDataW[0];
+					unsigned expectedCrc = rxDataW[1];
+					FirmwareManager::startBootUpdate(size, expectedCrc);
+				}
+				else // CMDS_PROG_BOOT
+				{
+					FirmwareManager::writeBootUpdate(rxDataW, rxDataLen);
+				}
+				M051Ctrl::regLock();
+				bmsComms->RxRespond(src, command, msgId, 0, 0);
+			}
+			break;
+
+		case BmsProc::CMDS_PROG_READ_CRC_APP:
+		case BmsProc::CMDS_PROG_READ_CRC_BOOT:
+			{
+				if (destAddress == BMS_BROADCAST)
+					return false;
+				if (rxDataLen)
+				{
+					successful = false;
+					break;
+				}
+				uint32_t size, crc, crcExpect;
+				M051Ctrl::regUnlock();
+				FirmwareManager::enableISP(true);
+				{
+					FirmwareManager::enableLDUpdate(true); // Only needed for LD rom update apparently...
+					size = FirmwareManager::getSize(command == BmsProc::CMDS_PROG_READ_CRC_APP);
+					crcExpect = FirmwareManager::getExpectedCRC(command == BmsProc::CMDS_PROG_READ_CRC_APP);
+					if (size == 0xFFFFFFFF)
+						size = 0;
+					crc = (command == BmsProc::CMDS_PROG_READ_CRC_APP) ? FirmwareManager::getAppCRC(size) : FirmwareManager::getBootCRC(size) ;
+					FirmwareManager::enableLDUpdate(false); // Only needed for LD rom update apparently...
+				}
+				FirmwareManager::enableISP(false);
+				M051Ctrl::regLock();
+				unsigned resp[3] = { size, crcExpect, crc };
+				bmsComms->RxRespond(src, command, msgId, (uint8_t*)resp, 12);
+			}
+			break;
+
+		case BmsProc::CMDS_RUN:
+			{
+				// Data:
+				//  0=run app
+				//	1=run boot
+				if (destAddress == BMS_BROADCAST)
+					return false;
+				if (rxDataLen > 1)
+				{
+					successful = false;
+					break;
+				}
+				M051Ctrl::regUnlock();
+				{
+					FirmwareManager::enableISP(true);
+					if (rxDataLen == 0) // Read mode
+					{
+						uint8_t r = FirmwareManager::didAppBoot() ? BmsProc::APP_APP : BmsProc::APP_BOOT;
+						bmsComms->RxRespond(src, command, msgId, &r, 1);
+					}
+					else if (rxData[0] == BmsProc::APP_APP) // Run App
+					{
+						uint8_t r = false;
+						bmsComms->RxRespond(src, command, msgId, &r, 1);
+					}
+					else if (rxData[0] == BmsProc::APP_BOOT) // Run Bootloader
+					{
+						uint8_t r = FirmwareManager::checkBootCRC() ? 1 : 0;
+						// Check CRC
+						bmsComms->RxRespond(src, command, msgId, &r, 1);
+						while (!(bmsComms->GetUartResp()->txEmpty()))
+						{ }
+						if (r)
+						{
+							FirmwareManager::runBoot();
+						}
+					}
+					else
+						successful = false;
+					FirmwareManager::enableISP(false);
+				}
+				M051Ctrl::regLock();
+			}
+			break;
+
+		default:
+			return false;
+		}
+		if (!successful)
+		{
+			uint8_t r = BmsProc::FAIL_WRONG_USAGE;
+			bmsComms->RxRespond(BMS_MASTER_ADDRESS, BmsProc::CMDS_FAIL, msgId, &r, 1);
+		}
+
+		return true;
+	}
+}
