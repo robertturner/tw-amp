@@ -356,6 +356,17 @@ void M051Ctrl::disconnectUart(UartDevs dev)
 	}		
 }
 
+void M051Ctrl::connectI2C()
+{
+	SYS->u32P3_MFP |= M051_P3_ALT_I2CSDA | M051_P3_ALT_I2CSCL;
+}
+
+void M051Ctrl::disconnectI2C()
+{
+	SYS->u32P3_MFP &= ~(M051_P3_ALT_I2CSDA | M051_P3_ALT_I2CSCL);
+}
+
+
 #if 0
 extern "C" void EXTINT1() // Watchdog timeout int
 {

@@ -4,7 +4,7 @@
 #define _H_PARAMS
 
 #include "paramManager.h"
-#include "../avr/main/fixedpoint.h"
+#include "fixedpoint.h"
 
 enum dataTypes
 {
@@ -17,35 +17,17 @@ enum dataTypes
 
 enum parameters
 {
-	BAT_V_FILTER_A0,
-	BAT_V_NUM_PER_CHECK,
-	BAT_V_REF_OFFSET,
-	BAT_V_REF_GAIN,
-	BAT_BAL_AUTO,
-	SYS_COMMS_TIMEOUT,
-	BAT_BAL_INVERT,
+	TEST_PARAM
 };
 
 static const int32_t paramDefaults[] = 
 {
-	FtoQ(.125F, int32_t, 15).RawVal,	// BAT_V_FILTER_A0
-	4,									// BAT_V_NUM_PER_CHECK
-	FtoQ(0.0F, int32_t, 0).RawVal,		// BAT_V_REF_OFFSET
-	FtoQ(1.0F, int32_t, 14).RawVal,		// BAT_V_REF_GAIN
-	0,									// BAT_BAL_AUTO
-	10,									// SYS_COMMS_TIMEOUT
-	1,									// BAT_BAL_INVERT
+	FtoQ(.125F, int32_t, 15).RawVal,	// TEST_PARAM
 };
 
 static const dataTypes paramTypes[sizeof(paramDefaults) / sizeof(int32_t)] = 
 {
-	q15,	// BAT_V_FILTER_A0
-	q0,		// BAT_V_NUM_PER_CHECK
-	q0,		// BAT_V_REF_OFFSET
-	q14,	// BAT_V_REF_GAIN
-	q0,		// BAT_BAL_AUTO
-	q0,		// SYS_COMMS_TIMEOUT
-	q0,		// BAT_BAL_INVERT
+	q15,	// TEST_PARAM
 };
 
 
@@ -54,13 +36,8 @@ extern void batMonParamChanged(unsigned index, int32_t val);
 
 static const ParamManager::paramChangedHandler paramChangedHandlers[sizeof(paramDefaults) / sizeof(int32_t)] = 
 {
-	batMonParamChanged,		// BAT_V_FILTER_A0
-	0,						// BAT_V_NUM_PER_CHECK
-	0,						// BAT_V_REF_OFFSET
-	0,						// BAT_V_REF_GAIN
-	batMonParamChanged,		// BAT_BAL_AUTO
-	0,						// SYS_COMMS_TIMEOUT
-	0,						// BAT_BAL_INVERT
+//	batMonParamChanged,		// TEST_PARAM
+	0,						// TEST_PARAM
 };
 
 #endif // _H_PARAMS

@@ -2,9 +2,9 @@
 #include <firmware_updater.h>
 #include <uart.h>
 #include <adc.h>
-#include "bmsCmdProc.h"
-#include "batMon.h"
+#include "cmdProc.h"
 #include "params.h"
+#include <i2c.h>
 
 static unsigned rxBuff1[BMS_PROC_RX_BUFF_LEN / 4], txBuff1[BMS_PROC_TX_BUFF_LEN / 4];
 
@@ -14,8 +14,7 @@ BmsSlave bmsNode0(&(Uart::Uart0), &(Uart::Uart1), slaveCmdProcess, BmsComms::TYP
 
 enum BmsCmds
 {
-	CMDS_START_READ_VOLTAGE = BmsProc::CMDS_RESET_ADDRESS + 0x10,
-	CMDS_GET_INCREMENTING_VAL,
+	CMDS_GET_INCREMENTING_VAL = BmsProc::CMDS_RESET_ADDRESS + 0x10,
 	CMDS_SET_INCREMENTING_VAL,
 	CMDS_GET_USER_DATA,
 	CMDS_GET_PARAM,
@@ -23,14 +22,11 @@ enum BmsCmds
 	CMDS_GET_NUM_PARAMS,
 	CMDS_GET_VAR,
 	CMDS_GET_NUM_VARS,
-	CMDS_SET_BALANCE
+	CMDS_I2C_TRANSFER,
 };
 
 enum BmsVars
 {
-	VARS_BATMON_BATV,
-	VARS_BATMON_FILTERED_V_REF,
-	VARS_V_REF,
 
 	VARS_END
 };
@@ -68,22 +64,6 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 		uint8_t *rxData = (uint8_t*)rxDataW;
 		switch ((int)command)
 		{
-		case CMDS_START_READ_VOLTAGE:
-			{
-				if (destAddress == BMS_BROADCAST)
-					return false;
-				if (rxDataLen != 1)
-				{
-					successful = false;
-					break;
-				}
-				for (int i = rxData[0]; i; --i)
-					BatMon::readVoltage();
-				unsigned v = BatMon::getFilteredV().RawVal;
-				bmsComms->RxRespond(src, command, msgId, (uint8_t*)&v, 2);
-			}
-			break;
-
 		case CMDS_GET_INCREMENTING_VAL:
 		case CMDS_SET_INCREMENTING_VAL:
 			{
@@ -206,24 +186,14 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 				dataTypes type = q0;
 				switch (index)
 				{
+#if 0
 				case VARS_BATMON_BATV:
 					{
 						val = BatMon::getFilteredV().RawVal;
 						type = q12;
 					}
 					break;
-				case VARS_BATMON_FILTERED_V_REF:
-					{
-						val = BatMon::getFilteredVRef().RawVal;
-						type = q12;
-					}
-					break;
-				case VARS_V_REF:
-					{
-						val = Adc::readChannel(Adc::ChBandgap);
-						type = q0;
-					}
-					break;
+#endif
 				default:
 					successful = false;
 				}
@@ -252,15 +222,37 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 			}
 			break;
 
-		case CMDS_SET_BALANCE:
+		case CMDS_I2C_TRANSFER:
 			{
-				if (rxDataLen != 1)
+				if (destAddress == BMS_BROADCAST)
+					return false;
+				/* Rx packet format:
+					0: address
+					1: txLen
+					2: rxLen
+					3-n: txData (txLen)
+				   Resp packet format:
+					0: resp status
+					1-n: rxData (rxLen)
+				*/
+				if (rxDataLen < 3 || (rxDataLen != (3 + rxData[1])))
 				{
 					successful = false;
 					break;
 				}
-				BatMon::setBalance(rxData[0]);
-				bmsComms->RxRespond(src, command, msgId, 0, 0);
+				
+				unsigned devAddr = rxData[0], txLen = rxData[1], rxLen = rxData[2];
+				uint8_t respBuff[rxLen + 1];
+				I2Cdrv::Status r = I2Cdrv::Transfer(devAddr, &rxData[3], txLen, respBuff + 1, rxLen);
+
+				while (r == I2Cdrv::Busy)
+				{
+					r = I2Cdrv::GetStatus();
+				}
+				respBuff[0] = (uint8_t)(-r);
+				I2Cdrv::ClearStatus();
+
+				bmsComms->RxRespond(src, command, msgId, respBuff, rxLen + 1);
 			}
 			break;
 

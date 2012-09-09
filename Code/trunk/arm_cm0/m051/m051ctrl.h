@@ -18,6 +18,12 @@
 #define M051_P3_MFP_TXD0		_BV(1)
 #define M051_P3_ALT_TXD0		_BV(1+8)
 
+#define M051_P3_MFP_I2CSDA		_BV(4)
+#define M051_P3_ALT_I2CSDA		_BV(4+8)
+#define M051_P3_MFP_I2CSCL		_BV(5)
+#define M051_P3_ALT_I2CSCL		_BV(5+8)
+
+
 class M051Ctrl
 {
 public:
@@ -100,8 +106,10 @@ public:
 	static void setUartClock(UartDevs dev, UartClks clk, unsigned clkDiv);
 	static void enableUart(UartDevs dev);
 
-
 	static void disconnectUart(UartDevs dev);
+
+	static void connectI2C();
+	static void disconnectI2C();
 
 	static inline void setFlashPowerSave(bool enabled) FORCE_INLINE { FMC->FATCON.FPSEN = enabled ? 1 : 0; }
 
