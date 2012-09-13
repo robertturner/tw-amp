@@ -1,0 +1,97 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{610D0F0F-C1D5-4FBD-894D-AFFE841171DA}</ProjectGuid>
+    <Keyword>MakeFileProj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <OutDir>$(SolutionDir)\bin</OutDir>
+    <IntDir>$(SolutionDir)\bin</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <NMakeBuildCommandLine>make</NMakeBuildCommandLine>
+    <NMakeOutput>bin/nu-tiny-m051.elf</NMakeOutput>
+    <NMakeCleanCommandLine>make clean</NMakeCleanCommandLine>
+    <NMakePreprocessorDefinitions>
+    </NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>.\;.\arm_cm0;.\arm_cm0\m051</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <NMakeBuildCommandLine>make</NMakeBuildCommandLine>
+    <NMakeOutput>bin/nu-tiny-m051.elf</NMakeOutput>
+    <NMakeCleanCommandLine>make clean</NMakeCleanCommandLine>
+    <NMakePreprocessorDefinitions>WIN32;NDEBUG;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>./;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="ampCtrl.cpp" />
+    <ClCompile Include="arm_cm0\m051\adc.cpp" />
+    <ClCompile Include="arm_cm0\m051\board_lateInit.cpp" />
+    <ClCompile Include="arm_cm0\m051\firmware_updater.cpp" />
+    <ClCompile Include="arm_cm0\m051\gpio.cpp" />
+    <ClCompile Include="arm_cm0\m051\i2c.cpp" />
+    <ClCompile Include="arm_cm0\m051\m051ctrl.cpp" />
+    <ClCompile Include="arm_cm0\m051\uart.cpp" />
+    <ClCompile Include="bms_comms.cpp" />
+    <ClCompile Include="cmdProc.cpp" />
+    <ClCompile Include="cs8416.cpp" />
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="paramManager.cpp" />
+    <ClCompile Include="tas5508.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ampCtrl.h" />
+    <ClInclude Include="arm_cm0\m051\adc.h" />
+    <ClInclude Include="arm_cm0\m051\firmware_updater.h" />
+    <ClInclude Include="arm_cm0\m051\gpio.h" />
+    <ClInclude Include="arm_cm0\m051\i2c.h" />
+    <ClInclude Include="arm_cm0\m051\m051ctrl.h" />
+    <ClInclude Include="arm_cm0\m051\simple_init.h" />
+    <ClInclude Include="arm_cm0\m051\uart.h" />
+    <ClInclude Include="bms_comms.h" />
+    <ClInclude Include="bms_defs.h" />
+    <ClInclude Include="cmdProc.h" />
+    <ClInclude Include="cs8416.h" />
+    <ClInclude Include="fixedpoint.h" />
+    <ClInclude Include="hardware.h" />
+    <ClInclude Include="paramManager.h" />
+    <ClInclude Include="params.h" />
+    <ClInclude Include="stateMach.h" />
+    <ClInclude Include="tas5508.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="makefile" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

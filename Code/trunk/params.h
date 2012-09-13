@@ -9,6 +9,7 @@
 enum dataTypes
 {
 	q0 = 0,
+	q2 = 2,
 	q12 = 12,
 	q14 = 14,
 	q15 = 15,
@@ -17,27 +18,37 @@ enum dataTypes
 
 enum parameters
 {
-	TEST_PARAM
+	INPUT_SRC = 0,
+	VOLUME_DB,
+	AMP_BASS,
+	AMP_TREBLE,
 };
 
 static const int32_t paramDefaults[] = 
 {
-	FtoQ(.125F, int32_t, 15).RawVal,	// TEST_PARAM
+	0,									// INPUT_SRC
+	0x3FF,								// VOLUME_DB
+	0,									// AMP_BASS
+	0,									// AMP_TREBLE
 };
 
 static const dataTypes paramTypes[sizeof(paramDefaults) / sizeof(int32_t)] = 
 {
-	q15,	// TEST_PARAM
+	q0,		// INPUT_SRC
+	q0,		// VOLUME_DB
+	q0,		// AMP_BASS
+	q0,		// AMP_TREBLE
 };
 
 
-extern void batMonParamChanged(unsigned index, int32_t val);
-
+extern "C" void ampCtrlParamUpdater(unsigned index, int32_t &val);
 
 static const ParamManager::paramChangedHandler paramChangedHandlers[sizeof(paramDefaults) / sizeof(int32_t)] = 
 {
-//	batMonParamChanged,		// TEST_PARAM
-	0,						// TEST_PARAM
+	ampCtrlParamUpdater,		// INPUT_SRC
+	ampCtrlParamUpdater,		// VOLUME_DB
+	ampCtrlParamUpdater,		// AMP_BASS
+	ampCtrlParamUpdater,		// AMP_TREBLE
 };
 
 #endif // _H_PARAMS

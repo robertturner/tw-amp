@@ -18,7 +18,7 @@ class ParamManager
 {
 public:
 
-	typedef void (*paramChangedHandler)(unsigned index, int32_t val);
+	typedef void (*paramChangedHandler)(unsigned index, int32_t &val);
 
 	static void initialise(unsigned numParams, const int32_t defaults[], const paramChangedHandler changedHandlers[]);
 
@@ -44,6 +44,7 @@ public:
 		return res;
 	}
 	static bool getParam32(unsigned index, int32_t &val);
+	static inline bool getParam(unsigned index, int32_t &val) { return getParam32(index, val); }
 
 	static inline bool setParam8(unsigned index, int8_t val) 
 	{ 
@@ -56,6 +57,9 @@ public:
 		return setParam32(index, v);
 	}
 	static bool setParam32(unsigned index, int32_t val);
+	static inline bool setParam(unsigned index, int32_t val) { return setParam32(index, val); }
+
+	static bool poke(unsigned index);
 
 	static bool isDefault(unsigned index, bool &val);
 

@@ -20,7 +20,9 @@ LDSCRIPT = m0516.ld
 
 C_SOURCE += 
 
-CXX_SOURCE += bms_comms.cpp main.cpp cmdProc.cpp paramManager.cpp
+CXX_SOURCE += bms_comms.cpp main.cpp cmdProc.cpp paramManager.cpp \
+				cs8416.cpp tas5508.cpp \
+				ampCtrl.cpp
 
 
 ELFFILE = bin/$(TARGET).elf

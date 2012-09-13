@@ -1,4 +1,11 @@
 
+#ifndef _H_HARDWARE
+#define _H_HARDWARE
+
+#ifndef _BV
+#define _BV(bit) (1 << (bit))
+#endif
+
 
 #define PSU_CTRL_PORT	1
 #define PSU_CTRL_PIN	1
@@ -33,3 +40,12 @@
 #define IO3_PIN			6
 #define IO4_PORT		1
 #define IO4_PIN			2
+
+
+#define I2C_ADDR_TAS5508	0x36
+#define I2C_ADDR_CS8416		0x2A
+
+#define TICKS_PER_MS		1
+#define MS_TO_TICKS(_ms)	((_ms) / TICKS_PER_MS)
+
+#endif // _H_HARDWARE

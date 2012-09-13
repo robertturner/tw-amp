@@ -5,12 +5,15 @@
 #include "cmdProc.h"
 #include "params.h"
 #include <i2c.h>
+#include "ampCtrl.h"
 
 static unsigned rxBuff1[BMS_PROC_RX_BUFF_LEN / 4], txBuff1[BMS_PROC_TX_BUFF_LEN / 4];
 
 static bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxDataLen);
 
 BmsSlave bmsNode0(&(Uart::Uart0), &(Uart::Uart1), slaveCmdProcess, BmsComms::TYPE_TWAMP, rxBuff1, sizeof(rxBuff1), txBuff1, sizeof(txBuff1));
+
+
 
 enum BmsCmds
 {
@@ -23,11 +26,15 @@ enum BmsCmds
 	CMDS_GET_VAR,
 	CMDS_GET_NUM_VARS,
 	CMDS_I2C_TRANSFER,
+	CMDS_CLEAR_ERRORS
 };
 
 enum BmsVars
 {
-
+	ERR_COMMS_CNT = 0,
+	ERR_SOFT_CNT,
+	AMPCTRL_STATE,
+	AMPCTRL_DELAY,
 	VARS_END
 };
 
@@ -186,14 +193,30 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 				dataTypes type = q0;
 				switch (index)
 				{
-#if 0
-				case VARS_BATMON_BATV:
+				case ERR_COMMS_CNT:
 					{
-						val = BatMon::getFilteredV().RawVal;
-						type = q12;
+						val = ampCtrl.NumCommsErr();
+						type = q0;
 					}
 					break;
-#endif
+				case ERR_SOFT_CNT:
+					{
+						val = ampCtrl.NumSoftErr();
+						type = q0;
+					}
+					break;
+				case AMPCTRL_STATE:
+					{
+						val = (int)ampCtrl.CurrentState();
+						type = q0;
+					}
+					break;
+				case AMPCTRL_DELAY:
+					{
+						val = ampCtrl.GetDelay();
+						type = q0;
+					}
+					break;
 				default:
 					successful = false;
 				}
@@ -253,6 +276,19 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 				I2Cdrv::ClearStatus();
 
 				bmsComms->RxRespond(src, command, msgId, respBuff, rxLen + 1);
+			}
+			break;
+		case CMDS_CLEAR_ERRORS:
+			{
+				if (destAddress == BMS_BROADCAST)
+					return false;
+				if (rxDataLen)
+				{
+					successful = false;
+					break;
+				}
+				ampCtrl.ClearErr();
+				bmsComms->RxRespond(src, command, msgId, 0, 0);
 			}
 			break;
 

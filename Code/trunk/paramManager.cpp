@@ -52,6 +52,9 @@ bool ParamManager::setParam32(unsigned index, int32_t val)
 	if (!defaults_m || index > numParams)
 		return false;
 
+	if (changedHandlers_m != 0 && changedHandlers_m[index] != 0)
+		changedHandlers_m[index](index, val);
+
 	int32_t paramBackup[numParams];
 	for (unsigned i = 0; i < numParams; ++i)
 		paramBackup[i] = readRaw(i);
@@ -66,9 +69,28 @@ bool ParamManager::setParam32(unsigned index, int32_t val)
 	}
 #endif
 
-	if (changedHandlers_m != 0 && changedHandlers_m[index] != 0)
-		changedHandlers_m[index](index, val);
+	return true;
+}
 
+bool ParamManager::poke(unsigned index)
+{
+	unsigned numParams = getExpectedNum();
+	if (!defaults_m || index >= numParams)
+		return false;
+	int32_t val = readRaw(index), prevVal = val;
+	if (changedHandlers_m != 0 && changedHandlers_m[index] != 0)
+	{
+		changedHandlers_m[index](index, val);
+		if (prevVal != val) // Was val changed?
+		{
+			int32_t paramBackup[numParams];
+			for (unsigned i = 0; i < numParams; ++i)
+				paramBackup[i] = readRaw(i);
+			paramBackup[index] = val;
+
+			progVals(numParams, paramBackup);
+		}
+	}
 	return true;
 }
 

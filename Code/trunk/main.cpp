@@ -10,6 +10,7 @@
 #include <i2c.h>
 #include "cmdProc.h"
 #include "params.h"
+#include "ampCtrl.h"
 
 static volatile bool hadATick = false;
 
@@ -51,6 +52,8 @@ static void uart1Callback(Uart::IntStatus status)
 
 #define FLASH_LED	0
 
+Gpio ampReset(0, _BV(0)), clip(0, _BV(1)), otw(0, _BV(2)), ampPdn(0, _BV(3)), pbtl(0, _BV(4)), anPdn(0, _BV(5)), inSel(0, _BV(6)), fault(0, _BV(7));
+
 extern "C" int main()
 {
 	simple_m051_init();
@@ -74,8 +77,8 @@ extern "C" int main()
 	Gpio led(2, _BV(2));
 	led = 0;
 	led.configDir(Gpio::DirOutputFull);
+#endif
 
-	Gpio ampReset(0, _BV(0)), clip(0, _BV(1)), otw(0, _BV(2)), ampPdn(0, _BV(3)), pbtl(0, _BV(4)), anPdn(0, _BV(5)), inSel(0, _BV(6)), fault(0, _BV(7));
 	ampReset.configDir(Gpio::DirOutputFull);
 	ampPdn.configDir(Gpio::DirOutputFull);
 	pbtl.configDir(Gpio::DirOutputFull);
@@ -84,7 +87,6 @@ extern "C" int main()
 	clip.configDir(Gpio::DirInputTristate);
 	otw.configDir(Gpio::DirInputTristate);
 	fault.configDir(Gpio::DirInputTristate);
-#endif
 
 	/* Debug info:
 		CS8416:
@@ -119,6 +121,7 @@ extern "C" int main()
 			hadATick = 0;
 			M051Ctrl::patWatchdog();
 
+			ampCtrl.Do();
 
 			if (cnt++ >= 20)
 			{

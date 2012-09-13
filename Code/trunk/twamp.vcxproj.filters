@@ -1,0 +1,122 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hpp;hxx;hm;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="arm_cm0">
+      <UniqueIdentifier>{01fbf061-b33b-4b34-9fed-0fbdb1448c89}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="arm_cm0\m051">
+      <UniqueIdentifier>{6cc9c1c5-f7f4-495b-9308-a530f391e8fb}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="bms_comms.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="cmdProc.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="cs8416.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="paramManager.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="tas5508.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="arm_cm0\m051\adc.cpp">
+      <Filter>arm_cm0\m051</Filter>
+    </ClCompile>
+    <ClCompile Include="arm_cm0\m051\board_lateInit.cpp">
+      <Filter>arm_cm0\m051</Filter>
+    </ClCompile>
+    <ClCompile Include="arm_cm0\m051\firmware_updater.cpp">
+      <Filter>arm_cm0\m051</Filter>
+    </ClCompile>
+    <ClCompile Include="arm_cm0\m051\gpio.cpp">
+      <Filter>arm_cm0\m051</Filter>
+    </ClCompile>
+    <ClCompile Include="arm_cm0\m051\i2c.cpp">
+      <Filter>arm_cm0\m051</Filter>
+    </ClCompile>
+    <ClCompile Include="arm_cm0\m051\m051ctrl.cpp">
+      <Filter>arm_cm0\m051</Filter>
+    </ClCompile>
+    <ClCompile Include="arm_cm0\m051\uart.cpp">
+      <Filter>arm_cm0\m051</Filter>
+    </ClCompile>
+    <ClCompile Include="ampCtrl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="bms_comms.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="bms_defs.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="cmdProc.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="cs8416.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="fixedpoint.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="hardware.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="paramManager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="params.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="stateMach.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="tas5508.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="arm_cm0\m051\adc.h">
+      <Filter>arm_cm0\m051</Filter>
+    </ClInclude>
+    <ClInclude Include="arm_cm0\m051\firmware_updater.h">
+      <Filter>arm_cm0\m051</Filter>
+    </ClInclude>
+    <ClInclude Include="arm_cm0\m051\gpio.h">
+      <Filter>arm_cm0\m051</Filter>
+    </ClInclude>
+    <ClInclude Include="arm_cm0\m051\i2c.h">
+      <Filter>arm_cm0\m051</Filter>
+    </ClInclude>
+    <ClInclude Include="arm_cm0\m051\m051ctrl.h">
+      <Filter>arm_cm0\m051</Filter>
+    </ClInclude>
+    <ClInclude Include="arm_cm0\m051\simple_init.h">
+      <Filter>arm_cm0\m051</Filter>
+    </ClInclude>
+    <ClInclude Include="arm_cm0\m051\uart.h">
+      <Filter>arm_cm0\m051</Filter>
+    </ClInclude>
+    <ClInclude Include="ampCtrl.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="makefile" />
+  </ItemGroup>
+</Project>
