@@ -52,45 +52,6 @@ protected:
 private:
 	T currentState_m;
 	int delay_m;
-
-#if 0
-	class State
-	{
-		friend class FSM;
-	public:
-		State() : timeout_m(0) { }
-		virtual State * Enter() { return 0; }
-		virtual State * Do() { return 0; }
-		inline void Delay(unsigned numTicks) { timeout_m = numTicks; }
-	protected:
-		unsigned timeout_m;
-	};
-
-	FSM(State *firstState)
-		: currentState_m(firstState)
-	{ 
-		for (State *newState; (newState = currentState_m->Enter()); currentState_m = newState)
-		{ }
-	}
-
-	void Do()
-	{
-		if (currentState_m)
-		{
-			if (currentState_m->timeout_m)
-			{
-				currentState_m->timeout_m--;
-				return;
-			}
-			State *newState = currentState_m->Do();
-			while (newState)
-			{
-				currentState_m = newState;
-				newState = currentState_m->Enter();
-			}
-		}
-	}
-#endif
 };
 
 

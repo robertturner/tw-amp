@@ -120,66 +120,33 @@ void AmpCtrl::Action(AmpStates::States state, bool entering)
 			else
 			{
 			}
-#if 0
-			ErrorTypes err = UpdateInput(currentInputSrc_m);
-			if (err != ErrorNone)
-			{
-				if (err == ErrorSoft)
-					NewState(AmpStates::SoftError);
-				NewState(AmpStates::CommError);
-			}
-			err = UpdateVol(currentVol_m);
-			if (err != ErrorNone)
-			{
-				if (err == ErrorSoft)
-					NewState(AmpStates::SoftError);
-				NewState(AmpStates::CommError);
-			}
-			err = UpdateTone(currentBass_m, true);
-			if (err != ErrorNone)
-			{
-				if (err == ErrorSoft)
-					NewState(AmpStates::SoftError);
-				NewState(AmpStates::CommError);
-			}
-			err = UpdateTone(currentTreble_m, false);
-			if (err != ErrorNone)
-			{
-				if (err == ErrorSoft)
-					NewState(AmpStates::SoftError);
-				NewState(AmpStates::CommError);
-			}
 
-			// Need way of getting out of this state?
-#endif
 		}
 		break;
 	case AmpStates::CommError:
-		if (!entering)
+		if (entering)
 		{
+			err_m = ErrorNone;
 			if (commsErrCnt_m < INT32_MAX)
 				++commsErrCnt_m;
+		}
+		else
+		{
 			I2Cdrv::ClearStatus();
 			NewState(AmpStates::Init);
 		}
-		else
-		{
-			err_m = ErrorNone;
-			if (commsErrCnt_m < INT32_MAX)
-				++commsErrCnt_m;
-		}
 		break;
 	case AmpStates::SoftError:
-		if (!entering)
+		if (entering)
 		{
-			// Do anything here?
-			//NewState(AmpStates::Init);
+			err_m = ErrorNone;
+			if (softErrCnt_m < INT32_MAX)
+				++softErrCnt_m;
 		}
 		else
 		{
-			err_m = ErrorNone;
-			if (softErrCnt_m < 255)
-				++softErrCnt_m;
+			// Do anything here?
+			NewState(AmpStates::Init);
 		}
 		break;
 	default:

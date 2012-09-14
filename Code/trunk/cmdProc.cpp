@@ -26,7 +26,8 @@ enum BmsCmds
 	CMDS_GET_VAR,
 	CMDS_GET_NUM_VARS,
 	CMDS_I2C_TRANSFER,
-	CMDS_CLEAR_ERRORS
+	CMDS_CLEAR_ERRORS,
+	CMDS_FORCE_IO
 };
 
 enum BmsVars
@@ -292,6 +293,28 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 			}
 			break;
 
+		case CMDS_FORCE_IO:
+			{
+				if (destAddress == BMS_BROADCAST)
+					return false;
+				if (rxDataLen != 2)
+				{
+					successful = false;
+					break;
+				}
+				switch (rxData[0])
+				{
+				case 0: ampReset = rxData[1] ? 1 : 0; break;
+				case 1: ampPdn = rxData[1] ? 1 : 0; break;
+				case 2: anPdn = rxData[1] ? 1 : 0; break;
+				case 3: inSel = rxData[1] ? 1 : 0; break;
+				case 4: pbtl = rxData[1] ? 1 : 0; break;
+				default: successful = false;
+				}
+				if (successful)
+					bmsComms->RxRespond(src, command, msgId, 0, 0);
+			}
+			break;
 		case BmsProc::CMDS_PROG_START_BOOT:
 		case BmsProc::CMDS_PROG_BOOTLOADER:
 			{
