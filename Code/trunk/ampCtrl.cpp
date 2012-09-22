@@ -8,7 +8,7 @@
 
 #include "tas5508.h"
 #include "cs8416.h"
-
+#include "uiCtrl.h"
 
 
 void ampCtrlParamUpdater(unsigned index, int32_t &val)
@@ -37,11 +37,12 @@ void ampCtrlParamUpdater(unsigned index, int32_t &val)
 		}
 		if (index == VOLUME_DB)
 		{
-			int32_t upperLim = 0x3FF, lowerLim = 0x1;
+			int32_t upperLim = 0x47, lowerLim = -951;
 			if (val > upperLim || val < lowerLim)
 				val = (val < lowerLim) ? lowerLim : upperLim;
-			if (Tas5508::SetVol(val) != I2Cdrv::NotRunning)
+			if (Tas5508::SetVol(0x48 - val) != I2Cdrv::NotRunning)
 				ampCtrl.SetErr(AmpCtrl::ErrorComm);
+			uiCtrl.Event(UIEvents::VolUpdate);
 		}
 		if (index == AMP_BASS ||
 			index == AMP_TREBLE)
@@ -51,6 +52,7 @@ void ampCtrlParamUpdater(unsigned index, int32_t &val)
 				val = (val < lowerLim) ? lowerLim : upperLim;
 			if (Tas5508::SetTone(val, index == AMP_BASS) != I2Cdrv::NotRunning)
 				ampCtrl.SetErr(AmpCtrl::ErrorComm);
+			uiCtrl.Event((index == AMP_BASS) ? UIEvents::BassUpdate : UIEvents::TrebleUpdate);
 		}
 	}
 }
@@ -101,10 +103,11 @@ void AmpCtrl::Action(AmpStates::States state, bool entering)
 	case AmpStates::Run:
 		if (entering)
 		{
+			uiCtrl.Reset();
 			bool ok = ParamManager::poke(INPUT_SRC);
-			ok &= ParamManager::poke(VOLUME_DB);
 			ok &= ParamManager::poke(AMP_BASS);
 			ok &= ParamManager::poke(AMP_TREBLE);
+			ok &= ParamManager::poke(VOLUME_DB);
 			if (!ok)
 				NewState(AmpStates::SoftError);
 		}
@@ -112,6 +115,7 @@ void AmpCtrl::Action(AmpStates::States state, bool entering)
 		{
 			if (err_m != ErrorNone)
 			{
+				uiCtrl.Reset();
 				if (err_m == ErrorSoft)
 					NewState(AmpStates::SoftError);
 				else
@@ -119,6 +123,7 @@ void AmpCtrl::Action(AmpStates::States state, bool entering)
 			}
 			else
 			{
+				uiCtrl.Do();
 			}
 
 		}
@@ -150,9 +155,10 @@ void AmpCtrl::Action(AmpStates::States state, bool entering)
 		}
 		break;
 	default:
+		NewState(AmpStates::SoftError);
 		break;
 	}
 }
 
-AmpCtrl ampCtrl(AmpStates::Init);
+AmpCtrl ampCtrl;
 

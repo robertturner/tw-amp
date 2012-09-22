@@ -50,7 +50,7 @@ static inline void simple_m051_init()
 		// SysTick:
 		SYSCLK->CLKSEL0.STCLK_S = M051_SYSTICK_HCLK2;
 		{
-			uint32_t tF = __IRC22M / 2, tR = 100; // default 100Hz
+			uint32_t tF = __IRC22M / 2, tR = 1000; // default 1000Hz
 			SysTick->LOAD = (tF / tR) - 1UL;
 			SysTick->VAL = 1;
 		}

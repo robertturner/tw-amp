@@ -59,6 +59,9 @@
     <ClCompile Include="ampCtrl.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="uiCtrl.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="bms_comms.h">
@@ -113,6 +116,12 @@
       <Filter>arm_cm0\m051</Filter>
     </ClInclude>
     <ClInclude Include="ampCtrl.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="uiCtrl.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="encoder.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

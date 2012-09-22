@@ -3,20 +3,39 @@
 
 I2Cdrv::Status Tas5508::Init()
 {
-	// Change bass/treble from bypass to inline
-	uint8_t b[] = { REG_BASS_TREBLE_BYPASSES, // cmd
-		0, 0, 0, 0, 0, 0x80, 0, 0 };
-
-	for (int i = 6; i; --i)
 	{
-		++(b[0]);
-		I2Cdrv::Status r = I2Cdrv::Transfer(I2C_ADDR_TAS5508, b, sizeof(b), 0, 0);
-		for (; r == I2Cdrv::Busy; r = I2Cdrv::GetStatus())
-		{ }
-		if (r)
-			return r;
-	}
+		// Change bass/treble from bypass to inline
+		uint8_t b[] = { REG_BASS_TREBLE_BYPASSES, // cmd
+			0, 0, 0, 0, 0, 0x80, 0, 0 };
 
+		for (int i = 6; i; --i)
+		{
+			I2Cdrv::Status r = I2Cdrv::Transfer(I2C_ADDR_TAS5508, b, sizeof(b), 0, 0);
+			for (; r == I2Cdrv::Busy; r = I2Cdrv::GetStatus())
+			{ }
+			if (r)
+				return r;
+			++(b[0]);
+		}
+	}
+	{
+		// Set channels 3 to 8 to mute
+		uint8_t b[] = { REG_VOL_3, // cmd
+		0, 
+		0,
+		0x3,
+		0xFF };
+
+		for (int i = 6; i; --i)
+		{
+			I2Cdrv::Status r = I2Cdrv::Transfer(I2C_ADDR_TAS5508, b, sizeof(b), 0, 0);
+			for (; r == I2Cdrv::Busy; r = I2Cdrv::GetStatus())
+			{ }
+			if (r)
+				return r;
+			++(b[0]);
+		}
+	}
 	return I2Cdrv::NotRunning;
 }
 

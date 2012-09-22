@@ -54,6 +54,8 @@ static void uart1Callback(Uart::IntStatus status)
 
 Gpio ampReset(0, _BV(0)), clip(0, _BV(1)), otw(0, _BV(2)), ampPdn(0, _BV(3)), pbtl(0, _BV(4)), anPdn(0, _BV(5)), inSel(0, _BV(6)), fault(0, _BV(7));
 
+Gpio uiIo1(1, _BV(7)), uiIo2(1, _BV(4)), uiIo3(1, _BV(6)), uiIo4(1, _BV(5));
+
 extern "C" int main()
 {
 	simple_m051_init();
@@ -112,8 +114,6 @@ extern "C" int main()
 
 	bmsNode0.SetNodeSig(FirmwareManager::getExpectedCRCDirect(true));
 
-	unsigned cnt = 0, cnt2 = 0;
-     
 	while (1)
 	{
 		if (hadATick)
@@ -123,26 +123,6 @@ extern "C" int main()
 
 			ampCtrl.Do();
 
-			if (cnt++ >= 20)
-			{
-				cnt = 0;
-#if FLASH_LED
-				led = 0;
-#endif
-
-				if (cnt2)
-					--cnt2;
-				else
-				{
-
-				}
-			}
-			else if (cnt == 10)
-			{
-#if FLASH_LED
-				led = 1;
-#endif
-			}
 			
 			//io11 = 1;
 			M051Ctrl::enterSleep();

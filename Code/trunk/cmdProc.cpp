@@ -6,6 +6,7 @@
 #include "params.h"
 #include <i2c.h>
 #include "ampCtrl.h"
+#include "uiCtrl.h"
 
 static unsigned rxBuff1[BMS_PROC_RX_BUFF_LEN / 4], txBuff1[BMS_PROC_TX_BUFF_LEN / 4];
 
@@ -27,7 +28,8 @@ enum BmsCmds
 	CMDS_GET_NUM_VARS,
 	CMDS_I2C_TRANSFER,
 	CMDS_CLEAR_ERRORS,
-	CMDS_FORCE_IO
+	CMDS_FORCE_IO,
+	CMDS_FORCE_UI_EVENT
 };
 
 enum BmsVars
@@ -35,7 +37,9 @@ enum BmsVars
 	ERR_COMMS_CNT = 0,
 	ERR_SOFT_CNT,
 	AMPCTRL_STATE,
+	UICTRL_STATE,
 	AMPCTRL_DELAY,
+	UICTRL_DELAY,
 	VARS_END
 };
 
@@ -212,9 +216,21 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 						type = q0;
 					}
 					break;
+				case UICTRL_STATE:
+					{
+						val = (int)uiCtrl.CurrentState();
+						type = q0;
+					}
+					break;
 				case AMPCTRL_DELAY:
 					{
 						val = ampCtrl.GetDelay();
+						type = q0;
+					}
+					break;
+				case UICTRL_DELAY:
+					{
+						val = uiCtrl.GetDelay();
 						type = q0;
 					}
 					break;
@@ -313,6 +329,20 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 				}
 				if (successful)
 					bmsComms->RxRespond(src, command, msgId, 0, 0);
+			}
+			break;
+		case CMDS_FORCE_UI_EVENT:
+			{
+				if (destAddress == BMS_BROADCAST)
+					return false;
+				if (rxDataLen != 1)
+				{
+					successful = false;
+					break;
+				}
+				uiCtrl.Event((UIEvents::Events)*rxData);
+				uint8_t r = (uint8_t)uiCtrl.EventsPending();
+				bmsComms->RxRespond(src, command, msgId, &r, 1);
 			}
 			break;
 		case BmsProc::CMDS_PROG_START_BOOT:

@@ -52,8 +52,8 @@ public:
 		ErrorComm
 	};
 
-	AmpCtrl(AmpStates::States state)
-		: FSM(state), err_m(ErrorNone), softErrCnt_m(0), commsErrCnt_m(0)
+	AmpCtrl()
+		: FSM(AmpStates::Init), err_m(ErrorNone), softErrCnt_m(0), commsErrCnt_m(0)
 	{ }
 	
 	inline void SetErr(ErrorTypes err) { err_m = err; }

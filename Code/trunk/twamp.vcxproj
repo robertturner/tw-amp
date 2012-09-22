@@ -39,8 +39,7 @@
     <NMakeBuildCommandLine>make</NMakeBuildCommandLine>
     <NMakeOutput>bin/nu-tiny-m051.elf</NMakeOutput>
     <NMakeCleanCommandLine>make clean</NMakeCleanCommandLine>
-    <NMakePreprocessorDefinitions>
-    </NMakePreprocessorDefinitions>
+    <NMakePreprocessorDefinitions>FORCE_INLINE;</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>.\;.\arm_cm0;.\arm_cm0\m051</NMakeIncludeSearchPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -67,6 +66,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="paramManager.cpp" />
     <ClCompile Include="tas5508.cpp" />
+    <ClCompile Include="uiCtrl.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ampCtrl.h" />
@@ -81,12 +81,14 @@
     <ClInclude Include="bms_defs.h" />
     <ClInclude Include="cmdProc.h" />
     <ClInclude Include="cs8416.h" />
+    <ClInclude Include="encoder.h" />
     <ClInclude Include="fixedpoint.h" />
     <ClInclude Include="hardware.h" />
     <ClInclude Include="paramManager.h" />
     <ClInclude Include="params.h" />
     <ClInclude Include="stateMach.h" />
     <ClInclude Include="tas5508.h" />
+    <ClInclude Include="uiCtrl.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="makefile" />

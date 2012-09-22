@@ -106,7 +106,7 @@ void EXTINT18()
 	{
 		/* Clear I2C0 Timeout Flag */
 		I2C->u32I2CTOC = 0; // disable timeout counter
-		I2C->I2CTOC.TIF = 1;
+		//I2C->I2CTOC.TIF = 0;
 		I2Cdrv::devAddr_s = I2Cdrv::BusTimeout;
 	}    
 	else

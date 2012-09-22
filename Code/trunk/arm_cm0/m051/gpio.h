@@ -44,7 +44,20 @@ public:
 	inline Gpio(unsigned port, unsigned bit) FORCE_INLINE
 		: PORT_m((PORT_T*)((uint32_t)PORT0 + (port*PORT_OFFSET))), bit_m(bit & 0xFF)
 	{ }
-	
+
+	// copy constructor
+	inline Gpio(const Gpio& other) FORCE_INLINE
+		: PORT_m(other.PORT_m), bit_m(other.bit_m)
+	{ }
+
+	// copy operator
+	inline Gpio& operator=(const Gpio& rhs) FORCE_INLINE
+	{
+		PORT_m = rhs.PORT_m;
+		bit_m = rhs.bit_m;
+		return *this;
+	}
+
 	void configDir(GpioDir dir);
 
 	inline void write(int val) FORCE_INLINE 
