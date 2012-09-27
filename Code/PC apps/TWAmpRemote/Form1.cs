@@ -19,6 +19,7 @@ namespace TWAmpRemote
         public Form1()
         {
             InitializeComponent();
+            dataGridViewKnownNodes.AutoGenerateColumns = false;
         }
 
 
@@ -40,15 +41,25 @@ namespace TWAmpRemote
                 MessageBox.Show("Already open!");
                 return;
             }
-            _c = new TWClient();
-            Dictionary<byte, BmsProc.Cmd[]> devs = new Dictionary<byte, BmsProc.Cmd[]>();
-            List<BmsProc.Cmd> cmds = new List<BmsProc.Cmd>(Enum.GetValues(typeof(TWAmpComms.TWAMP_CMDS)).Length);
+
+            /*
+                        dev = new BmsProc.DevType(((Devs)devID).ToString(), devID, TWAmpCmdHandler);
+                        foreach (TWAMP_CMDS cmd in Enum.GetValues(typeof(TWAMP_CMDS)))
+                        {
+                            dev.Cmds.Add((byte)cmd, new BmsProc.Cmd(cmd.ToString(), (byte)cmd));
+                        }
+
+*/
+            BmsProc.DevType dev = new BmsProc.DevType(TWAmpComms.Devs.TYPE_TWAMP.ToString(), (byte)TWAmpComms.Devs.TYPE_TWAMP, null);
             foreach (TWAmpComms.TWAMP_CMDS cmd in Enum.GetValues(typeof(TWAmpComms.TWAMP_CMDS)))
             {
-                cmds.Add(new BmsProc.Cmd(cmd.ToString(), (byte)cmd));
+                dev.Cmds.Add((byte)cmd, new BmsProc.Cmd(cmd.ToString(), (byte)cmd));
             }
-            devs.Add((byte)TWAmpComms.Devs.TYPE_TWAMP, cmds.ToArray());
-            if (!_c.Connect(textBoxServer.Text, devs))
+            BmsProc.DevType[] devs = new BmsProc.DevType[] { dev };
+
+            _c = new TWClient(devs);
+            dataGridViewKnownNodes.DataSource = _c.KnownNodes;
+            if (!_c.Connect(textBoxServer.Text))
             {
                 MessageBox.Show("Couldn't connect");
                 _c.Close();

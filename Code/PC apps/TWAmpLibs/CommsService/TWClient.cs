@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -13,18 +14,26 @@ namespace TWAmpLibs.CommsService
     {
         private IServProc _proxy = null;
         private DuplexChannelFactory<IServProc> _factory = null;
+        protected readonly BindingList<BmsProc.BmsNode> _knownNodes = new BindingList<BmsProc.BmsNode>();
+        protected readonly Dictionary<byte, BmsProc.DevType> _devs = new Dictionary<byte, BmsProc.DevType>();
 
-        public TWClient()
+
+        public TWClient(BmsProc.DevType[] knownDevs)
         {
+            foreach (BmsProc.DevType dev in knownDevs)
+            {
+                _devs[dev.ID] = dev;
+            }
         }
 
+        public BindingList<BmsProc.BmsNode> KnownNodes { get { return _knownNodes; } }
 
-        public bool Connect(string server, Dictionary<byte, BmsProc.Cmd[]> knownDevCmds)
+        public bool Connect(string server)
         {
             if (_proxy != null)
                 Close();
 
-            ClientProcCallbacks callback = new ClientProcCallbacks(this);
+            ClientProcCallbacks callback = new ClientProcCallbacks(this, devsChanged);
 
             NetTcpBinding binding = new NetTcpBinding();
             binding.Security.Mode = SecurityMode.None;
@@ -35,9 +44,15 @@ namespace TWAmpLibs.CommsService
 
             _proxy = _factory.CreateChannel();
 
+            Dictionary<byte, BmsProc.Cmd[]> cmds = new Dictionary<byte,BmsProc.Cmd[]>(_devs.Keys.Count);
+            foreach (byte dev in _devs.Keys.ToArray())
+            {
+                cmds[dev] = _devs[dev].Cmds.Values.ToArray();
+            }
+
             try
             {
-                _proxy.Connect(knownDevCmds);
+                _proxy.Connect(cmds);
             }
             catch (TimeoutException te)
             {
@@ -64,10 +79,14 @@ namespace TWAmpLibs.CommsService
             set { if (_proxy != null) _proxy.Log = value; }
         }
 
-        public void Do()
+
+
+        public bool Do()
         {
-            EVLibs.Bms.BmsProc.DevType d = new EVLibs.Bms.BmsProc.DevType("bob", 1, null);
-            //_proxy.DoSomething(i);
+            if (_proxy == null)
+                return false;
+
+            return true;
         }
 
         public void Close()
@@ -98,5 +117,14 @@ namespace TWAmpLibs.CommsService
             }
         }
 
+        private void devsChanged(BmsProc.BmsNode[] nodes)
+        {
+            _knownNodes.Clear();            
+            foreach (BmsProc.BmsNode dev in nodes)
+            {
+                _knownNodes.Add(dev);
+            }
+
+        }
     }
 }

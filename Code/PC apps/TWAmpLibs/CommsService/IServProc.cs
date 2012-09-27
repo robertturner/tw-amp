@@ -63,7 +63,8 @@ namespace TWAmpLibs.CommsService
         [OperationContract(IsInitiating = false)]
         byte[] GetKnownDevs();
 
-
+        [OperationContract(IsInitiating = false)]
+        void AddCmd(BmsCmdItem item);
     }
 
     internal interface IServProcCallbacks
@@ -71,12 +72,19 @@ namespace TWAmpLibs.CommsService
 
         // General event for for handling devs
         [OperationContract(IsOneWay = true)]
-        void NewDev(byte devID);
+        void DevsChanged(BmsProc.BmsNode[] nodes);
 
         [OperationContract(IsOneWay = true)]
-        void CmdSentToDev(byte devID, BmsCmdItem cmd);
+        void CmdSentToDev(BmsCmdItem cmd);
 
+        [OperationContract(IsOneWay = true)]
+        void CmdResponse(byte src, BmsCmdItem sentCmd, byte[] rxData, TimeSpan timespan);
 
+        [OperationContract(IsOneWay = true)]
+        void CmdResponseFromOther(byte src, BmsCmdItem sentCmd, byte[] rxData, TimeSpan timespan);
+
+        [OperationContract]
+        bool ProcPaused();
     }
 
 }
