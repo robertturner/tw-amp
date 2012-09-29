@@ -72,16 +72,19 @@ namespace TWAmpLibs.CommsService
 
         // General event for for handling devs
         [OperationContract(IsOneWay = true)]
-        void DevsChanged(BmsProc.BmsNode[] nodes);
+        void DevsChanged(NodeID[] nodes);
 
         [OperationContract(IsOneWay = true)]
         void CmdSentToDev(BmsCmdItem cmd);
 
         [OperationContract(IsOneWay = true)]
-        void CmdResponse(byte src, BmsCmdItem sentCmd, byte[] rxData, TimeSpan timespan);
+        void CmdResponse(byte src, BmsCmdItem sentCmd, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan);
 
         [OperationContract(IsOneWay = true)]
-        void CmdResponseFromOther(byte src, BmsCmdItem sentCmd, byte[] rxData, TimeSpan timespan);
+        void CmdResponseFromOther(byte srcDev, BmsCmdItem sentCmd, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan);
+
+        [OperationContract(IsOneWay = true)]
+        void CmdUnexpected(byte src, BmsProc.Cmd cmd, byte[] rxData);
 
         [OperationContract]
         bool ProcPaused();

@@ -29,8 +29,7 @@
         private void InitializeComponent()
         {
             this.button1 = new System.Windows.Forms.Button();
-            this.textBoxDevs = new System.Windows.Forms.TextBox();
-            this.button2 = new System.Windows.Forms.Button();
+            this.buttonRun = new System.Windows.Forms.Button();
             this.textBox2 = new System.Windows.Forms.TextBox();
             this.textBoxCommPort = new System.Windows.Forms.TextBox();
             this.textBoxBaud = new System.Windows.Forms.TextBox();
@@ -40,6 +39,7 @@
             this.Address = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Type = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Sig = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.listBoxCmds = new System.Windows.Forms.ListBox();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
             this.splitContainer1.Panel1.SuspendLayout();
             this.splitContainer1.Panel2.SuspendLayout();
@@ -49,7 +49,7 @@
             // 
             // button1
             // 
-            this.button1.Location = new System.Drawing.Point(161, 38);
+            this.button1.Location = new System.Drawing.Point(164, 38);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(75, 23);
             this.button1.TabIndex = 0;
@@ -57,32 +57,24 @@
             this.button1.UseVisualStyleBackColor = true;
             this.button1.Click += new System.EventHandler(this.button1_Click);
             // 
-            // textBoxDevs
+            // buttonRun
             // 
-            this.textBoxDevs.Location = new System.Drawing.Point(329, 12);
-            this.textBoxDevs.Name = "textBoxDevs";
-            this.textBoxDevs.Size = new System.Drawing.Size(100, 20);
-            this.textBoxDevs.TabIndex = 1;
-            this.textBoxDevs.Text = "9";
-            // 
-            // button2
-            // 
-            this.button2.Location = new System.Drawing.Point(242, 38);
-            this.button2.Name = "button2";
-            this.button2.Size = new System.Drawing.Size(75, 23);
-            this.button2.TabIndex = 2;
-            this.button2.Text = "Do";
-            this.button2.UseVisualStyleBackColor = true;
-            this.button2.Click += new System.EventHandler(this.button2_Click);
+            this.buttonRun.Location = new System.Drawing.Point(253, 38);
+            this.buttonRun.Name = "buttonRun";
+            this.buttonRun.Size = new System.Drawing.Size(75, 23);
+            this.buttonRun.TabIndex = 2;
+            this.buttonRun.Text = "Run Cmd";
+            this.buttonRun.UseVisualStyleBackColor = true;
+            this.buttonRun.Click += new System.EventHandler(this.buttonRun_Click);
             // 
             // textBox2
             // 
-            this.textBox2.Location = new System.Drawing.Point(206, 40);
+            this.textBox2.Location = new System.Drawing.Point(51, 39);
             this.textBox2.Multiline = true;
             this.textBox2.Name = "textBox2";
             this.textBox2.ReadOnly = true;
             this.textBox2.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this.textBox2.Size = new System.Drawing.Size(218, 265);
+            this.textBox2.Size = new System.Drawing.Size(318, 295);
             this.textBox2.TabIndex = 3;
             // 
             // textBoxCommPort
@@ -103,7 +95,7 @@
             // 
             // textBoxServer
             // 
-            this.textBoxServer.Location = new System.Drawing.Point(161, 12);
+            this.textBoxServer.Location = new System.Drawing.Point(164, 12);
             this.textBoxServer.Name = "textBoxServer";
             this.textBoxServer.Size = new System.Drawing.Size(100, 20);
             this.textBoxServer.TabIndex = 6;
@@ -112,7 +104,7 @@
             // splitContainer1
             // 
             this.splitContainer1.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.splitContainer1.Location = new System.Drawing.Point(0, 89);
+            this.splitContainer1.Location = new System.Drawing.Point(0, 185);
             this.splitContainer1.Name = "splitContainer1";
             // 
             // splitContainer1.Panel1
@@ -122,7 +114,7 @@
             // splitContainer1.Panel2
             // 
             this.splitContainer1.Panel2.Controls.Add(this.textBox2);
-            this.splitContainer1.Size = new System.Drawing.Size(738, 482);
+            this.splitContainer1.Size = new System.Drawing.Size(738, 386);
             this.splitContainer1.SplitterDistance = 328;
             this.splitContainer1.TabIndex = 7;
             // 
@@ -140,8 +132,9 @@
             this.dataGridViewKnownNodes.MultiSelect = false;
             this.dataGridViewKnownNodes.Name = "dataGridViewKnownNodes";
             this.dataGridViewKnownNodes.ReadOnly = true;
-            this.dataGridViewKnownNodes.Size = new System.Drawing.Size(328, 482);
+            this.dataGridViewKnownNodes.Size = new System.Drawing.Size(328, 386);
             this.dataGridViewKnownNodes.TabIndex = 1;
+            this.dataGridViewKnownNodes.SelectionChanged += new System.EventHandler(this.dataGridViewKnownNodes_SelectionChanged);
             // 
             // Address
             // 
@@ -167,20 +160,29 @@
             this.Sig.ReadOnly = true;
             this.Sig.Width = 120;
             // 
+            // listBoxCmds
+            // 
+            this.listBoxCmds.FormattingEnabled = true;
+            this.listBoxCmds.Location = new System.Drawing.Point(345, 12);
+            this.listBoxCmds.Name = "listBoxCmds";
+            this.listBoxCmds.Size = new System.Drawing.Size(325, 121);
+            this.listBoxCmds.TabIndex = 13;
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(738, 571);
+            this.Controls.Add(this.listBoxCmds);
             this.Controls.Add(this.splitContainer1);
             this.Controls.Add(this.textBoxServer);
             this.Controls.Add(this.textBoxBaud);
             this.Controls.Add(this.textBoxCommPort);
-            this.Controls.Add(this.button2);
-            this.Controls.Add(this.textBoxDevs);
+            this.Controls.Add(this.buttonRun);
             this.Controls.Add(this.button1);
             this.Name = "Form1";
             this.Text = "Form1";
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.Form1_FormClosing);
             this.splitContainer1.Panel1.ResumeLayout(false);
             this.splitContainer1.Panel2.ResumeLayout(false);
             this.splitContainer1.Panel2.PerformLayout();
@@ -195,8 +197,7 @@
         #endregion
 
         private System.Windows.Forms.Button button1;
-        private System.Windows.Forms.TextBox textBoxDevs;
-        private System.Windows.Forms.Button button2;
+        private System.Windows.Forms.Button buttonRun;
         private System.Windows.Forms.TextBox textBox2;
         private System.Windows.Forms.TextBox textBoxCommPort;
         private System.Windows.Forms.TextBox textBoxBaud;
@@ -206,6 +207,7 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn Address;
         private System.Windows.Forms.DataGridViewTextBoxColumn Type;
         private System.Windows.Forms.DataGridViewTextBoxColumn Sig;
+        private System.Windows.Forms.ListBox listBoxCmds;
     }
 }
 

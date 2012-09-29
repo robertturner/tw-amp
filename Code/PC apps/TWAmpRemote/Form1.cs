@@ -25,17 +25,6 @@ namespace TWAmpRemote
 
         private void button1_Click(object sender, EventArgs e)
         {
-            string[] split = textBoxDevs.Text.Split(',').Select(sVal => sVal.Trim()).ToArray();
-            byte[] txDevs;
-            try
-            {
-                txDevs = split.Select(byte.Parse).ToArray();
-            }
-            catch
-            {
-                MessageBox.Show("No devs!");
-                return;
-            }
             if (_c != null)
             {
                 MessageBox.Show("Already open!");
@@ -66,7 +55,7 @@ namespace TWAmpRemote
                 _c = null;
                 return;
             }
-            _c.Log = true;
+            _c.ServerLog = true;
 
             if (!_c.Config(textBoxCommPort.Text, int.Parse(textBoxBaud.Text)))
             {
@@ -76,10 +65,68 @@ namespace TWAmpRemote
             }
         }
 
-        private void button2_Click(object sender, EventArgs e)
-        {
-            _c.Do();
+        protected BmsProc.DevType selectedDevType = null;
 
+        private void dataGridViewKnownNodes_SelectionChanged(object sender, EventArgs e)
+        {
+            BmsProc.BmsNode selNode = null;
+            if (dataGridViewKnownNodes.SelectedRows.Count != 0)
+            {
+                selNode = dataGridViewKnownNodes.SelectedRows[0].DataBoundItem as BmsProc.BmsNode;
+            }
+
+            if (selNode == null)
+            {
+                selectedDevType = null;
+                listBoxCmds.Items.Clear();
+            }
+            else
+            {
+                // Only update cmds if different dev type selected
+                if (selNode.Type == selectedDevType)
+                    return;
+                selectedDevType = selNode.Type;
+                BmsProc.Cmd[] cmds = selectedDevType.Cmds.Values.ToArray();
+                listBoxCmds.Items.Clear();
+                listBoxCmds.Items.AddRange(cmds);
+            }
+        }
+
+        private void buttonRun_Click(object sender, EventArgs e)
+        {
+            if (_c == null)
+                return;
+            BmsProc.Cmd cmd = listBoxCmds.SelectedItem as BmsProc.Cmd;
+            if (cmd == null)
+                return;
+
+            byte addr = BmsMaster.BMS_BROADCAST;
+            BmsProc.BmsNode selNode = null;
+            if (dataGridViewKnownNodes.SelectedRows.Count != 0)
+            {
+                selNode = dataGridViewKnownNodes.SelectedRows[0].DataBoundItem as BmsProc.BmsNode;
+                if (selNode != null)
+                    addr = selNode.Address;
+            }
+            byte[] expectedResps;
+            /*if (forwarding)
+                expectedResps = BmsProc.ExpectedForwardingAddresses(addr);
+            else*/
+                expectedResps = new byte[] { addr };
+
+            _c.AddCmd(new BmsCmdItem(cmd, addr, null, expectedResps, null));
+
+        }
+
+        private void Form1_FormClosing(object sender, FormClosingEventArgs e)
+        {
+#if false
+            if (_c != null)
+            {
+                _c.Close();
+                _c = null;
+            }
+#endif
         }
     }
 }

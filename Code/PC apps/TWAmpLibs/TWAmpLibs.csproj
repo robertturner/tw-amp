@@ -47,6 +47,7 @@
     <Compile Include="CommsService\CommsProc.cs" />
     <Compile Include="CommsService\DevID.cs" />
     <Compile Include="CommsService\IServProc.cs" />
+    <Compile Include="CommsService\NodeID.cs" />
     <Compile Include="CommsService\ServContext.cs" />
     <Compile Include="CommsService\Server.cs" />
     <Compile Include="CommsService\ServProc.cs" />

@@ -20,7 +20,9 @@ namespace TWAmpLibs.CommsService
         private List<ServContext> _subscribers = new List<ServContext>();
 
         public CommsProc()
-        { }
+        {
+            Log = true;
+        }
 
 
         public List<ServContext> Subscribers { get { return _subscribers; } }
@@ -92,7 +94,7 @@ namespace TWAmpLibs.CommsService
                         }
                         else
                         {
-                            BmsProc.DevType dev = new BmsProc.DevType("DevID " + devId.ToString(), devId, cmdHandler, unexpectedHandler);
+                            BmsProc.DevType dev = new BmsProc.DevType("DevID " + devId.ToString(), devId, cmdHandler, unexpectedHandler, failedHandler);
                             currentCmds = dev.Cmds;
                         }
                         foreach (BmsProc.Cmd cmd in cmds)
@@ -110,7 +112,7 @@ namespace TWAmpLibs.CommsService
         public void Logger(string text)
         {
             if (Log)
-                Console.WriteLine(text);
+                Console.Write(text);
         }
 
         public int Baud
@@ -204,7 +206,7 @@ namespace TWAmpLibs.CommsService
         private BmsProc.DevType populateDevCmds(byte devID)
         {
 
-            BmsProc.DevType dev = new BmsProc.DevType("DevID " + devID.ToString(), devID, cmdHandler, unexpectedHandler);
+            BmsProc.DevType dev = new BmsProc.DevType("DevID " + devID.ToString(), devID, cmdHandler, unexpectedHandler, failedHandler);
             lock (_subscribers)
             {
                 foreach (ServContext s in _subscribers)
@@ -297,26 +299,65 @@ namespace TWAmpLibs.CommsService
             {
                 restart = restart || sc.Callbacks.ProcPaused();
             }
-            _proc.Pause = false;
+            _proc.Pause = restart;
         }
 
-
-        private bool cmdHandler(BmsMaster bms, BmsProc.BmsNode node, BmsCmdItem item, byte[] rxData, TimeSpan timespan)
+        private bool failedHandler(BmsMaster bms, BmsProc.BmsNode node, BmsCmdItem item, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan)
         {
             StateHolder state = item.State as StateHolder;
             if (state == null)
             {
                 throw new Exception("This shouldn't happen!");
             }
+            // Restore orig state
+            item.State = state.State;
 
-            // Check if client handles this
+            ServContext context = state.Context;
 
-            return false;
+            bool handled = false;
+            foreach (ServContext sc in _subscribers)
+            {
+                if (context == sc)
+                {
+                    if (!sc.KnownDevCmds.ContainsKey(node.Type.ID) || !sc.KnownDevCmds[node.Type.ID].Contains(item.Cmd))
+                    {
+                        // Shouldn't have been able to send cmd!!
+                        throw new Exception("Shouldn't have been able to send this command!");
+                    }
+                    sc.Callbacks.CmdResponse(node.Address, item, receivedCmd, rxData, timespan);
+                    handled = true;
+                }
+                else
+                {
+                    // Check if other clients are interested
+                    if (sc.KnownDevCmds.ContainsKey(node.Type.ID) || sc.KnownDevCmds[node.Type.ID].Contains(item.Cmd))
+                    {
+                        sc.Callbacks.CmdResponseFromOther(node.Address, item, receivedCmd, rxData, timespan);
+                        handled = true;
+                    }
+                }
+            }
+            return handled;
+        }
+
+        private bool cmdHandler(BmsMaster bms, BmsProc.BmsNode node, BmsCmdItem item, byte[] rxData, TimeSpan timespan)
+        {
+            return failedHandler(bms, node, item, item.Cmd, rxData, timespan);
         }
 
         private bool unexpectedHandler(BmsMaster bms, BmsProc.BmsNode node, BmsProc.Cmd cmd, byte[] rxData)
         {
-            return false;
+            bool handled = false;
+            foreach (ServContext sc in _subscribers)
+            {
+                // Check if other clients are interested
+                if (sc.KnownDevCmds.ContainsKey(node.Type.ID) || sc.KnownDevCmds[node.Type.ID].Contains(cmd))
+                {
+                    sc.Callbacks.CmdUnexpected(node.Address, cmd, rxData);
+                    handled = true;
+                }
+            }
+            return handled;
         }
 
         private void KnownNodes_ListChanged(object sender, ListChangedEventArgs e)
@@ -327,16 +368,22 @@ namespace TWAmpLibs.CommsService
             {
                 foreach (ServContext s in _subscribers)
                 {
-                    List<BmsProc.BmsNode> clientNodes = new List<BmsProc.BmsNode>(nodes.Length);
+#if false
+                    List<NodeID> clientNodes = new List<NodeID>(nodes.Length);
                     foreach (BmsProc.BmsNode node in _proc.KnownNodes)
                     {
-                        if (s.KnownDevCmds.ContainsKey(node.Type.ID))
-                            clientNodes.Add(node);
-                        else
-                            clientNodes.Add(new BmsProc.BmsNode(node.Address, node.Type));
+                        //if (s.KnownDevCmds.ContainsKey(node.Type.ID))
+                            clientNodes.Add(new NodeID(node.Address, node.Type.ID));
+                        //else
+                        //    clientNodes.Add(new BmsProc.BmsNode(node.Address, node.Type));
                     }
                     if (clientNodes.Count > 0)
                         s.Callbacks.DevsChanged(clientNodes.ToArray());
+#else
+                    NodeID[] clientNodes = _proc.KnownNodes.Select(node => new NodeID(node.Address, node.Type.ID)).ToArray();
+                    if (nodes.Length < 1 || clientNodes.Length > 0)
+                        s.Callbacks.DevsChanged(clientNodes);
+#endif
                 }
             }
         }
@@ -347,12 +394,16 @@ namespace TWAmpLibs.CommsService
             {
                 if (!IsOpen)
                     return null;
+#if false
                 Dictionary<byte, bool> devs = new Dictionary<byte, bool>();
                 foreach (BmsProc.BmsNode node in _proc.KnownNodes)
                 {
                     devs[node.Type.ID] = true;
                 }
                 return devs.Keys.ToArray();
+#else
+                return _proc.KnownNodes.ToDictionary(node => node.Type.ID, node => true).Keys.ToArray();
+#endif
             }
         }
 

@@ -15,15 +15,21 @@ namespace TWAmpLibs.CommsService
         private IServProc _proxy = null;
         private DuplexChannelFactory<IServProc> _factory = null;
         protected readonly BindingList<BmsProc.BmsNode> _knownNodes = new BindingList<BmsProc.BmsNode>();
-        protected readonly Dictionary<byte, BmsProc.DevType> _devs = new Dictionary<byte, BmsProc.DevType>();
-
+        protected Dictionary<byte, BmsProc.DevType> _devs;
+        protected SynchronizationContext _syncContext;
+        protected ManualResetEvent _sync = new ManualResetEvent(false);
 
         public TWClient(BmsProc.DevType[] knownDevs)
         {
-            foreach (BmsProc.DevType dev in knownDevs)
-            {
-                _devs[dev.ID] = dev;
-            }
+            _devs = knownDevs.ToDictionary(dev => dev.ID, dev => dev);
+            BmsProc.DevType masterDev = new BmsProc.DevType("Master", 0, null);
+            masterDev.Cmds.Clear();
+            masterDev.Cmds.Add((byte)BmsMaster.BaseCMDS.CMDS_TIMEOUT, BmsProc.BmsMasterCmdAsCmd(BmsMaster.BaseCMDS.CMDS_TIMEOUT));
+            _devs[0] = masterDev;
+
+            _syncContext = SynchronizationContext.Current;
+            if (_syncContext == null)
+                _syncContext = new SynchronizationContext();
         }
 
         public BindingList<BmsProc.BmsNode> KnownNodes { get { return _knownNodes; } }
@@ -33,22 +39,20 @@ namespace TWAmpLibs.CommsService
             if (_proxy != null)
                 Close();
 
-            ClientProcCallbacks callback = new ClientProcCallbacks(this, devsChanged);
+            ClientProcCallbacks callback = new ClientProcCallbacks(this, _syncContext);
 
             NetTcpBinding binding = new NetTcpBinding();
             binding.Security.Mode = SecurityMode.None;
             binding.Security.Transport.ClientCredentialType = TcpClientCredentialType.Windows;
 
-
             _factory = new DuplexChannelFactory<IServProc>(callback, binding, new EndpointAddress("net.tcp://" + server + "/TWCommsServer"));
+            _factory.Closing += new EventHandler(_factory_Closing);
 
             _proxy = _factory.CreateChannel();
+            ((IClientChannel)_proxy).Closing += new EventHandler(_proxy_Closing);
 
-            Dictionary<byte, BmsProc.Cmd[]> cmds = new Dictionary<byte,BmsProc.Cmd[]>(_devs.Keys.Count);
-            foreach (byte dev in _devs.Keys.ToArray())
-            {
-                cmds[dev] = _devs[dev].Cmds.Values.ToArray();
-            }
+            Dictionary<byte, BmsProc.Cmd[]> cmds = _devs.Keys.ToArray().
+                ToDictionary(dev => dev, dev => _devs[dev].Cmds.Values.ToArray());
 
             try
             {
@@ -63,30 +67,32 @@ namespace TWAmpLibs.CommsService
             return true;
         }
 
+        private void _factory_Closing(object sender, EventArgs args)
+        {
+
+        }
+
+        private void _proxy_Closing(object sender, EventArgs args)
+        {
+        }
+
         public bool Config(string portName, int baud)
         {
             if (_proxy == null)
                 return false;
             _proxy.CommPort = portName;
             _proxy.Baud = baud;
+
+            _knownNodes.Clear();
+
             return _proxy.Enumerate();
             
         }
 
-        public bool Log
+        public bool ServerLog
         {
             get { return (_proxy == null) ? false : _proxy.Log; }
             set { if (_proxy != null) _proxy.Log = value; }
-        }
-
-
-
-        public bool Do()
-        {
-            if (_proxy == null)
-                return false;
-
-            return true;
         }
 
         public void Close()
@@ -117,13 +123,57 @@ namespace TWAmpLibs.CommsService
             }
         }
 
-        private void devsChanged(BmsProc.BmsNode[] nodes)
+        public bool AddCmd(BmsCmdItem item)
         {
-            _knownNodes.Clear();            
-            foreach (BmsProc.BmsNode dev in nodes)
+            if (_proxy == null)
+                return false;
+            try
             {
-                _knownNodes.Add(dev);
+                _proxy.AddCmd(item);
+                return true;
             }
+            catch
+            {
+                return false;
+            }
+        }
+
+        internal void devsChanged(NodeID[] nodes)
+        {
+            lock (this)
+            {
+                try
+                {
+                    _knownNodes.Clear();
+                    foreach (NodeID dev in nodes)
+                    {
+                        _knownNodes.Add(new BmsProc.BmsNode(dev.Address, _devs[dev.DevType]));
+                    }
+                }
+                catch (Exception e)
+                {
+
+                }
+            }
+        }
+
+        internal void cmdSentToDev(BmsCmdItem cmd)
+        {
+
+        }
+
+        internal void cmdResponse(byte src, BmsCmdItem sentCmd, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan)
+        {
+            
+        }
+
+        internal void cmdResponseFromOther(byte src, BmsCmdItem sentCmd, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan)
+        {
+
+        }
+
+        internal void cmdUnexpected(byte src, BmsProc.Cmd cmd, byte[] rxData)
+        {
 
         }
     }
