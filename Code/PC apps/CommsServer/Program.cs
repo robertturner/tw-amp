@@ -13,7 +13,7 @@ namespace CommsServer
         {
             TWServer server = new TWServer();
 
-
+            Console.WriteLine("Starting Server...");
 
             server.Start();
 

@@ -29,21 +29,16 @@ namespace TWAmpLibs.CommsService
         [OperationContract(IsInitiating = false)]
         string[] AvailableCommPorts();
 
-        int Baud
-        {
-            [OperationContract(IsInitiating = false)]
-            get;
-            [OperationContract(IsInitiating = false)]
-            set;
-        }
 
-        string CommPort
-        {
-            [OperationContract(IsInitiating = false)]
-            get;
-            [OperationContract(IsInitiating = false)]
-            set;
-        }
+        [OperationContract(IsInitiating = false)]
+        int GetBaud();
+        [OperationContract(IsInitiating = false)]
+        bool SetBaud(int baud);
+
+        [OperationContract(IsInitiating = false)]
+        string GetCommPort();
+        [OperationContract(IsInitiating = false)]
+        bool SetCommPort(string port);
 
         [OperationContract(IsInitiating = false)]
         bool ClosePort();
@@ -69,6 +64,8 @@ namespace TWAmpLibs.CommsService
 
     internal interface IServProcCallbacks
     {
+        [OperationContract(IsOneWay = true)]
+        void ServerClosing();
 
         // General event for for handling devs
         [OperationContract(IsOneWay = true)]

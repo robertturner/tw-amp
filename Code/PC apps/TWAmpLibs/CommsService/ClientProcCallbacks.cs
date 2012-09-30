@@ -20,6 +20,14 @@ namespace TWAmpLibs.CommsService
             _syncContext = syncContext;
         }
 
+        public void ServerClosing()
+        {
+            _syncContext.Post(delegate
+            {
+                _parent.serverClosing();
+            }, null);
+        }
+
         public void DevsChanged(NodeID[] nodes)
         {
             _syncContext.Post(delegate

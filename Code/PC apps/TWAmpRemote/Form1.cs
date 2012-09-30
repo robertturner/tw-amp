@@ -46,6 +46,7 @@ namespace TWAmpRemote
 
             _c = new TWClient(devs);
             dataGridViewKnownNodes.DataSource = _c.KnownNodes;
+            _c.ServerClosed = serverClosed;
             if (!_c.Connect(textBoxServer.Text))
             {
                 MessageBox.Show("Couldn't connect");
@@ -62,6 +63,16 @@ namespace TWAmpRemote
                 MessageBox.Show("Config (enumerate) failed");
             }
             twAmp.Proc = _c;
+        }
+
+        private void serverClosed()
+        {
+            _c = null;
+            Invoke((Action)delegate()
+            {
+                this.textBox2.Text += @"
+Server closed!";
+            });
         }
 
         protected BmsProc.DevType selectedDevType = null;

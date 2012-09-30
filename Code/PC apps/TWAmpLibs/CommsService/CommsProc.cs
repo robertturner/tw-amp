@@ -11,7 +11,7 @@ using System.ComponentModel;
 
 namespace TWAmpLibs.CommsService
 {
-    internal class CommsProc
+    internal class CommsProc : IDisposable
     {
         private BmsProc _proc = null;
         private SerialPort _port = null;
@@ -32,41 +32,50 @@ namespace TWAmpLibs.CommsService
             ServContext sc = new ServContext(context.GetCallbackChannel<IServProcCallbacks>(), context.InstanceContext, knownDevsCmds);
             lock (_subscribers)
             {
-                if (!_subscribers.Contains(sc))
+                if (ServContextFromCallbacks(sc.Callbacks) == null)
+                {
                     _subscribers.Add(sc);
+                    ((IClientChannel)sc.Callbacks).Closing += sc_Closing;
+                }
             }
             Logger("Got connection from \"" + context.SessionId + "\"");
             context.InstanceContext.Closed += InstanceContext_Closed;
             UpdateKnownDevs(knownDevsCmds);
         }
 
-        public void Disconnect(InstanceContext context, bool allowClose)
+
+        public void Disconnect(ServContext sc, bool allowClose)
         {
+            if (sc == null)
+                return;
             lock (_subscribers)
             {
-                _subscribers.Remove(ServContextFromInstance(context));
+                _subscribers.Remove(sc);
                 if (_subscribers.Count < 1 && allowClose)
                 {
                     // Close connection and quit
                     Close();
                 }
             }
-            context.Closed -= InstanceContext_Closed;
+            ((IClientChannel)sc.Callbacks).Closing -= sc_Closing;
+            sc.Context.Closed -= InstanceContext_Closed;
         }
 
-        protected ServContext ServContextFromInstance(InstanceContext context)
+        public void Disconnect(InstanceContext context, bool allowClose)
         {
-            lock (_subscribers)
-            {
-                foreach (ServContext s in Subscribers)
-                {
-                    if (s.Context == context)
-                    {
-                        return s;
-                    }
-                }
-            }
-            return null;
+            Disconnect(ServContextFromInstance(context), allowClose);
+        }
+        public void Disconnect(IServProcCallbacks callbacks, bool allowClose)
+        {
+            Disconnect(ServContextFromCallbacks(callbacks), allowClose);
+        }
+
+        private void sc_Closing(object sender, EventArgs args)
+        {
+            IServProcCallbacks callbacks = sender as IServProcCallbacks;
+            if (callbacks == null)
+                return;
+            Disconnect(callbacks, false);
         }
 
         private void InstanceContext_Closed(object sender, EventArgs args)
@@ -75,6 +84,50 @@ namespace TWAmpLibs.CommsService
             if (ic == null)
                 return;
             Disconnect(ic, false);
+        }
+
+        protected ServContext ServContextFromInstance(InstanceContext context)
+        {
+            if (context != null)
+            {
+                lock (_subscribers)
+                {
+                    foreach (ServContext s in Subscribers)
+                    {
+                        if (s.Context == context)
+                        {
+                            return s;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        protected ServContext ServContextFromCallbacks(IServProcCallbacks callbacks)
+        {
+            if (callbacks != null)
+            {
+                lock (_subscribers)
+                {
+                    foreach (ServContext s in Subscribers)
+                    {
+                        if (s.Callbacks == callbacks)
+                        {
+                            return s;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        protected ServContext CurrentContext
+        {
+            get
+            {
+                return ServContextFromInstance(OperationContext.Current.InstanceContext);
+            }
         }
 
         public void UpdateKnownDevs(Dictionary<byte, BmsProc.Cmd[]> knownDevsCmds)
@@ -107,6 +160,7 @@ namespace TWAmpLibs.CommsService
         }
 
 
+
         public bool Log { get; set; }
 
         public void Logger(string text)
@@ -115,24 +169,18 @@ namespace TWAmpLibs.CommsService
                 Console.Write(text);
         }
 
-        public int Baud
+        public int GetBaud()
         {
-            get
-            {
-                return _baud;
-            }
-            set
-            {
-                _baud = value;
-                if (IsOpen)
-                {
-                    // Reopen
-                    Close();
-                    Enumerate();
-                }
-                else
-                    Close();
-            }
+            return _baud;
+        }
+
+        public bool SetBaud(int baud)
+        {
+            if (IsOpen)
+                return false;
+            int prev = _baud;
+            _baud = baud;
+            return true;
         }
 
         public bool IsOpen
@@ -143,29 +191,18 @@ namespace TWAmpLibs.CommsService
             }
         }
 
-        public string CommPort
+
+        public string GetCommPort()
         {
-            get
-            {
-                if (_port == null || !_port.IsOpen)
-                {
-                    Close();
-                    return null;
-                }
-                return _port.PortName;
-            }
-            set
-            {
-                _commPort = value;
-                if (IsOpen)
-                {
-                    // Reopen
-                    Close();
-                    Enumerate();
-                }
-                else
-                    Close();
-            }
+            return _commPort;
+        }
+
+        public bool SetCommPort(string port)
+        {
+            if (IsOpen)
+                return false;
+            _commPort = port;
+            return true;
         }
 
         public bool Enumerate()
@@ -174,7 +211,7 @@ namespace TWAmpLibs.CommsService
                 return false;
             if (!IsOpen)
             {
-                Close();
+                ClosePort();
                 try
                 {
                     _port = new SerialPort(_commPort, _baud);
@@ -198,7 +235,19 @@ namespace TWAmpLibs.CommsService
                     _proc.AddCmd(new BmsCmdItem(BmsMaster.BaseCMDS.CMDS_RESET_ADDRESS, BmsMaster.BMS_BROADCAST, null, null, null));
                     _proc.AddCmd(new BmsCmdItem(BmsMaster.BaseCMDS.CMDS_ENUM_NEXT_ADDRESS, BmsMaster.BMS_NEXT_NODE, new byte[] { 0, 1 }, new byte[] { 1 }, null));
                 }));
-
+            }
+            else
+            {
+                try
+                {
+                    BmsProc.BmsNode[] nodes = _proc.KnownNodes.ToArray();
+                    NodeID[] clientNodes = _proc.KnownNodes.Select(node => new NodeID(node.Address, node.Type.ID)).ToArray();
+                    if (nodes.Length < 1 || clientNodes.Length > 0)
+                        CurrentContext.Callbacks.DevsChanged(clientNodes);                
+                }
+                catch
+                {
+                }
             }
             return true;
         }
@@ -363,27 +412,13 @@ namespace TWAmpLibs.CommsService
         private void KnownNodes_ListChanged(object sender, ListChangedEventArgs e)
         {
             BmsProc.BmsNode[] nodes = _proc.KnownNodes.ToArray();
-            byte[] knownDevs = KnownDevs;
             lock (_subscribers)
             {
                 foreach (ServContext s in _subscribers)
                 {
-#if false
-                    List<NodeID> clientNodes = new List<NodeID>(nodes.Length);
-                    foreach (BmsProc.BmsNode node in _proc.KnownNodes)
-                    {
-                        //if (s.KnownDevCmds.ContainsKey(node.Type.ID))
-                            clientNodes.Add(new NodeID(node.Address, node.Type.ID));
-                        //else
-                        //    clientNodes.Add(new BmsProc.BmsNode(node.Address, node.Type));
-                    }
-                    if (clientNodes.Count > 0)
-                        s.Callbacks.DevsChanged(clientNodes.ToArray());
-#else
                     NodeID[] clientNodes = _proc.KnownNodes.Select(node => new NodeID(node.Address, node.Type.ID)).ToArray();
                     if (nodes.Length < 1 || clientNodes.Length > 0)
                         s.Callbacks.DevsChanged(clientNodes);
-#endif
                 }
             }
         }
@@ -394,28 +429,11 @@ namespace TWAmpLibs.CommsService
             {
                 if (!IsOpen)
                     return null;
-#if false
-                Dictionary<byte, bool> devs = new Dictionary<byte, bool>();
-                foreach (BmsProc.BmsNode node in _proc.KnownNodes)
-                {
-                    devs[node.Type.ID] = true;
-                }
-                return devs.Keys.ToArray();
-#else
                 return _proc.KnownNodes.ToDictionary(node => node.Type.ID, node => true).Keys.ToArray();
-#endif
             }
         }
 
         public bool ClosePort()
-        {
-            if (!IsOpen)
-                return false;
-            Close();
-            return true;
-        }
-
-        public void Close()
         {
             if (_proc != null)
             {
@@ -426,6 +444,43 @@ namespace TWAmpLibs.CommsService
             {
                 _port.Close();
                 _port = null;
+            }
+            return true;
+        }
+
+        public void Dispose()
+        {
+            Close();
+        }
+
+        private bool _closing = false;
+        public void Close()
+        {
+            if (!_closing)
+            {
+                _closing = true;
+                lock (_subscribers)
+                {
+                    while (_subscribers.Count > 0)
+                    {
+                        ServContext sc = _subscribers[0];
+                        try
+                        {
+                            sc.Callbacks.ServerClosing();
+                            ((IClientChannel)sc.Callbacks).Close();
+                        }
+                        catch
+                        {
+                            ((IClientChannel)sc.Callbacks).Abort();
+                        }
+                        ((IClientChannel)sc.Callbacks).Closing -= sc_Closing;
+                        sc.Context.Closed -= InstanceContext_Closed;
+                        _subscribers.Remove(sc);
+                    }
+                    _subscribers.Clear();
+                }
+                ClosePort();
+                _closing = false;
             }
         }
     }

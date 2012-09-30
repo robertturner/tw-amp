@@ -36,6 +36,10 @@ namespace TWAmpLibs.CommsService
 
         public Dictionary<byte, BmsProc.DevType> Devs { get { return _devs; } }
 
+        public Action ServerClosed { get; set; }
+
+        public Action CommsError { set; get; }
+
         public bool Connect(string server)
         {
             if (_proxy != null)
@@ -48,10 +52,11 @@ namespace TWAmpLibs.CommsService
             binding.Security.Transport.ClientCredentialType = TcpClientCredentialType.Windows;
 
             _factory = new DuplexChannelFactory<IServProc>(callback, binding, new EndpointAddress("net.tcp://" + server + "/TWCommsServer"));
-            _factory.Closing += new EventHandler(_factory_Closing);
+            _factory.Closing += new EventHandler(_proxy_Closing);
 
             _proxy = _factory.CreateChannel();
             ((IClientChannel)_proxy).Closing += new EventHandler(_proxy_Closing);
+            ((IClientChannel)_proxy).Faulted += new EventHandler(_proxy_Closing);
 
             Dictionary<byte, BmsProc.Cmd[]> cmds = _devs.Keys.ToArray().
                 ToDictionary(dev => dev, dev => _devs[dev].Cmds.Values.ToArray());
@@ -69,28 +74,40 @@ namespace TWAmpLibs.CommsService
             return true;
         }
 
-        private void _factory_Closing(object sender, EventArgs args)
-        {
-
-        }
-
         private void _proxy_Closing(object sender, EventArgs args)
         {
+            serverClosing();
         }
 
-        public Action CommsError { set; get; }
+        private bool _closing = false;
+        internal void serverClosing()
+        {
+            lock (this)
+            {
+                if (!_closing)
+                {
+                    _closing = true;
+                    if (!Closed)
+                    {
+                        Close();
+                        if (ServerClosed != null)
+                            ServerClosed();
+                    }
+                    _closing = false;
+                }
+            }
+        }
 
         public bool Config(string portName, int baud)
         {
             if (_proxy == null)
                 return false;
-            _proxy.CommPort = portName;
-            _proxy.Baud = baud;
+            _proxy.SetCommPort(portName);
+            _proxy.SetBaud(baud);
 
             _knownNodes.Clear();
 
             return _proxy.Enumerate();
-            
         }
 
         public bool ServerLog
@@ -98,6 +115,8 @@ namespace TWAmpLibs.CommsService
             get { return (_proxy == null) ? false : _proxy.Log; }
             set { if (_proxy != null) _proxy.Log = value; }
         }
+
+        public bool Closed { get { return _proxy == null; } }
 
         public void Close()
         {
@@ -117,11 +136,11 @@ namespace TWAmpLibs.CommsService
             {
                 try
                 {
-                    _factory.Close();
+                    _factory.Abort();
+                    //_factory.Close();
                 }
                 catch
                 {
-                    _factory.Abort();
                 }
                 _factory = null;
             }

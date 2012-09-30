@@ -20,8 +20,6 @@ namespace TWAmpLibs.CommsService
 
         public void Start()
         {
-            Console.WriteLine("Starting Server...");
-
             if (_host != null)
                 Close();
 
@@ -44,6 +42,15 @@ namespace TWAmpLibs.CommsService
 
         public void Close()
         {
+            if (_commsProc != null)
+            {
+                _commsProc.Dispose();
+                _commsProc = null;
+            }
+            if (_servProc != null)
+            {
+                _servProc = null;
+            }
             if (_host != null)
             {
                 _host.Close();

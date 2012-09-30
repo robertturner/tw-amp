@@ -56,17 +56,12 @@ namespace TWAmpLibs.CommsService
             return SerialPort.GetPortNames();
         }
 
-        public int Baud
-        {
-            get { return _proc.Baud; }
-            set { _proc.Baud = value; }
-        }
+        public int GetBaud() { return _proc.GetBaud(); }
+        public bool SetBaud(int baud) { return _proc.SetBaud(baud); }
 
-        public string CommPort
-        {
-            get { return _proc.CommPort; }
-            set { _proc.CommPort = value; }
-        }
+        public string GetCommPort() { return _proc.GetCommPort(); }
+        public bool SetCommPort(string port) { return _proc.SetCommPort(port); }
+
 
         public bool Enumerate()
         {

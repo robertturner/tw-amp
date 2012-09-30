@@ -161,6 +161,8 @@ namespace TWAmpLibs
 
         public IAsyncResult BeginGetIncrementingValue(BmsProc.BmsNode destNode, AsyncCallback callback, object state)
         {
+            if (destNode == null)
+                return null;
             int stateKey = GetNewStateKey();
 
             AsyncTracker tracker = new AsyncTracker(callback, state);
