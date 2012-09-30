@@ -10,7 +10,7 @@ using EVLibs.Bms;
 
 namespace TWAmpLibs.CommsService
 {
-    public class TWClient
+    public class TWClient : ICommsProc
     {
         private IServProc _proxy = null;
         private DuplexChannelFactory<IServProc> _factory = null;
@@ -33,6 +33,8 @@ namespace TWAmpLibs.CommsService
         }
 
         public BindingList<BmsProc.BmsNode> KnownNodes { get { return _knownNodes; } }
+
+        public Dictionary<byte, BmsProc.DevType> Devs { get { return _devs; } }
 
         public bool Connect(string server)
         {
@@ -75,6 +77,8 @@ namespace TWAmpLibs.CommsService
         private void _proxy_Closing(object sender, EventArgs args)
         {
         }
+
+        public Action CommsError { set; get; }
 
         public bool Config(string portName, int baud)
         {
@@ -164,17 +168,40 @@ namespace TWAmpLibs.CommsService
 
         internal void cmdResponse(byte src, BmsCmdItem sentCmd, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan)
         {
-            
+            bool diffCmd = !sentCmd.Cmd.Equals(receivedCmd);
+            if (src > _knownNodes.Count && CommsError != null)
+                CommsError();
+            BmsProc.BmsNode node = _knownNodes[src];
+            BmsProc.DevType dev = node.Type;
+            bool handled = false;
+            if (diffCmd && dev.FailedCmdHandler != null)
+                handled = dev.FailedCmdHandler(node, sentCmd, receivedCmd, rxData, timespan);
+            else if (dev.CmdCallback != null && dev.Cmds.ContainsKey(sentCmd.Cmd.CmdID))
+                handled = dev.CmdCallback(node, sentCmd, rxData, timespan);
+            if (!handled)
+            {
+                // Unhandled command
+            }
         }
 
         internal void cmdResponseFromOther(byte src, BmsCmdItem sentCmd, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan)
         {
-
+            bool failed = !sentCmd.Cmd.Equals(receivedCmd);
         }
 
         internal void cmdUnexpected(byte src, BmsProc.Cmd cmd, byte[] rxData)
         {
-
+            if (src > _knownNodes.Count && CommsError != null)
+                CommsError();
+            BmsProc.BmsNode node = _knownNodes[src];
+            BmsProc.DevType dev = node.Type;
+            bool handled = false;
+            if (dev.UnexpectedCmdCallback != null && dev.Cmds.ContainsKey(cmd.CmdID))
+                handled = dev.UnexpectedCmdCallback(node, cmd, rxData);
+            if (!handled)
+            {
+                // Unhandled command
+            }
         }
     }
 }

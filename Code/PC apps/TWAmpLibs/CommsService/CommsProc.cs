@@ -302,7 +302,7 @@ namespace TWAmpLibs.CommsService
             _proc.Pause = restart;
         }
 
-        private bool failedHandler(BmsMaster bms, BmsProc.BmsNode node, BmsCmdItem item, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan)
+        private bool failedHandler(BmsProc.BmsNode node, BmsCmdItem item, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan)
         {
             StateHolder state = item.State as StateHolder;
             if (state == null)
@@ -340,12 +340,12 @@ namespace TWAmpLibs.CommsService
             return handled;
         }
 
-        private bool cmdHandler(BmsMaster bms, BmsProc.BmsNode node, BmsCmdItem item, byte[] rxData, TimeSpan timespan)
+        private bool cmdHandler(BmsProc.BmsNode node, BmsCmdItem item, byte[] rxData, TimeSpan timespan)
         {
-            return failedHandler(bms, node, item, item.Cmd, rxData, timespan);
+            return failedHandler(node, item, item.Cmd, rxData, timespan);
         }
 
-        private bool unexpectedHandler(BmsMaster bms, BmsProc.BmsNode node, BmsProc.Cmd cmd, byte[] rxData)
+        private bool unexpectedHandler(BmsProc.BmsNode node, BmsProc.Cmd cmd, byte[] rxData)
         {
             bool handled = false;
             foreach (ServContext sc in _subscribers)

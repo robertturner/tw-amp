@@ -22,6 +22,7 @@ namespace TWAmpRemote
             dataGridViewKnownNodes.AutoGenerateColumns = false;
         }
 
+        TWAmpDev twAmp = null;
 
         private void button1_Click(object sender, EventArgs e)
         {
@@ -39,12 +40,9 @@ namespace TWAmpRemote
                         }
 
 */
-            BmsProc.DevType dev = new BmsProc.DevType(TWAmpComms.Devs.TYPE_TWAMP.ToString(), (byte)TWAmpComms.Devs.TYPE_TWAMP, null);
-            foreach (TWAmpComms.TWAMP_CMDS cmd in Enum.GetValues(typeof(TWAmpComms.TWAMP_CMDS)))
-            {
-                dev.Cmds.Add((byte)cmd, new BmsProc.Cmd(cmd.ToString(), (byte)cmd));
-            }
-            BmsProc.DevType[] devs = new BmsProc.DevType[] { dev };
+            twAmp = new TWAmpDev();
+
+            BmsProc.DevType[] devs = new BmsProc.DevType[] { twAmp.Dev };
 
             _c = new TWClient(devs);
             dataGridViewKnownNodes.DataSource = _c.KnownNodes;
@@ -63,6 +61,7 @@ namespace TWAmpRemote
                 _c = null;
                 MessageBox.Show("Config (enumerate) failed");
             }
+            twAmp.Proc = _c;
         }
 
         protected BmsProc.DevType selectedDevType = null;
@@ -127,6 +126,37 @@ namespace TWAmpRemote
                 _c = null;
             }
 #endif
+        }
+
+        private void asyncCallback(IAsyncResult ar)
+        {
+            byte res;
+            bool ok = twAmp.EndGetIncrementingValue(ar, out res);
+            if (ok)
+            {
+                Invoke((Action)delegate() { this.textBox2.Text += @"
+Res: " + res.ToString(); });
+            }
+        }
+
+        private void buttonTest1_Click(object sender, EventArgs e)
+        {
+            byte addr = BmsMaster.BMS_BROADCAST;
+            BmsProc.BmsNode selNode = null;
+            if (dataGridViewKnownNodes.SelectedRows.Count != 0)
+            {
+                selNode = dataGridViewKnownNodes.SelectedRows[0].DataBoundItem as BmsProc.BmsNode;
+                if (selNode != null)
+                    addr = selNode.Address;
+            }
+            byte[] expectedResps;
+            /*if (forwarding)
+                expectedResps = BmsProc.ExpectedForwardingAddresses(addr);
+            else*/
+                expectedResps = new byte[] { addr };
+
+
+            twAmp.BeginGetIncrementingValue(selNode, asyncCallback, this);
         }
     }
 }

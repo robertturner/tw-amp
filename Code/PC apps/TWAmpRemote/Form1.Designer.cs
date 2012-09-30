@@ -40,6 +40,7 @@
             this.Type = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Sig = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.listBoxCmds = new System.Windows.Forms.ListBox();
+            this.buttonTest1 = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
             this.splitContainer1.Panel1.SuspendLayout();
             this.splitContainer1.Panel2.SuspendLayout();
@@ -168,11 +169,22 @@
             this.listBoxCmds.Size = new System.Drawing.Size(325, 121);
             this.listBoxCmds.TabIndex = 13;
             // 
+            // buttonTest1
+            // 
+            this.buttonTest1.Location = new System.Drawing.Point(154, 110);
+            this.buttonTest1.Name = "buttonTest1";
+            this.buttonTest1.Size = new System.Drawing.Size(75, 23);
+            this.buttonTest1.TabIndex = 14;
+            this.buttonTest1.Text = "Test1";
+            this.buttonTest1.UseVisualStyleBackColor = true;
+            this.buttonTest1.Click += new System.EventHandler(this.buttonTest1_Click);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(738, 571);
+            this.Controls.Add(this.buttonTest1);
             this.Controls.Add(this.listBoxCmds);
             this.Controls.Add(this.splitContainer1);
             this.Controls.Add(this.textBoxServer);
@@ -208,6 +220,7 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn Type;
         private System.Windows.Forms.DataGridViewTextBoxColumn Sig;
         private System.Windows.Forms.ListBox listBoxCmds;
+        private System.Windows.Forms.Button buttonTest1;
     }
 }
 
