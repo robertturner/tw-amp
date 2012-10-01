@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.ServiceModel;
 using EVLibs.Bms;
+using WCFLibs;
 
 namespace TWAmpLibs.CommsService
 {
@@ -18,13 +19,14 @@ namespace TWAmpLibs.CommsService
     [ServiceKnownType(typeof(Dictionary<byte, BmsProc.Cmd[]>))]
     internal interface IServProc
     {
+#if true
         // Service commands
         [OperationContract(IsInitiating = true)]
         bool Connect(Dictionary<byte, BmsProc.Cmd[]> knownDevsCmds);
 
         [OperationContract(IsInitiating = false, IsTerminating = true)]
         bool Disconnect(bool allowClose);
-
+#endif
         // Comms interface control
         [OperationContract(IsInitiating = false)]
         string[] AvailableCommPorts();
