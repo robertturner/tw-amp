@@ -9,7 +9,6 @@ namespace TWAmpLibs.CommsService
     public class TWServer
     {
         protected ServiceHost _host = null;
-        private ServProc _servProc = null;
         private CommsProc _commsProc;
 
         public TWServer()
@@ -23,10 +22,10 @@ namespace TWAmpLibs.CommsService
             if (_host != null)
                 Close();
 
-            _servProc = new ServProc(_commsProc);
+            _commsProc = new CommsProc();
 
             _host = new ServiceHost(
-                _servProc,
+                _commsProc,
                 new Uri[] {
                     new Uri("net.tcp://localhost")
                 });
@@ -46,10 +45,6 @@ namespace TWAmpLibs.CommsService
             {
                 _commsProc.Dispose();
                 _commsProc = null;
-            }
-            if (_servProc != null)
-            {
-                _servProc = null;
             }
             if (_host != null)
             {

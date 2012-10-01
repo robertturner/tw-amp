@@ -9,22 +9,37 @@ namespace WCFLibs
 
     [ServiceBehavior(ConcurrencyMode = ConcurrencyMode.Reentrant,
         InstanceContextMode = InstanceContextMode.Single)]
-    public class WCFServerProc<TServContract, TServCallbacks, TServContext, TConnectData>
+    public class ServerProcBase<TServContract, TServCallbacks, TServContext, TConnectData>
         : IDisposable, IServContractBase<TConnectData>
         where TServContract : IServContractBase<TConnectData>
         where TServCallbacks : class, IServCallbackBase
         where TServContext : ServContextBase<TServCallbacks, TConnectData>, new()
     {
 
-        protected List<TServContext> _subscribers = new List<TServContext>();
+        private List<TServContext> _subscribers = new List<TServContext>();
 
-        public WCFServerProc()
+        public ServerProcBase()
         {
-            //Attribute.GetCustomAttribute(typeof(WCFServer<TServContract, TServCallbacks, TConnectData>),
-            //    typeof(SubControllerActionToViewDataAttribute));
-            if (!typeof(TServContract).IsDefined(typeof(ServiceContractAttribute), false))
+            try
             {
-                throw new Exception("Doesn't implement ServiceContractAttribute");
+                if (!typeof(TServContract).IsDefined(typeof(ServiceContractAttribute), false))
+                {
+                    throw new Exception("Doesn't implement ServiceContractAttribute");
+                }
+                object[] objs = typeof(TServContract).GetCustomAttributes(typeof(ServiceContractAttribute), false);
+                ServiceContractAttribute sca = objs[0] as ServiceContractAttribute;
+                if (sca.CallbackContract != typeof(TServCallbacks))
+                    throw new Exception("Doesn't specify " + typeof(TServCallbacks).ToString() + " as CallbackContract in ServiceContract!");
+                if (sca.SessionMode != SessionMode.Required)
+                    throw new Exception("ServiceContract.SessionMode is not specified as Required!");
+                objs = GetType().GetCustomAttributes(typeof(ServiceBehaviorAttribute), true);
+                ServiceBehaviorAttribute sb = objs[0] as ServiceBehaviorAttribute;
+                if (sb.InstanceContextMode != InstanceContextMode.Single)
+                    throw new Exception(typeof(TServContract).ToString() + " doesn't specify ServiceBehaviour.InstanceContextMode as Single!");
+            }
+            catch (Exception e)
+            {
+                throw new Exception(e.Message);
             }
         }
 
@@ -39,24 +54,30 @@ namespace WCFLibs
 
         public bool Subscribe(TConnectData connectData)
         {
-            OperationContext oc = OperationContext.Current;
-            //TServContext sc = new TServContext(oc.GetCallbackChannel<TServCallbacks>(), oc.InstanceContext, connectData);
-            TServContext sc = new TServContext();
-            sc.Callbacks = oc.GetCallbackChannel<TServCallbacks>();
-            sc.Context = oc.InstanceContext;
-            sc.ConnectData = connectData;
-            lock (_subscribers)
+            try
             {
-                if (ServContextFromCallbacks(sc.Callbacks) == null)
+                OperationContext oc = OperationContext.Current;
+                TServContext sc = new TServContext();
+                sc.Callbacks = oc.GetCallbackChannel<TServCallbacks>();
+                sc.Context = oc.InstanceContext;
+                sc.ConnectData = connectData;
+                lock (_subscribers)
                 {
-                    _subscribers.Add(sc);
-                    ((IClientChannel)sc.Callbacks).Closing += sc_Closing;
-                    oc.InstanceContext.Closed += ic_Closed;
+                    if (ServContextFromCallbacks(sc.Callbacks) == null)
+                    {
+                        _subscribers.Add(sc);
+                        ((IClientChannel)sc.Callbacks).Closing += sc_Closing;
+                        oc.InstanceContext.Closed += ic_Closed;
+                    }
                 }
+                if (NewConnection != null)
+                    NewConnection(connectData);
+                return true;
             }
-            if (NewConnection != null)
-                NewConnection(connectData);
-            return true;
+            catch
+            {
+                return false;
+            }
         }
 
         public void Disconnect(TServContext sc, bool allowClose)
@@ -89,7 +110,7 @@ namespace WCFLibs
         {
             try
             {
-                Disconnect(OperationContext.Current.InstanceContext, allowClose);
+                Disconnect(OperationContext.Current.GetCallbackChannel<TServCallbacks>(), allowClose);
                 return true;
             }
             catch
@@ -172,7 +193,7 @@ namespace WCFLibs
         {
             get
             {
-                return ServContextFromInstance(OperationContext.Current.InstanceContext);
+                return ServContextFromCallbacks(OperationContext.Current.GetCallbackChannel<TServCallbacks>());
             }
         }
 

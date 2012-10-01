@@ -50,7 +50,6 @@
     <Compile Include="CommsService\NodeID.cs" />
     <Compile Include="CommsService\ServContext.cs" />
     <Compile Include="CommsService\Server.cs" />
-    <Compile Include="CommsService\ServProc.cs" />
     <Compile Include="CommsService\ClientProcCallbacks.cs" />
     <Compile Include="CommsService\TWClient.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

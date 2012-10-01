@@ -124,7 +124,7 @@ namespace TWAmpLibs
             AsyncTracker tracker;
             lock (this)
             {
-                if (item.State.GetType() != typeof(int) || !_runningCmds.ContainsKey((int)item.State))
+                if (item.State == null || item.State.GetType() != typeof(int) || !_runningCmds.ContainsKey((int)item.State))
                     throw new Exception("State corrupted!");
                 tracker = _runningCmds[(int)item.State];
                 _runningCmds.Remove((int)item.State);

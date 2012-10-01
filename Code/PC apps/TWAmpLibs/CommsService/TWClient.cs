@@ -63,7 +63,7 @@ namespace TWAmpLibs.CommsService
 
             try
             {
-                _proxy.Connect(cmds);
+                _proxy.Subscribe(cmds);
             }
             catch (TimeoutException te)
             {

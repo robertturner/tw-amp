@@ -17,12 +17,12 @@ namespace TWAmpLibs.CommsService
     [ServiceContract(SessionMode=SessionMode.Required,
         CallbackContract = typeof(IServProcCallbacks))]
     [ServiceKnownType(typeof(Dictionary<byte, BmsProc.Cmd[]>))]
-    internal interface IServProc
+    internal interface IServProc : IServContractBase<Dictionary<byte, BmsProc.Cmd[]>>
     {
-#if true
+#if false
         // Service commands
         [OperationContract(IsInitiating = true)]
-        bool Connect(Dictionary<byte, BmsProc.Cmd[]> knownDevsCmds);
+        bool Subscribe(Dictionary<byte, BmsProc.Cmd[]> knownDevsCmds);
 
         [OperationContract(IsInitiating = false, IsTerminating = true)]
         bool Disconnect(bool allowClose);
@@ -61,13 +61,11 @@ namespace TWAmpLibs.CommsService
         byte[] GetKnownDevs();
 
         [OperationContract(IsInitiating = false)]
-        void AddCmd(BmsCmdItem item);
+        bool AddCmd(BmsCmdItem item);
     }
 
-    internal interface IServProcCallbacks
+    internal interface IServProcCallbacks : IServCallbackBase
     {
-        [OperationContract(IsOneWay = true)]
-        void ServerClosing();
 
         // General event for for handling devs
         [OperationContract(IsOneWay = true)]

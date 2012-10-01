@@ -45,7 +45,7 @@
     <Compile Include="IServCallbackBase.cs" />
     <Compile Include="IServContractBase.cs" />
     <Compile Include="ServContextBase.cs" />
-    <Compile Include="WCFServerProc.cs" />
+    <Compile Include="ServerProcBase.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
