@@ -14,7 +14,8 @@ namespace TWAmpRemote
 {
     public partial class Form1 : Form
     {
-        TWClient _c = null;
+        private TWClient _comms = null;
+        private TWAmpDev _twAmp = null;
 
         public Form1()
         {
@@ -22,52 +23,50 @@ namespace TWAmpRemote
             dataGridViewKnownNodes.AutoGenerateColumns = false;
         }
 
-        TWAmpDev twAmp = null;
 
         private void button1_Click(object sender, EventArgs e)
         {
-            if (_c != null)
+            if (_comms != null)
             {
                 MessageBox.Show("Already open!");
                 return;
             }
 
-            /*
-                        dev = new BmsProc.DevType(((Devs)devID).ToString(), devID, TWAmpCmdHandler);
-                        foreach (TWAMP_CMDS cmd in Enum.GetValues(typeof(TWAMP_CMDS)))
-                        {
-                            dev.Cmds.Add((byte)cmd, new BmsProc.Cmd(cmd.ToString(), (byte)cmd));
-                        }
+            _twAmp = new TWAmpDev();
+            _twAmp.DoneGetIncrementingValue += _twAmp_DoneGetIncrementingValue;
 
-*/
-            twAmp = new TWAmpDev();
+            BmsProc.DevType[] devs = new BmsProc.DevType[] { _twAmp.Dev };
 
-            BmsProc.DevType[] devs = new BmsProc.DevType[] { twAmp.Dev };
-
-            _c = new TWClient(devs);
-            dataGridViewKnownNodes.DataSource = _c.KnownNodes;
-            _c.ServerClosed = serverClosed;
-            if (!_c.Connect(textBoxServer.Text))
+            _comms = new TWClient(devs);
+            dataGridViewKnownNodes.DataSource = _comms.KnownNodes;
+            _comms.ServerClosed = serverClosed;
+            TWClient.FailCodes res = _comms.Connect(textBoxServer.Text);
+            if (res != TWClient.FailCodes.None)
             {
-                MessageBox.Show("Couldn't connect");
-                _c.Close();
-                _c = null;
+                if (res == TWClient.FailCodes.EndpointNotFound)
+                    MessageBox.Show("Host not found.");
+                else if (res == TWClient.FailCodes.Timeout)
+                    MessageBox.Show("Connection timeout");
+                else
+                    throw new Exception("Unknown & unhandled cause!");
+                _comms.Close();
+                _comms = null;
                 return;
             }
-            _c.ServerLog = true;
+            _comms.ServerLog = true;
 
-            if (!_c.Config(textBoxCommPort.Text, int.Parse(textBoxBaud.Text)))
+            if (!_comms.Config(textBoxCommPort.Text, int.Parse(textBoxBaud.Text)))
             {
-                _c.Close();
-                _c = null;
+                _comms.Close();
+                _comms = null;
                 MessageBox.Show("Config (enumerate) failed");
             }
-            twAmp.Proc = _c;
+            _twAmp.Proc = _comms;
         }
 
         private void serverClosed()
         {
-            _c = null;
+            _comms = null;
             Invoke((Action)delegate()
             {
                 this.textBox2.Text += @"
@@ -104,7 +103,7 @@ Server closed!";
 
         private void buttonRun_Click(object sender, EventArgs e)
         {
-            if (_c == null)
+            if (_comms == null)
                 return;
             BmsProc.Cmd cmd = listBoxCmds.SelectedItem as BmsProc.Cmd;
             if (cmd == null)
@@ -124,7 +123,7 @@ Server closed!";
             else*/
                 expectedResps = new byte[] { addr };
 
-            _c.AddCmd(new BmsCmdItem(cmd, addr, null, expectedResps, null));
+            _comms.AddCmd(new BmsCmdItem(cmd, addr, null, expectedResps, null));
 
         }
 
@@ -139,16 +138,16 @@ Server closed!";
 #endif
         }
 
-        private void asyncCallback(IAsyncResult ar)
+ #if true
+        private void _twAmp_DoneGetIncrementingValue(bool successful, object state, string sender, TimeSpan timespan, byte val)
         {
-            byte res;
-            bool ok = twAmp.EndGetIncrementingValue(ar, out res);
-            if (ok)
+            if (successful)
             {
-                Invoke((Action)delegate() { this.textBox2.Text += @"
-Res: " + res.ToString(); });
+                this.textBox2.Text += @"
+Res: " + val.ToString();
             }
         }
+#endif
 
         private void buttonTest1_Click(object sender, EventArgs e)
         {
@@ -160,14 +159,13 @@ Res: " + res.ToString(); });
                 if (selNode != null)
                     addr = selNode.Address;
             }
-            byte[] expectedResps;
-            /*if (forwarding)
-                expectedResps = BmsProc.ExpectedForwardingAddresses(addr);
-            else*/
-                expectedResps = new byte[] { addr };
 
-
-            twAmp.BeginGetIncrementingValue(selNode, asyncCallback, this);
+#if false
+            _twAmp.BeginGetIncrementingValue(selNode, asyncCallback, this);
+#else
+            if (!_twAmp.SendGetIncrementingVal(selNode, false, this))
+                MessageBox.Show("Couldn't send message!");
+#endif
         }
     }
 }

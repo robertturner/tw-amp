@@ -13,7 +13,9 @@ namespace TWAmpLibs.CommsService
         public byte Address { get; protected set; }
         [DataMember]
         public byte DevType { get; protected set; }
-        public NodeID(byte address, byte devType)
-        { Address = address; DevType = devType; }
+        [DataMember]
+        public UInt32 Signature { get; protected set; }
+        public NodeID(byte address, byte devType, UInt32 signature)
+        { Address = address; DevType = devType; Signature = signature; }
     }
 }

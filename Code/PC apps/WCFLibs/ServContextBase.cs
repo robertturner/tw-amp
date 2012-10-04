@@ -21,6 +21,8 @@ namespace WCFLibs
         {
         }
 
+        public string SessionID { get; set; }
+
         public InstanceContext Context { get; set; }
 
         public TServCallbacks Callbacks { get; set; }

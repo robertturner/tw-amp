@@ -19,6 +19,13 @@ namespace TWAmpLibs.CommsService
         protected SynchronizationContext _syncContext;
         protected ManualResetEvent _sync = new ManualResetEvent(false);
 
+        public enum FailCodes
+        {
+            None,
+            Timeout,
+            EndpointNotFound
+        }
+
         public TWClient(BmsProc.DevType[] knownDevs)
         {
             _devs = knownDevs.ToDictionary(dev => dev.ID, dev => dev);
@@ -38,9 +45,9 @@ namespace TWAmpLibs.CommsService
 
         public Action ServerClosed { get; set; }
 
-        public Action CommsError { set; get; }
+        public Action<Exception> CommsError { set; get; }
 
-        public bool Connect(string server)
+        public FailCodes Connect(string server)
         {
             if (_proxy != null)
                 Close();
@@ -69,9 +76,14 @@ namespace TWAmpLibs.CommsService
             {
                 // If we timeout on a connect then close
                 Close();
-                return false;
+                return FailCodes.Timeout;
             }
-            return true;
+            catch (EndpointNotFoundException e)
+            {
+                Close();
+                return FailCodes.EndpointNotFound;
+            }
+            return FailCodes.None;
         }
 
         private void _proxy_Closing(object sender, EventArgs args)
@@ -96,6 +108,13 @@ namespace TWAmpLibs.CommsService
                     _closing = false;
                 }
             }
+        }
+
+        internal void clientFault(Exception e)
+        {
+            if (CommsError != null)
+                CommsError(e);
+            serverClosing();
         }
 
         public bool Config(string portName, int baud)
@@ -168,55 +187,77 @@ namespace TWAmpLibs.CommsService
                 try
                 {
                     _knownNodes.Clear();
-                    foreach (NodeID dev in nodes)
+                    foreach (NodeID node in nodes)
                     {
-                        _knownNodes.Add(new BmsProc.BmsNode(dev.Address, _devs[dev.DevType]));
+                        _knownNodes.Add(new BmsProc.BmsNode(node.Address, _devs[node.DevType], node.Signature));
                     }
                 }
                 catch (Exception e)
                 {
-
+                    clientFault(e);
                 }
             }
         }
 
-        internal void cmdSentToDev(BmsCmdItem cmd)
+        internal void cmdSentToDev(BmsCmdItem cmd, string sessionID)
         {
-
-        }
-
-        internal void cmdResponse(byte src, BmsCmdItem sentCmd, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan)
-        {
-            bool diffCmd = !sentCmd.Cmd.Equals(receivedCmd);
-            if (src > _knownNodes.Count && CommsError != null)
-                CommsError();
-            BmsProc.BmsNode node = _knownNodes[src];
+            if (cmd.DestAddr > _knownNodes.Count)
+            {
+                if (CommsError != null)
+                    CommsError(new Exception("Node count inconsistent!"));
+                serverClosing();
+            }
+            BmsProc.BmsNode node = _knownNodes[cmd.DestAddr];
             BmsProc.DevType dev = node.Type;
             bool handled = false;
-            if (diffCmd && dev.FailedCmdHandler != null)
-                handled = dev.FailedCmdHandler(node, sentCmd, receivedCmd, rxData, timespan);
-            else if (dev.CmdCallback != null && dev.Cmds.ContainsKey(sentCmd.Cmd.CmdID))
-                handled = dev.CmdCallback(node, sentCmd, rxData, timespan);
+            if (dev.CmdCallback != null && dev.Cmds.ContainsKey(cmd.Cmd.CmdID))
+                handled = dev.CmdCallback((sessionID == null) ? (object)this : (object)sessionID, node, cmd, null, new TimeSpan(0));
             if (!handled)
             {
                 // Unhandled command
             }
         }
 
-        internal void cmdResponseFromOther(byte src, BmsCmdItem sentCmd, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan)
+        internal void cmdResponseFromOther(byte src, BmsCmdItem sentCmd, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan, string sessionID)
         {
-            bool failed = !sentCmd.Cmd.Equals(receivedCmd);
+            bool diffCmd = !sentCmd.Cmd.Equals(receivedCmd);
+            if (src > _knownNodes.Count || sentCmd.DestAddr > _knownNodes.Count)
+            {
+                if (CommsError != null)
+                    CommsError(new Exception("Node count inconsistent!"));
+                serverClosing();
+            }
+            BmsProc.BmsNode node = _knownNodes[src];
+            BmsProc.DevType dev = node.Type;
+            bool handled = false;
+            if (diffCmd && dev.FailedCmdHandler != null)
+                handled = dev.FailedCmdHandler((sessionID == null) ? (object)this : (object)sessionID, node, sentCmd, receivedCmd, rxData, timespan);
+            else if (dev.CmdCallback != null && dev.Cmds.ContainsKey(sentCmd.Cmd.CmdID))
+                handled = dev.CmdCallback((sessionID == null) ? (object)this : (object)sessionID, node, sentCmd, rxData, timespan);
+            if (!handled)
+            {
+                // Unhandled command
+            }
+        }
+
+        internal void cmdResponse(byte src, BmsCmdItem sentCmd, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan)
+        {
+            cmdResponseFromOther(src, sentCmd, receivedCmd, rxData, timespan, null);
         }
 
         internal void cmdUnexpected(byte src, BmsProc.Cmd cmd, byte[] rxData)
         {
-            if (src > _knownNodes.Count && CommsError != null)
-                CommsError();
+            if (src > _knownNodes.Count)
+            {
+                if (CommsError != null)
+                    CommsError(new Exception("Node count inconsistent!"));
+                serverClosing();
+            }
             BmsProc.BmsNode node = _knownNodes[src];
             BmsProc.DevType dev = node.Type;
             bool handled = false;
             if (dev.UnexpectedCmdCallback != null && dev.Cmds.ContainsKey(cmd.CmdID))
-                handled = dev.UnexpectedCmdCallback(node, cmd, rxData);
+                handled = dev.UnexpectedCmdCallback(this, node, cmd, rxData);
             if (!handled)
             {
                 // Unhandled command

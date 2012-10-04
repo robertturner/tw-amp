@@ -20,52 +20,109 @@ namespace TWAmpLibs.CommsService
             _syncContext = syncContext;
         }
 
+        protected void clientFault(Exception e)
+        {
+            try
+            {
+                _syncContext.Post(delegate
+                {
+                    _parent.clientFault(e);
+                }, null);
+            }
+            catch
+            {
+                // ?!!??!
+            }
+        }
+
         public void ServerClosing()
         {
-            _syncContext.Post(delegate
+            try
             {
-                _parent.serverClosing();
-            }, null);
+                _syncContext.Post(delegate
+                {
+                    _parent.serverClosing();
+                }, null);
+            }
+            catch (Exception e)
+            {
+                clientFault(e);
+            }
         }
 
         public void DevsChanged(NodeID[] nodes)
         {
-            _syncContext.Post(delegate
+            try
             {
-                _parent.devsChanged(nodes);
-            }, null);
+                _syncContext.Post(delegate
+                {
+                    _parent.devsChanged(nodes);
+                }, null);
+            }
+            catch (Exception e)
+            {
+                clientFault(e);
+            }
         }
 
-        public void CmdSentToDev(BmsCmdItem cmd)
+        public void CmdSentToDev(BmsCmdItem cmd, string sessionID)
         {
-            _syncContext.Post(delegate
+            try
             {
-                _parent.cmdSentToDev(cmd);
-            }, null);
+                _syncContext.Post(delegate
+                {
+                    _parent.cmdSentToDev(cmd, sessionID);
+                }, null);
+            }
+            catch (Exception e)
+            {
+                clientFault(e);
+            }
         }
 
         public void CmdResponse(byte src, BmsCmdItem sentCmd, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan)
         {
-            _syncContext.Post(delegate
+            try
             {
-                _parent.cmdResponse(src, sentCmd, receivedCmd, rxData,timespan);
-            }, null);
+                _syncContext.Post(delegate
+                {
+                    _parent.cmdResponse(src, sentCmd, receivedCmd, rxData,timespan);
+                }, null);
+            }
+            catch (Exception e)
+            {
+                clientFault(e);
+            }
         }
 
-        public void CmdResponseFromOther(byte src, BmsCmdItem sentCmd, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan)
+        public void CmdResponseFromOther(byte src, BmsCmdItem sentCmd, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan, string sessionID)
         {
-            _syncContext.Post(delegate
+            try
             {
-                _parent.cmdResponseFromOther(src, sentCmd, receivedCmd, rxData, timespan);
-            }, null);
+                _syncContext.Post(delegate
+                {
+                    _parent.cmdResponseFromOther(src, sentCmd, receivedCmd, rxData, timespan, sessionID);
+                }, null);
+            }
+            catch (Exception e)
+            {
+                clientFault(e);
+            }
         }
 
         public void CmdUnexpected(byte src, BmsProc.Cmd cmd, byte[] rxData)
         {
-            _syncContext.Post(delegate
+            try
             {
-                _parent.cmdUnexpected(src, cmd, rxData);
-            }, null);
+               _syncContext.Post(delegate
+                {
+                    _parent.cmdUnexpected(src, cmd, rxData);
+                }, null);
+            }
+            catch (Exception e)
+            {
+                clientFault(e);
+            }
         }
 
 		public void Dispose()

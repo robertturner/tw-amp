@@ -72,13 +72,13 @@ namespace TWAmpLibs.CommsService
         void DevsChanged(NodeID[] nodes);
 
         [OperationContract(IsOneWay = true)]
-        void CmdSentToDev(BmsCmdItem cmd);
+        void CmdSentToDev(BmsCmdItem cmd, string sessionID);
 
         [OperationContract(IsOneWay = true)]
         void CmdResponse(byte src, BmsCmdItem sentCmd, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan);
 
         [OperationContract(IsOneWay = true)]
-        void CmdResponseFromOther(byte srcDev, BmsCmdItem sentCmd, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan);
+        void CmdResponseFromOther(byte srcDev, BmsCmdItem sentCmd, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan, string sessionID);
 
         [OperationContract(IsOneWay = true)]
         void CmdUnexpected(byte src, BmsProc.Cmd cmd, byte[] rxData);

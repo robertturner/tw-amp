@@ -8,7 +8,7 @@ using System.Threading;
 
 namespace TWAmpLibs
 {
-    public class TWAmpDev
+    public class TWAmpDev : DevProcBase
     {
 
         public enum Devs : byte
@@ -36,7 +36,6 @@ namespace TWAmpLibs
 
         }
 
-        public ICommsProc Proc { get; set; }
 
         private class TWAmpProcDev : BmsProc.DevType
         {
@@ -46,15 +45,18 @@ namespace TWAmpLibs
             { Parent = parent; }
         }
 
+#if false
         protected class AsyncTracker : IAsyncResult
         {
             public ManualResetEvent ResetEvent { get; protected set;  }
             public AsyncCallback Callback { get; protected set; }
             public object Result { get; set; }
             public bool Successful { get; set; }
+            public int StateKey { get; protected set; }
 
-            public AsyncTracker(AsyncCallback callback, object asyncState)
+            public AsyncTracker(AsyncCallback callback, object asyncState, int stateKey)
             {
+                StateKey = stateKey;
                 AsyncState = asyncState;
                 Callback = callback;
                 ResetEvent = new ManualResetEvent(false);
@@ -69,6 +71,10 @@ namespace TWAmpLibs
             public bool CompletedSynchronously { get; set; }
             public bool IsCompleted { get; set; }
         }
+
+        protected Dictionary<int, AsyncTracker> _runningCmds = new Dictionary<int, AsyncTracker>();
+
+#endif 
 
         protected BmsProc.Cmd[] _cmds = null;
         protected BmsProc.Cmd[] Cmds
@@ -106,76 +112,94 @@ namespace TWAmpLibs
             }
         }
 
-        protected int _keyIndex = 0;
-        protected int GetNewStateKey()
+        protected override bool finishedCmdProcess(BmsProc.BmsNode node, BmsCmdItem sentItem, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timeSpan, string sender, object callerState)
         {
-            int index;
-            lock (this)
+            if (sentItem == null)
             {
-                index = ++_keyIndex;
+                // Probably an event
+
+
+
+                return false;
             }
-            return index;
-        }
-
-        protected Dictionary<int, AsyncTracker> _runningCmds = new Dictionary<int, AsyncTracker>();
-
-        private bool cmdHandler(BmsProc.BmsNode node, BmsCmdItem item, byte[] rxData, TimeSpan timespan)
-        {
-            AsyncTracker tracker;
-            lock (this)
+            else
             {
-                if (item.State == null || item.State.GetType() != typeof(int) || !_runningCmds.ContainsKey((int)item.State))
-                    throw new Exception("State corrupted!");
-                tracker = _runningCmds[(int)item.State];
-                _runningCmds.Remove((int)item.State);
+                if (sentItem.Cmd != receivedCmd)
+                {
+                    return false;
+                }
+                else
+                {
+                    bool handled = true;
+                    switch ((TWAMP_CMDS)receivedCmd.CmdID)
+                    {
+                        case TWAMP_CMDS.CMDS_GET_INCREMENTING_VAL:
+                            {
+                                if (DoneGetIncrementingValue == null)
+                                    handled = false;
+                                bool successful = rxData != null && rxData.Length == 1;
+                                DoneGetIncrementingValue(successful, callerState, sender, timeSpan, rxData[0]);
+                            }
+                            break;
+                        case TWAMP_CMDS.CMDS_GET_PARAM:
+                            {
+                                if (rxData != null && rxData.Length != 8)
+                                {
+#if false
+                                    if (item.State.GetType() != typeof(UInt16))
+                                        throw new Exception("Wrong data type!");
+                                    UInt16 index = (UInt16)item.State;
+                                    Int32 val = (Int32)BmsMaster.bytesToWord(rxData);
+                                    UInt16 valIdx = BmsMaster.bytesToShort(rxData.SubArray(4, 2));
+                                    ParamTypes type = (ParamTypes)(BmsMaster.bytesToShort(rxData.SubArray(6, 2)));
+                                    string valStr;
+                                    if ((int)type <= 32)
+                                    {
+                                        float v = (float)val / (1L << ((int)type));
+                                        valStr = v.ToString();
+                                    }
+                                    else
+                                        valStr = string.Format("0x{0:X}", val);
+                                    if (valIdx != index)
+                                        log("--> Requested index ({0}) is not what got back ({1}). Val is {2}.", index, valIdx, valStr);
+                                    else
+                                        log("--> Param type {0} @ idx {1} is {2}", type.ToString(), index, valStr);
+#endif
+                                }
+                            }
+                            break;
+                        default:
+                            handled = false;
+                            break;
+                    }
+                    return handled;
+                }
             }
-
-            tracker.Successful = true;
-            tracker.Result = rxData;
-            tracker.IsCompleted = true;
-            tracker.ResetEvent.Set();
-            if (tracker.Callback != null)
-                tracker.Callback(tracker);
-
-            return true;
         }
 
-        private bool unexpectedCmdHandler(BmsProc.BmsNode node, BmsProc.Cmd cmd, byte[] rxData)
+        public delegate void GetIncrementingValHandler(bool successful, object state, string sender, TimeSpan timespan, byte val);
+        public event GetIncrementingValHandler DoneGetIncrementingValue;
+
+        public bool SendGetIncrementingVal(BmsProc.BmsNode destNode, bool forward, object state)
         {
-            return false;
+            return SendCmd(ToCmd(TWAMP_CMDS.CMDS_GET_INCREMENTING_VAL), destNode, null, forward, state);
         }
 
-        private bool failedCmdHandler(BmsProc.BmsNode node, BmsCmdItem item, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan)
-        {
-            AsyncTracker tracker;
-            lock (this)
-            {
-                if (item.State.GetType() != typeof(int) || !_runningCmds.ContainsKey((int)item.State))
-                    throw new Exception("State corrupted!");
-                tracker = _runningCmds[(int)item.State];
-                _runningCmds.Remove((int)item.State);
-            }
-            // Do something here!!
-            return false;
-        }
-
+#if false
         public IAsyncResult BeginGetIncrementingValue(BmsProc.BmsNode destNode, AsyncCallback callback, object state)
         {
             if (destNode == null)
                 return null;
-            int stateKey = GetNewStateKey();
+            AsyncTracker tracker = SetupCmdTracker(callback, state);
 
-            AsyncTracker tracker = new AsyncTracker(callback, state);
-            lock (this)
-            {
-                _runningCmds[stateKey] = tracker;
-            }
-
-            BmsCmdItem cmd = new BmsCmdItem(ToCmd(TWAMP_CMDS.CMDS_GET_INCREMENTING_VAL), destNode.Address, null, new byte[] { destNode.Address }, stateKey);
+            BmsCmdItem cmd = new BmsCmdItem(ToCmd(TWAMP_CMDS.CMDS_GET_INCREMENTING_VAL), destNode.Address, null, new byte[] { destNode.Address }, tracker.StateKey);
             if (Proc.AddCmd(cmd))
                 return tracker;
-            _runningCmds.Remove(stateKey);
-            return null;
+            else
+            {
+                _runningCmds.Remove(tracker.StateKey);
+                return null;
+            }
         }
 
         public bool EndGetIncrementingValue(IAsyncResult asyncResult, out byte result)
@@ -189,5 +213,6 @@ namespace TWAmpLibs
             result = ((byte[])tracker.Result)[0];
             return true;
         }
+#endif
     }
 }

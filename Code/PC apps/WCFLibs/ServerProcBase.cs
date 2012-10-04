@@ -61,6 +61,7 @@ namespace WCFLibs
                 sc.Callbacks = oc.GetCallbackChannel<TServCallbacks>();
                 sc.Context = oc.InstanceContext;
                 sc.ConnectData = connectData;
+                sc.SessionID = oc.SessionId;
                 lock (_subscribers)
                 {
                     if (ServContextFromCallbacks(sc.Callbacks) == null)

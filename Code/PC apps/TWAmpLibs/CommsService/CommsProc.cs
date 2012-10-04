@@ -141,9 +141,8 @@ namespace TWAmpLibs.CommsService
             {
                 try
                 {
-                    BmsProc.BmsNode[] nodes = _proc.KnownNodes.ToArray();
-                    NodeID[] clientNodes = _proc.KnownNodes.Select(node => new NodeID(node.Address, node.Type.ID)).ToArray();
-                    if (nodes.Length < 1 || clientNodes.Length > 0)
+                    NodeID[] clientNodes = NodeIDs;
+                    if (_proc.KnownNodes.Count < 1 || clientNodes.Length > 0)
                         CurrentContext.Callbacks.DevsChanged(clientNodes);                
                 }
                 catch
@@ -199,14 +198,13 @@ namespace TWAmpLibs.CommsService
                 object origState = item.State;
                 item.State = null;
                 // Tell everyone else about it
-                ServContext thisSc = null;
+                ServContext thisSc = ServContextFromCallbacks(callbacks);
                 lock (this)
                 {
                     foreach (ServContext sc in Subscribers)
                     {
                         if (callbacks == sc.Callbacks)
                         {
-                            thisSc = sc;
                             continue;
                         }
 
@@ -236,7 +234,7 @@ namespace TWAmpLibs.CommsService
                             }
                         }
                         if (tell)
-                            sc.Callbacks.CmdSentToDev(item);
+                            sc.Callbacks.CmdSentToDev(item, thisSc.SessionID);
                     }
                 }
                 item.State = new StateHolder(thisSc, origState);
@@ -256,7 +254,12 @@ namespace TWAmpLibs.CommsService
             _proc.Pause = restart;
         }
 
-        private bool failedHandler(BmsProc.BmsNode node, BmsCmdItem item, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan)
+        private bool cmdSentToDev(BmsCmdItem cmd)
+        {
+            return false;
+        }
+
+        private bool failedHandler(object sender, BmsProc.BmsNode node, BmsCmdItem item, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timespan)
         {
             StateHolder state = item.State as StateHolder;
             if (state == null)
@@ -286,7 +289,7 @@ namespace TWAmpLibs.CommsService
                     // Check if other clients are interested
                     if (sc.ConnectData.ContainsKey(node.Type.ID) || sc.ConnectData[node.Type.ID].Contains(item.Cmd))
                     {
-                        sc.Callbacks.CmdResponseFromOther(node.Address, item, receivedCmd, rxData, timespan);
+                        sc.Callbacks.CmdResponseFromOther(node.Address, item, receivedCmd, rxData, timespan, context.SessionID);
                         handled = true;
                     }
                 }
@@ -294,12 +297,12 @@ namespace TWAmpLibs.CommsService
             return handled;
         }
 
-        private bool cmdHandler(BmsProc.BmsNode node, BmsCmdItem item, byte[] rxData, TimeSpan timespan)
+        private bool cmdHandler(object sender, BmsProc.BmsNode node, BmsCmdItem item, byte[] rxData, TimeSpan timespan)
         {
-            return failedHandler(node, item, item.Cmd, rxData, timespan);
+            return failedHandler(sender, node, item, item.Cmd, rxData, timespan);
         }
 
-        private bool unexpectedHandler(BmsProc.BmsNode node, BmsProc.Cmd cmd, byte[] rxData)
+        private bool unexpectedHandler(object sender, BmsProc.BmsNode node, BmsProc.Cmd cmd, byte[] rxData)
         {
             bool handled = false;
             foreach (ServContext sc in Subscribers)
@@ -314,15 +317,17 @@ namespace TWAmpLibs.CommsService
             return handled;
         }
 
+        private NodeID[] NodeIDs { get { return _proc.KnownNodes.Select(node => new NodeID(node.Address, node.Type.ID, node.Signature)).ToArray(); } }
+
         private void KnownNodes_ListChanged(object sender, ListChangedEventArgs e)
         {
-            BmsProc.BmsNode[] nodes = _proc.KnownNodes.ToArray();
+            int nodeCount = _proc.KnownNodes.Count;
+            NodeID[] clientNodes = NodeIDs;
             lock (this)
             {
                 foreach (ServContext s in Subscribers)
                 {
-                    NodeID[] clientNodes = _proc.KnownNodes.Select(node => new NodeID(node.Address, node.Type.ID)).ToArray();
-                    if (nodes.Length < 1 || clientNodes.Length > 0)
+                    if (nodeCount < 1 || clientNodes.Length > 0)
                         s.Callbacks.DevsChanged(clientNodes);
                 }
             }
@@ -355,10 +360,7 @@ namespace TWAmpLibs.CommsService
             return true;
         }
 
-        public void Dispose()
-        {
-            Close();
-        }
+        
 
     }
 }
