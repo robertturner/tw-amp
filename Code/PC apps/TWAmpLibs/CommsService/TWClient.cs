@@ -232,7 +232,7 @@ namespace TWAmpLibs.CommsService
             bool handled = false;
             if (diffCmd && dev.FailedCmdHandler != null)
                 handled = dev.FailedCmdHandler((sessionID == null) ? (object)this : (object)sessionID, node, sentCmd, receivedCmd, rxData, timespan);
-            else if (dev.CmdCallback != null && dev.Cmds.ContainsKey(sentCmd.Cmd.CmdID))
+            else if (!diffCmd && dev.CmdCallback != null && dev.Cmds.ContainsKey(sentCmd.Cmd.CmdID))
                 handled = dev.CmdCallback((sessionID == null) ? (object)this : (object)sessionID, node, sentCmd, rxData, timespan);
             if (!handled)
             {

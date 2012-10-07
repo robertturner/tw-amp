@@ -45,37 +45,6 @@ namespace TWAmpLibs
             { Parent = parent; }
         }
 
-#if false
-        protected class AsyncTracker : IAsyncResult
-        {
-            public ManualResetEvent ResetEvent { get; protected set;  }
-            public AsyncCallback Callback { get; protected set; }
-            public object Result { get; set; }
-            public bool Successful { get; set; }
-            public int StateKey { get; protected set; }
-
-            public AsyncTracker(AsyncCallback callback, object asyncState, int stateKey)
-            {
-                StateKey = stateKey;
-                AsyncState = asyncState;
-                Callback = callback;
-                ResetEvent = new ManualResetEvent(false);
-                Result = null;
-                Successful = false;
-                CompletedSynchronously = false;
-                IsCompleted = false;
-            }
-
-            public object AsyncState { get; protected set; }
-            public WaitHandle AsyncWaitHandle { get { return ResetEvent; } }
-            public bool CompletedSynchronously { get; set; }
-            public bool IsCompleted { get; set; }
-        }
-
-        protected Dictionary<int, AsyncTracker> _runningCmds = new Dictionary<int, AsyncTracker>();
-
-#endif 
-
         protected BmsProc.Cmd[] _cmds = null;
         protected BmsProc.Cmd[] Cmds
         {
@@ -88,6 +57,8 @@ namespace TWAmpLibs
                     {
                         cmdList.Add(ToCmd(cmd));
                     }
+                    cmdList.Add(new BmsProc.Cmd(BmsMaster.BaseCMDS.CMDS_TIMEOUT.ToString(), (byte)BmsMaster.BaseCMDS.CMDS_TIMEOUT));
+                    cmdList.Add(new BmsProc.Cmd(BmsMaster.BaseCMDS.CMDS_FAIL.ToString(), (byte)BmsMaster.BaseCMDS.CMDS_FAIL));
                     _cmds = cmdList.ToArray();
                 }
                 return _cmds;
@@ -108,6 +79,8 @@ namespace TWAmpLibs
                 {
                     dev.Cmds.Add((byte)cmd, new BmsProc.Cmd(cmd.ToString(), (byte)cmd));
                 }
+                dev.Cmds.Add((byte)BmsMaster.BaseCMDS.CMDS_TIMEOUT, new BmsProc.Cmd(BmsMaster.BaseCMDS.CMDS_TIMEOUT.ToString(), (byte)BmsMaster.BaseCMDS.CMDS_TIMEOUT));
+                dev.Cmds.Add((byte)BmsMaster.BaseCMDS.CMDS_FAIL, new BmsProc.Cmd(BmsMaster.BaseCMDS.CMDS_FAIL.ToString(), (byte)BmsMaster.BaseCMDS.CMDS_FAIL));
                 return dev;
             }
         }
@@ -124,58 +97,69 @@ namespace TWAmpLibs
             }
             else
             {
-                if (sentItem.Cmd != receivedCmd)
+#if false
+                if (sentItem.Cmd != receivedCmd) // What we got back wasn't what we sent!
                 {
                     return false;
                 }
-                else
-                {
-                    bool handled = true;
-                    switch ((TWAMP_CMDS)receivedCmd.CmdID)
-                    {
-                        case TWAMP_CMDS.CMDS_GET_INCREMENTING_VAL:
-                            {
-                                if (DoneGetIncrementingValue == null)
-                                    handled = false;
-                                bool successful = rxData != null && rxData.Length == 1;
-                                DoneGetIncrementingValue(successful, callerState, sender, timeSpan, rxData[0]);
-                            }
-                            break;
-                        case TWAMP_CMDS.CMDS_GET_PARAM:
-                            {
-                                if (rxData != null && rxData.Length != 8)
-                                {
-#if false
-                                    if (item.State.GetType() != typeof(UInt16))
-                                        throw new Exception("Wrong data type!");
-                                    UInt16 index = (UInt16)item.State;
-                                    Int32 val = (Int32)BmsMaster.bytesToWord(rxData);
-                                    UInt16 valIdx = BmsMaster.bytesToShort(rxData.SubArray(4, 2));
-                                    ParamTypes type = (ParamTypes)(BmsMaster.bytesToShort(rxData.SubArray(6, 2)));
-                                    string valStr;
-                                    if ((int)type <= 32)
-                                    {
-                                        float v = (float)val / (1L << ((int)type));
-                                        valStr = v.ToString();
-                                    }
-                                    else
-                                        valStr = string.Format("0x{0:X}", val);
-                                    if (valIdx != index)
-                                        log("--> Requested index ({0}) is not what got back ({1}). Val is {2}.", index, valIdx, valStr);
-                                    else
-                                        log("--> Param type {0} @ idx {1} is {2}", type.ToString(), index, valStr);
 #endif
-                                }
-                            }
-                            break;
-                        default:
-                            handled = false;
-                            break;
-                    }
-                    return handled;
+                if (receivedCmd.CmdID == (byte)BmsMaster.BaseCMDS.CMDS_TIMEOUT)
+                {
+                    if (CmdTimeout == null)
+                        return false;
+                    CmdTimeout((TWAMP_CMDS)sentItem.Cmd.CmdID, callerState, sender, timeSpan);
+                    return true;
                 }
+                bool handled = true;
+                switch ((TWAMP_CMDS)sentItem.Cmd.CmdID)
+                {
+                    case TWAMP_CMDS.CMDS_GET_INCREMENTING_VAL:
+                        {
+                            if (DoneGetIncrementingValue == null)
+                                return false;
+                            bool successful = (sentItem.Cmd == receivedCmd) && (rxData != null) && (rxData.Length == 1);
+                            if (!successful && receivedCmd.CmdID != (byte)BmsMaster.BaseCMDS.CMDS_FAIL)
+                                return false;
+                            DoneGetIncrementingValue(successful, callerState, sender, timeSpan, rxData[0]);
+                        }
+                        break;
+                    case TWAMP_CMDS.CMDS_GET_PARAM:
+                        {
+                            if (rxData != null && rxData.Length != 8)
+                            {
+#if false
+                                if (item.State.GetType() != typeof(UInt16))
+                                    throw new Exception("Wrong data type!");
+                                UInt16 index = (UInt16)item.State;
+                                Int32 val = (Int32)BmsMaster.bytesToWord(rxData);
+                                UInt16 valIdx = BmsMaster.bytesToShort(rxData.SubArray(4, 2));
+                                ParamTypes type = (ParamTypes)(BmsMaster.bytesToShort(rxData.SubArray(6, 2)));
+                                string valStr;
+                                if ((int)type <= 32)
+                                {
+                                    float v = (float)val / (1L << ((int)type));
+                                    valStr = v.ToString();
+                                }
+                                else
+                                    valStr = string.Format("0x{0:X}", val);
+                                if (valIdx != index)
+                                    log("--> Requested index ({0}) is not what got back ({1}). Val is {2}.", index, valIdx, valStr);
+                                else
+                                    log("--> Param type {0} @ idx {1} is {2}", type.ToString(), index, valStr);
+#endif
+                            }
+                        }
+                        break;
+                    default:
+                        handled = false;
+                        break;
+                }
+                return handled;
             }
         }
+
+        public delegate void CmdTimeoutHandler(TWAMP_CMDS cmd, object state, string sender, TimeSpan timespan);
+        public event CmdTimeoutHandler CmdTimeout;
 
         public delegate void GetIncrementingValHandler(bool successful, object state, string sender, TimeSpan timespan, byte val);
         public event GetIncrementingValHandler DoneGetIncrementingValue;
@@ -185,34 +169,6 @@ namespace TWAmpLibs
             return SendCmd(ToCmd(TWAMP_CMDS.CMDS_GET_INCREMENTING_VAL), destNode, null, forward, state);
         }
 
-#if false
-        public IAsyncResult BeginGetIncrementingValue(BmsProc.BmsNode destNode, AsyncCallback callback, object state)
-        {
-            if (destNode == null)
-                return null;
-            AsyncTracker tracker = SetupCmdTracker(callback, state);
 
-            BmsCmdItem cmd = new BmsCmdItem(ToCmd(TWAMP_CMDS.CMDS_GET_INCREMENTING_VAL), destNode.Address, null, new byte[] { destNode.Address }, tracker.StateKey);
-            if (Proc.AddCmd(cmd))
-                return tracker;
-            else
-            {
-                _runningCmds.Remove(tracker.StateKey);
-                return null;
-            }
-        }
-
-        public bool EndGetIncrementingValue(IAsyncResult asyncResult, out byte result)
-        {
-            AsyncTracker tracker = asyncResult as AsyncTracker;
-            if (!asyncResult.IsCompleted || tracker == null)
-            {
-                result = 0;
-                return false;
-            }
-            result = ((byte[])tracker.Result)[0];
-            return true;
-        }
-#endif
     }
 }

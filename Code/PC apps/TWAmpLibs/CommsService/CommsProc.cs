@@ -124,9 +124,6 @@ namespace TWAmpLibs.CommsService
                 }
                 SerialTransport st = new SerialTransport(_port);
                 _proc = new BmsProc(st, populateDevCmds);
-#if false
-                proc.ChunkSize = (int)numericUpDownChunkSize.Value;
-#endif
                 _proc.KnownNodes.ListChanged += new ListChangedEventHandler(KnownNodes_ListChanged);
                 _proc.Logger += Logger;
                 _proc.PausedChanged += new Action<bool>(_proc_PausedChanged);
@@ -278,7 +275,7 @@ namespace TWAmpLibs.CommsService
                 {
                     if (!sc.ConnectData.ContainsKey(node.Type.ID) || !sc.ConnectData[node.Type.ID].Contains(item.Cmd))
                     {
-                        // Shouldn't have been able to send cmd!!
+                        // Shouldn't be handling cmd!!
                         throw new Exception("Shouldn't have been able to send this command!");
                     }
                     sc.Callbacks.CmdResponse(node.Address, item, receivedCmd, rxData, timespan);
