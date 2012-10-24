@@ -23,7 +23,7 @@ namespace TWAmpLibs
                 {
                     object v = key.GetValue(name);
                     val = v as string;
-                    return true;
+                    return val != null;
                 }
                 catch (Exception e)
                 {
@@ -34,7 +34,7 @@ namespace TWAmpLibs
 
         public static bool WriteString(string name, string value)
         {
-            RegistryKey key = Registry.LocalMachine.OpenSubKey("SOFTWARE\\TWAmp", true);
+            RegistryKey key = Registry.LocalMachine.CreateSubKey("SOFTWARE\\TWAmp");
             if (key == null)
             {
                 return false;
@@ -80,7 +80,53 @@ namespace TWAmpLibs
 
         public static bool WriteInt(string name, int value)
         {
-            RegistryKey key = Registry.LocalMachine.OpenSubKey("SOFTWARE\\TWAmp", true);
+            RegistryKey key = Registry.LocalMachine.CreateSubKey("SOFTWARE\\TWAmp");
+            if (key == null)
+            {
+                return false;
+            }
+            else
+            {
+                try
+                {
+                    key.SetValue(name, value);
+                    return true;
+                }
+                catch (Exception e)
+                {
+                    return false;
+                }
+            }
+        }
+
+        public static bool ReadBool(string name, out bool val)
+        {
+            RegistryKey key = Registry.LocalMachine.OpenSubKey("SOFTWARE\\TWAmp");
+            val = false;
+            if (key == null)
+            {
+                return false;
+            }
+            else
+            {
+                try
+                {
+                    object v = key.GetValue(name) as string;
+                    if (v == null)
+                        return false;
+                    val = bool.Parse((string)v);
+                    return true;
+                }
+                catch (Exception e)
+                {
+                    return false;
+                }
+            }
+        }
+
+        public static bool WriteBool(string name, bool value)
+        {
+            RegistryKey key = Registry.LocalMachine.CreateSubKey("SOFTWARE\\TWAmp");
             if (key == null)
             {
                 return false;

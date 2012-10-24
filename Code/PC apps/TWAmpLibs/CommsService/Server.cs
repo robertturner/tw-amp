@@ -3,17 +3,23 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.ServiceModel;
+using TWAmpLibs;
 
 namespace TWAmpLibs.CommsService
 {
-    public class TWServer
+    public class TWServer : IServConfig
     {
         protected ServiceHost _host = null;
         private CommsProc _commsProc;
 
+        public readonly string ConfigPort = "ServPort";
+        public readonly string DefaultPort = "COM1";
+        public readonly string ConfigBaud = "ServBaud";
+        public readonly int DefaultBaud = 9600;
+
         public TWServer()
         {
-            _commsProc = new CommsProc();
+            _commsProc = new CommsProc(this);
         }
 
 
@@ -21,8 +27,6 @@ namespace TWAmpLibs.CommsService
         {
             if (_host != null)
                 Close();
-
-            _commsProc = new CommsProc();
 
             _host = new ServiceHost(
                 _commsProc,
@@ -50,6 +54,43 @@ namespace TWAmpLibs.CommsService
             {
                 _host.Close();
                 _host = null;
+            }
+        }
+
+
+        public string CommPort
+        {
+            get
+            {
+                string port;
+                if (!TWConfig.ReadString(ConfigPort, out port))
+                {
+                    port = DefaultPort;
+                    TWConfig.WriteString(ConfigPort, port);
+                }
+                return port;
+            }
+            set
+            {
+                TWConfig.WriteString(ConfigPort, value);
+            }
+        }
+
+        public int Baud
+        {
+            get
+            {
+                int baud;
+                if (!TWConfig.ReadInt(ConfigBaud, out baud))
+                {
+                    baud = DefaultBaud;
+                    TWConfig.WriteInt(ConfigBaud, baud);
+                }
+                return baud;
+            }
+            set
+            {
+                TWConfig.WriteInt(ConfigBaud, value);
             }
         }
 

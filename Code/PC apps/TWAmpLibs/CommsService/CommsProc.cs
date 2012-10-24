@@ -18,11 +18,11 @@ namespace TWAmpLibs.CommsService
     {
         private BmsProc _proc = null;
         private SerialPort _port = null;
-        private string _commPort = null;
-        private int _baud = -1;
+        private IServConfig _config;
 
-        public CommsProc()
+        public CommsProc(IServConfig config)
         {
+            _config = config;
             Log = true;
         }
 
@@ -72,15 +72,15 @@ namespace TWAmpLibs.CommsService
 
         public int GetBaud()
         {
-            return _baud;
+            return _config.Baud;
         }
 
         public bool SetBaud(int baud)
         {
             if (IsOpen)
                 return false;
-            int prev = _baud;
-            _baud = baud;
+            int prev = _config.Baud;
+            _config.Baud = baud;
             return true;
         }
 
@@ -95,33 +95,39 @@ namespace TWAmpLibs.CommsService
 
         public string GetCommPort()
         {
-            return _commPort;
+            return _config.CommPort;
         }
 
         public bool SetCommPort(string port)
         {
             if (IsOpen)
                 return false;
-            _commPort = port;
+            _config.CommPort = port;
             return true;
         }
 
         public bool Enumerate()
         {
-            if (_baud < 1 || _commPort == null)
+            int baud = _config.Baud;
+            string commPort = _config.CommPort;
+            if (baud < 1 || commPort == null)
                 return false;
             if (!IsOpen)
             {
                 ClosePort();
                 try
                 {
-                    _port = new SerialPort(_commPort, _baud);
+                    _port = new SerialPort(commPort, baud);
                     _port.Open();
                 }
                 catch
                 {
+                    Logger("Failed to open " + commPort + @"
+");
                     return false;
                 }
+                Logger("Opened " + commPort + ", " + baud.ToString() + @" baud
+");
                 SerialTransport st = new SerialTransport(_port);
                 _proc = new BmsProc(st, populateDevCmds);
                 _proc.KnownNodes.ListChanged += new ListChangedEventHandler(KnownNodes_ListChanged);
@@ -193,7 +199,8 @@ namespace TWAmpLibs.CommsService
                 IServProcCallbacks callbacks = OperationContext.Current.GetCallbackChannel<IServProcCallbacks>();
 
                 object origState = item.State;
-                item.State = null;
+                //item.State = null;
+
                 // Tell everyone else about it
                 ServContext thisSc = ServContextFromCallbacks(callbacks);
                 lock (this)

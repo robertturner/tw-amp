@@ -19,6 +19,11 @@ namespace TWAmpLibs.CommsService
         protected SynchronizationContext _syncContext;
         protected ManualResetEvent _sync = new ManualResetEvent(false);
 
+        public static readonly string ConfigDefaultServer = "ClientDest";
+        public static readonly string DefaultServerAddress = "localhost";
+        public static readonly string ConfigClientConnectOnStartup = "ClientConnectStartup";
+        public static readonly bool DefaultClientConnectOnStartup = false;
+
         public enum FailCodes
         {
             None,
@@ -28,6 +33,7 @@ namespace TWAmpLibs.CommsService
 
         public TWClient(BmsProc.DevType[] knownDevs)
         {
+            ServerAddress = null;
             _devs = knownDevs.ToDictionary(dev => dev.ID, dev => dev);
             BmsProc.DevType masterDev = new BmsProc.DevType("Master", 0, null);
             masterDev.Cmds.Clear();
@@ -43,15 +49,57 @@ namespace TWAmpLibs.CommsService
 
         public Dictionary<byte, BmsProc.DevType> Devs { get { return _devs; } }
 
-        public Action ServerClosed { get; set; }
+        public event Action ServerClosed;
 
-        public Action<Exception> CommsError { set; get; }
+        public event Action<Exception> CommsError;
+
+        public FailCodes Connect()
+        {
+            return Connect(DefaultServer);
+        }
+
+        public static string DefaultServer
+        {
+            get
+            {
+                string server;
+                if (!TWConfig.ReadString(ConfigDefaultServer, out server))
+                {
+                    server = DefaultServerAddress;
+                    TWConfig.WriteString(ConfigDefaultServer, server);
+                }
+                return server;
+            }
+            set
+            {
+                TWConfig.WriteString(ConfigDefaultServer, value);
+            }
+        }
+
+        public static bool ConnectOnStartup
+        {
+            get
+            {
+                bool val;
+                if (!TWConfig.ReadBool(ConfigClientConnectOnStartup, out val))
+                {
+                    val = DefaultClientConnectOnStartup;
+                    TWConfig.WriteBool(ConfigClientConnectOnStartup, val);
+                }
+                return val;
+            }
+            set
+            {
+                TWConfig.WriteBool(ConfigClientConnectOnStartup, value);
+            }
+        }
 
         public FailCodes Connect(string server)
         {
             if (_proxy != null)
                 Close();
 
+            ServerAddress = server;
             ClientProcCallbacks callback = new ClientProcCallbacks(this, _syncContext);
 
             NetTcpBinding binding = new NetTcpBinding();
@@ -86,6 +134,40 @@ namespace TWAmpLibs.CommsService
             return FailCodes.None;
         }
 
+        public string[] GetAvailableCommPorts()
+        {
+            if (_proxy == null)
+                return null;
+            return _proxy.AvailableCommPorts();
+        }
+
+        public string GetCommPort() { return (_proxy == null) ? null : _proxy.GetCommPort(); }
+
+        public bool SetCommPort(string port)
+        {
+            if (_proxy == null)
+                return false;
+            return _proxy.SetCommPort(port);
+        }
+
+        public int GetBaud() { return (_proxy == null) ? -1 : _proxy.GetBaud(); }
+
+        public bool SetBaud(int baud)
+        {
+            if (_proxy == null)
+                return false;
+            return _proxy.SetBaud(baud);
+        }
+
+        public bool ClosePort()
+        {
+            if (_proxy == null)
+                return false;
+            return _proxy.ClosePort();
+        }
+
+        public string ServerAddress { get; private set; }
+
         private void _proxy_Closing(object sender, EventArgs args)
         {
             serverClosing();
@@ -117,12 +199,10 @@ namespace TWAmpLibs.CommsService
             serverClosing();
         }
 
-        public bool Config(string portName, int baud)
+        public bool Enumerate()
         {
             if (_proxy == null)
                 return false;
-            _proxy.SetCommPort(portName);
-            _proxy.SetBaud(baud);
 
             _knownNodes.Clear();
 
@@ -163,6 +243,7 @@ namespace TWAmpLibs.CommsService
                 }
                 _factory = null;
             }
+            ServerAddress = null;
         }
 
         public bool AddCmd(BmsCmdItem item)

@@ -29,6 +29,8 @@ namespace TWAmpLibs
             CMDS_I2C_TRANSFER,
             CMDS_CLEAR_ERRORS,
             CMDS_FORCE_IO,
+            CMDS_FORCE_UI_EVENT,
+            CMDS_UPDATE_EVENT
         };
 
         public TWAmpDev()
@@ -123,33 +125,126 @@ namespace TWAmpLibs
                             DoneGetIncrementingValue(successful, callerState, sender, timeSpan, rxData[0]);
                         }
                         break;
+
                     case TWAMP_CMDS.CMDS_GET_PARAM:
                         {
-                            if (rxData != null && rxData.Length != 8)
+                            if (DoneGetParam == null)
+                                return false;
+                            bool ok = false;
+                            Int16 tmp = -1;
+                            UInt16 sentIdx = (UInt16)tmp;
+                            float v = 0;
+                            BmsProc.ParamTypes type = (BmsProc.ParamTypes)0;
+                            if (sentItem.TxData != null && sentItem.TxData.Length == 2)
                             {
-#if false
-                                if (item.State.GetType() != typeof(UInt16))
-                                    throw new Exception("Wrong data type!");
-                                UInt16 index = (UInt16)item.State;
-                                Int32 val = (Int32)BmsMaster.bytesToWord(rxData);
-                                UInt16 valIdx = BmsMaster.bytesToShort(rxData.SubArray(4, 2));
-                                ParamTypes type = (ParamTypes)(BmsMaster.bytesToShort(rxData.SubArray(6, 2)));
-                                string valStr;
-                                if ((int)type <= 32)
+                                sentIdx = BmsMaster.bytesToShort(sentItem.TxData);
+                                if (rxData != null && rxData.Length == 8 &&
+                                    sentItem.TxData != null && sentItem.TxData.Length == 2)
                                 {
-                                    float v = (float)val / (1L << ((int)type));
-                                    valStr = v.ToString();
+                                    Int32 val = (Int32)BmsMaster.bytesToWord(rxData);
+                                    UInt16 valIdx = BmsMaster.bytesToShort(rxData.SubArray(4, 2));
+                                    type = (BmsProc.ParamTypes)(BmsMaster.bytesToShort(rxData.SubArray(6, 2)));
+                                    if ((int)type <= 32)
+                                        v = (float)val / (1L << ((int)type));
+                                    else
+                                        v = (float)val;
+                                    if (sentIdx == valIdx)
+                                        ok = true;
                                 }
-                                else
-                                    valStr = string.Format("0x{0:X}", val);
-                                if (valIdx != index)
-                                    log("--> Requested index ({0}) is not what got back ({1}). Val is {2}.", index, valIdx, valStr);
-                                else
-                                    log("--> Param type {0} @ idx {1} is {2}", type.ToString(), index, valStr);
-#endif
                             }
+                            DoneGetParam(ok, callerState, sender, timeSpan, sentIdx, v, type);
                         }
                         break;
+
+                    case TWAMP_CMDS.CMDS_SET_PARAM:
+                        {
+                            if (DoneSetParam == null)
+                                return false;
+                            bool ok = false;
+                            Int32 sentVal = 0;
+                            Int16 tmp = -1;
+                            UInt16 sentIdx = (UInt16)tmp;
+                            if (sentItem.TxData != null && sentItem.TxData.Length == 6)
+                            {
+                                sentVal = (Int32)BmsMaster.bytesToWord(sentItem.TxData);
+                                sentIdx = BmsMaster.bytesToShort(sentItem.TxData.SubArray(4, 2));
+                                if (rxData == null || rxData.Length == 0)
+                                    ok = true;
+                            }
+                            DoneSetParam(ok, callerState, sender, timeSpan, sentIdx, sentVal);
+                        }
+                        break;
+
+                    case TWAMP_CMDS.CMDS_GET_NUM_PARAMS:
+                        {
+                            if (DoneGetNumParams == null)
+                                return false;
+                            if (rxData != null && rxData.Length == 2 &&
+                                (sentItem.TxData == null || sentItem.TxData.Length == 0))
+                            {
+                                UInt16 num = BmsMaster.bytesToShort(rxData);
+                                DoneGetNumParams(true, callerState, sender, timeSpan, num);
+                            }
+                            else
+                                DoneGetNumParams(false, callerState, sender, timeSpan, 0);
+                        }
+                        break;
+
+                    case TWAMP_CMDS.CMDS_GET_VAR:
+                        {
+                            if (DoneGetVar == null)
+                                return false;
+                            bool ok = false;
+                            Int16 tmp = -1;
+                            UInt16 sentIdx = (UInt16)tmp;
+                            float v = 0;
+                            BmsProc.ParamTypes type = (BmsProc.ParamTypes)0;
+                            if (sentItem.TxData != null && sentItem.TxData.Length == 2)
+                            {
+                                sentIdx = BmsMaster.bytesToShort(sentItem.TxData);
+                                if (rxData != null && rxData.Length == 8 &&
+                                    sentItem.TxData != null && sentItem.TxData.Length == 2)
+                                {
+                                    Int32 val = (Int32)BmsMaster.bytesToWord(rxData);
+                                    UInt16 valIdx = BmsMaster.bytesToShort(rxData.SubArray(4, 2));
+                                    type = (BmsProc.ParamTypes)(BmsMaster.bytesToShort(rxData.SubArray(6, 2)));
+                                    if ((int)type <= 32)
+                                        v = (float)val / (1L << ((int)type));
+                                    else
+                                        v = (float)val;
+                                    if (sentIdx == valIdx)
+                                        ok = true;
+                                }
+                            }
+                            DoneGetVar(ok, callerState, sender, timeSpan, sentIdx, v, type);
+                        }
+                        break;
+
+                    case TWAMP_CMDS.CMDS_GET_NUM_VARS:
+                        {
+                            if (DoneGetNumVars == null)
+                                return false;
+                            if (rxData != null && rxData.Length == 2 &&
+                                (sentItem.TxData == null || sentItem.TxData.Length == 0))
+                            {
+                                UInt16 num = BmsMaster.bytesToShort(rxData);
+                                DoneGetNumVars(true, callerState, sender, timeSpan, num);
+                            }
+                            else
+                                DoneGetNumVars(false, callerState, sender, timeSpan, 0);
+                        }
+                        break;
+
+                    case TWAMP_CMDS.CMDS_CLEAR_ERRORS:
+                        {
+                            if (DoneClearErrors == null)
+                                return false;
+                            bool ok = (rxData == null || rxData.Length == 0) &&
+                                (sentItem.TxData == null || sentItem.TxData.Length == 0);
+                            DoneClearErrors(ok, callerState, sender, timeSpan);
+                        }
+                        break;
+
                     default:
                         handled = false;
                         break;
@@ -161,14 +256,58 @@ namespace TWAmpLibs
         public delegate void CmdTimeoutHandler(TWAMP_CMDS cmd, object state, string sender, TimeSpan timespan);
         public event CmdTimeoutHandler CmdTimeout;
 
+        public delegate void CmdSimpleHandler(bool successful, object state, string sender, TimeSpan timespan);
+
         public delegate void GetIncrementingValHandler(bool successful, object state, string sender, TimeSpan timespan, byte val);
         public event GetIncrementingValHandler DoneGetIncrementingValue;
+
+        public delegate void GetParamVarHandler(bool successful, object state, string sender, TimeSpan timespan, UInt16 index, float val, BmsProc.ParamTypes type);
+        public event GetParamVarHandler DoneGetParam;
+
+        public delegate void GetNumParamVarHandler(bool successful, object state, string sender, TimeSpan timespan, UInt16 num);
+        public event GetNumParamVarHandler DoneGetNumParams;
+
+        public delegate void SetParamHandler(bool successful, object state, string sender, TimeSpan timespan, UInt16 index, Int32 val);
+        public event SetParamHandler DoneSetParam;
+
+        public event GetParamVarHandler DoneGetVar;
+        public event GetNumParamVarHandler DoneGetNumVars;
+
+        public event CmdSimpleHandler DoneClearErrors;
 
         public bool SendGetIncrementingVal(BmsProc.BmsNode destNode, bool forward, object state)
         {
             return SendCmd(ToCmd(TWAMP_CMDS.CMDS_GET_INCREMENTING_VAL), destNode, null, forward, state);
         }
 
+        public bool SentGetNumParams(BmsProc.BmsNode destNode, bool forward, object state)
+        {
+            return SendCmd(ToCmd(TWAMP_CMDS.CMDS_GET_NUM_PARAMS), destNode, null, forward, state);
+        }
+        public bool SendGetParam(BmsProc.BmsNode destNode, bool forward, object state, UInt16 index)
+        {
+            return SendCmd(ToCmd(TWAMP_CMDS.CMDS_GET_PARAM), destNode, BmsMaster.shortToBytes(index), forward, state);
+        }
+        public bool SendSetParam(BmsProc.BmsNode destNode, bool forward, object state, UInt16 index, Int32 val)
+        {
+            byte[] data = BmsMaster.wordToBytes((UInt32)val);
+            data = data.Concat(BmsMaster.shortToBytes(index)).ToArray();
+            return SendCmd(ToCmd(TWAMP_CMDS.CMDS_SET_PARAM), destNode, data, forward, state);
+        }
+
+        public bool SentGetNumVars(BmsProc.BmsNode destNode, bool forward, object state)
+        {
+            return SendCmd(ToCmd(TWAMP_CMDS.CMDS_GET_NUM_VARS), destNode, null, forward, state);
+        }
+        public bool SendGetVar(BmsProc.BmsNode destNode, bool forward, object state, UInt16 index)
+        {
+            return SendCmd(ToCmd(TWAMP_CMDS.CMDS_GET_VAR), destNode, BmsMaster.shortToBytes(index), forward, state);
+        }
+
+        public bool SendClearErrors(BmsProc.BmsNode destNode, bool forward, object state)
+        {
+            return SendCmd(ToCmd(TWAMP_CMDS.CMDS_CLEAR_ERRORS), destNode, null, forward, state);
+        }
 
     }
 }
