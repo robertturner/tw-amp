@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Windows.Forms;
+using System.Threading.Tasks;
 using TWAmpLibs;
 using TWAmpLibs.CommsService;
 using TWAmpLibs.GUI;
@@ -33,8 +34,8 @@ namespace TWAmpRemote
                 if (_comms == null)
                 {
                     _twAmp = new TWAmpDev();
-                    _twAmp.DoneGetIncrementingValue += _twAmp_DoneGetIncrementingValue;
-                    _twAmp.DoneGetParam += new TWAmpDev.GetParamVarHandler(_twAmp_DoneGetParam);
+                    //_twAmp.DoneGetIncrementingValue += _twAmp_DoneGetIncrementingValue;
+                    //_twAmp.DoneGetParam += new TWAmpDev.GetParamVarHandler(_twAmp_DoneGetParam);
 
                     BmsProc.DevType[] devs = new BmsProc.DevType[] { _twAmp.Dev };
 
@@ -186,19 +187,19 @@ namespace TWAmpRemote
         }
 
  #if true
-        private void _twAmp_DoneGetIncrementingValue(bool successful, object state, string sender, TimeSpan timespan, byte val)
+        private void _twAmp_DoneGetIncrementingValue(TWAmpDev.CmdRespState respState, object state, string sender, TimeSpan timespan, byte val)
         {
-            if (successful)
+            if (respState == TWAmpDev.CmdRespState.Successful)
             {
                 sender = (sender == null) ? "[Us]" : sender;
                 Log("Sender " + sender + " got incrementing val: " + val.ToString());
             }
             else
-                MessageBox.Show("GetIncrementingVal not successful");
+                MessageBox.Show("GetIncrementingVal not successful: " + respState.ToString());
         }
 #endif
 
-        private void buttonTest1_Click(object sender, EventArgs e)
+        private async void buttonTest1_Click(object sender, EventArgs e)
         {
             byte addr = BmsMaster.BMS_BROADCAST;
             BmsProc.BmsNode selNode = null;
@@ -210,22 +211,28 @@ namespace TWAmpRemote
             }
 
 #if false
-            _twAmp.BeginGetIncrementingValue(selNode, asyncCallback, this);
-#else
-            if (!_twAmp.SendGetIncrementingVal(selNode, false, this))
+            if (!_twAmp.SendGetIncrementingVal(selNode, false, _twAmp_DoneGetIncrementingValue, this))
                 MessageBox.Show("Couldn't send message!");
+#else
+            GetIncCommsRes res = await GetIncrementingVal(selNode, false);
+            if (res.Sent == false)
+                MessageBox.Show("Couldn't send message!");
+            else
+            {
+
+            }
 #endif
         }
 
-        private void _twAmp_DoneGetParam(bool successful, object state, string sender, TimeSpan timespan, UInt16 idx, float val, BmsProc.ParamTypes type)
+        private void _twAmp_DoneGetParam(TWAmpDev.CmdRespState respState, object state, string sender, TimeSpan timespan, UInt16 idx, float val, BmsProc.ParamTypes type)
         {
-            if (successful)
+            if (respState == TWAmpDev.CmdRespState.Successful)
             {
                 sender = (sender == null) ? "[Us]" : sender;
                 Log("Sender " + sender + " got param idx " + idx.ToString() + ", val: " + val.ToString());
             }
             else
-                MessageBox.Show("GetIncrementingVal not successful");
+                MessageBox.Show("GetParam not successful: " + respState.ToString());
         }
 
         private void buttonTest2_Click(object sender, EventArgs e)
@@ -239,7 +246,7 @@ namespace TWAmpRemote
                     addr = selNode.Address;
             }
             UInt16 index = 0;
-            if (!_twAmp.SendGetParam(selNode, false, this, index))
+            //if (!_twAmp.SendGetParam(selNode, false, this, index))
                 MessageBox.Show("Couldn't send message!");
         }
 
@@ -270,6 +277,38 @@ namespace TWAmpRemote
                 Connect();
             }
             formLoaded = true;
+        }
+
+        protected class CommsRes
+        {
+            public bool Sent { get; protected set; }
+            public string Sender { get; protected set; }
+            public TWAmpDev.CmdRespState RespState { get; protected set; }
+            public TimeSpan TimeSpan { get; protected set; }
+            public CommsRes(bool sent, string sender, TWAmpDev.CmdRespState respState, TimeSpan timespan)
+            { Sent = sent; Sender = sender; RespState = respState; TimeSpan = timespan; }
+        }
+
+        protected class GetIncCommsRes : CommsRes
+        {
+            public byte Val { get; protected set; }
+            public GetIncCommsRes(bool sent, string sender, TWAmpDev.CmdRespState respState, TimeSpan timespan, byte val)
+                : base(sent, sender, respState, timespan)
+            { Val = val; }
+        }
+
+        protected Task<GetIncCommsRes> GetIncrementingVal(BmsProc.BmsNode node, bool forward)
+        {
+            return Task.Run(() =>
+                {
+                    var t = new TaskCompletionSource<GetIncCommsRes>();
+                    if (!_twAmp.SendGetIncrementingVal(node, forward, (respState, callerState, sender, timespan, val) =>
+                        {
+                            t.TrySetResult(new GetIncCommsRes(true, sender, respState, timespan, val));
+                        }, this))
+                        t.TrySetResult(new GetIncCommsRes(false, "Us", TWAmpDev.CmdRespState.ServerNoRecognise, TimeSpan.MinValue, 0));
+                    return t.Task;
+                });
         }
 
     }

@@ -87,6 +87,87 @@ namespace TWAmpLibs
             }
         }
 
+#if true
+
+        public enum CmdRespState
+        {
+            Successful,
+            Timeout,
+            ServerNoRecognise,
+            ReceivedDiffCmd,
+            ResponseNotRecognised
+        };
+
+        protected override bool finishedCmdProcess(BmsProc.BmsNode node, BmsCmdItem sentItem, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timeSpan, string sender, object callerState, Delegate callback)
+        {
+            if (sentItem == null)
+            {
+                // Probably an event
+
+
+
+                return false;
+            }
+            else
+            {
+#if false
+                if (sentItem.Cmd != receivedCmd) // What we got back wasn't what we sent!
+                {
+                    return false;
+                }
+#endif
+                if (receivedCmd.CmdID == (byte)BmsMaster.BaseCMDS.CMDS_TIMEOUT)
+                {
+
+                }
+                bool handled = true;
+                switch ((TWAMP_CMDS)sentItem.Cmd.CmdID)
+                {
+                    case TWAMP_CMDS.CMDS_GET_INCREMENTING_VAL:
+                        {
+                            // Trying setting this to null!
+                            GetIncrementingValHandler cb = callback as GetIncrementingValHandler;
+                            if (cb == null)
+                                return false;
+                            if (receivedCmd.CmdID == (byte)BmsMaster.BaseCMDS.CMDS_TIMEOUT)
+                            {
+                                cb(CmdRespState.Timeout, callerState, sender, timeSpan, 0);
+                            }
+                            else
+                            {
+                                CmdRespState r = CmdRespState.Successful;
+                                byte v = 0;
+                                if (receivedCmd.CmdID == (byte)BmsMaster.BaseCMDS.CMDS_FAIL)
+                                    r = CmdRespState.ServerNoRecognise;
+                                else if (sentItem.Cmd != receivedCmd)
+                                    r = CmdRespState.ReceivedDiffCmd;
+                                else if ((rxData != null) &&
+                                    (rxData.Length == 1))
+                                    r = CmdRespState.ResponseNotRecognised;
+                                else
+                                    v = rxData[0];
+                                cb(r, callerState, sender, timeSpan, v);
+
+                            }
+                        }
+                        break;
+
+                    default:
+                        handled = false;
+                        break;
+                }
+                return handled;
+            }
+        }
+
+        public delegate void GetIncrementingValHandler(CmdRespState respState, object state, string sender, TimeSpan timespan, byte val);
+
+        public bool SendGetIncrementingVal(BmsProc.BmsNode destNode, bool forward, GetIncrementingValHandler callback, object state)
+        {
+            return SendCmd(ToCmd(TWAMP_CMDS.CMDS_GET_INCREMENTING_VAL), destNode, null, forward, state, callback);
+        }
+
+#else
         protected override bool finishedCmdProcess(BmsProc.BmsNode node, BmsCmdItem sentItem, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timeSpan, string sender, object callerState)
         {
             if (sentItem == null)
@@ -308,6 +389,6 @@ namespace TWAmpLibs
         {
             return SendCmd(ToCmd(TWAMP_CMDS.CMDS_CLEAR_ERRORS), destNode, null, forward, state);
         }
-
+#endif
     }
 }
