@@ -91,6 +91,7 @@ namespace TWAmpLibs
         public enum CmdRespState
         {
             Successful,
+            IncorrectNodeType,
             UnableToSend,
             Timeout,
             ServerNoRecognise,
@@ -384,9 +385,9 @@ namespace TWAmpLibs
             public TimeSpan TimeSpan { get; protected set; }
             public CommsRes(bool sent, string sender, TWAmpDev.CmdRespState respState, TimeSpan timespan)
             { Sent = sent; Sender = sender; RespState = respState; TimeSpan = timespan; }
-            internal CommsRes()
-            { Sent = false; Sender = "Us"; RespState = CmdRespState.UnableToSend; TimeSpan = new TimeSpan(0); }
-            public static CommsRes FailedRes { get { return new CommsRes(); } }
+            internal CommsRes(TWAmpDev.CmdRespState respState)
+            { Sent = false; Sender = "Us"; RespState = respState; TimeSpan = new TimeSpan(0); }
+            public static CommsRes FailedRes(TWAmpDev.CmdRespState respState) { return new CommsRes(respState); }
         }
 
         public class GetIncCommsRes : CommsRes
@@ -395,26 +396,31 @@ namespace TWAmpLibs
             public GetIncCommsRes(bool sent, string sender, TWAmpDev.CmdRespState respState, TimeSpan timespan, byte val)
                 : base(sent, sender, respState, timespan)
             { Val = val; }
-            protected GetIncCommsRes()
-                : base()
+            protected GetIncCommsRes(TWAmpDev.CmdRespState respState)
+                : base(respState)
             { Val = 0; }
-            public static GetIncCommsRes FailedRes { get { return new GetIncCommsRes(); } }
+            public static GetIncCommsRes FailedRes(TWAmpDev.CmdRespState respState) { return new GetIncCommsRes(respState); }
         }
 
         public Task<GetIncCommsRes> GetIncrementingVal(BmsProc.BmsNode node, bool forward)
         {
             var t = new TaskCompletionSource<GetIncCommsRes>();
-            try
+            if (node.Type.ID != (byte)Devs.TYPE_TWAMP)
+                t.SetResult(GetIncCommsRes.FailedRes(CmdRespState.IncorrectNodeType));
+            else
             {
-                if (!SendGetIncrementingVal(node, forward, (respState, callerState, sender, timespan, val) =>
+                try
                 {
-                    t.TrySetResult(new GetIncCommsRes(true, sender, respState, timespan, val));
-                }, this))
-                    t.SetResult(GetIncCommsRes.FailedRes);
-            }
-            catch (Exception e)
-            {
-                t.SetException(e);
+                    if (!SendGetIncrementingVal(node, forward, (respState, callerState, sender, timespan, val) =>
+                    {
+                        t.TrySetResult(new GetIncCommsRes(true, sender, respState, timespan, val));
+                    }, this))
+                        t.SetResult(GetIncCommsRes.FailedRes(CmdRespState.UnableToSend));
+                }
+                catch (Exception e)
+                {
+                    t.SetException(e);
+                }
             }
             return t.Task;
         }
@@ -427,10 +433,10 @@ namespace TWAmpLibs
             public GetParamVarCommsRes(bool sent, string sender, TWAmpDev.CmdRespState respState, TimeSpan timespan, UInt16 index, float val, BmsProc.ParamTypes type)
                 : base(sent, sender, respState, timespan)
             { Index = index; Val = val; Type = type; }
-            protected GetParamVarCommsRes()
-                : base()
+            protected GetParamVarCommsRes(TWAmpDev.CmdRespState respState)
+                : base(respState)
             { Index = 0; Val = 0; Type = BmsProc.ParamTypes.q0; }
-            public static GetParamVarCommsRes FailedRes { get { return new GetParamVarCommsRes(); } }
+            public static GetParamVarCommsRes FailedRes(TWAmpDev.CmdRespState respState) { return new GetParamVarCommsRes(respState); }
         }
 
         public Task<GetParamVarCommsRes> GetParam(BmsProc.BmsNode node, bool forward, UInt16 index)
@@ -442,7 +448,7 @@ namespace TWAmpLibs
                 {
                     t.TrySetResult(new GetParamVarCommsRes(true, sender, respState, timespan, respIndex, val, type));
                 }, this, index))
-                    t.SetResult(GetParamVarCommsRes.FailedRes);
+                    t.SetResult(GetParamVarCommsRes.FailedRes(CmdRespState.UnableToSend));
             }
             catch (Exception e)
             {
@@ -460,7 +466,7 @@ namespace TWAmpLibs
                 {
                     t.TrySetResult(new CommsRes(true, sender, respState, timespan));
                 }, this, index, val))
-                    t.SetResult(GetParamVarCommsRes.FailedRes);
+                    t.SetResult(GetParamVarCommsRes.FailedRes(CmdRespState.UnableToSend));
             }
             catch (Exception e)
             {
@@ -475,10 +481,10 @@ namespace TWAmpLibs
             public GetNumParamVarCommsRes(bool sent, string sender, TWAmpDev.CmdRespState respState, TimeSpan timespan, UInt16 num)
                 : base(sent, sender, respState, timespan)
             { Num = num; }
-            protected GetNumParamVarCommsRes()
-                : base()
+            protected GetNumParamVarCommsRes(TWAmpDev.CmdRespState respState)
+                : base(respState)
             { Num = 0; }
-            public static GetNumParamVarCommsRes FailedRes { get { return new GetNumParamVarCommsRes(); } }
+            public static GetNumParamVarCommsRes FailedRes(TWAmpDev.CmdRespState respState) { return new GetNumParamVarCommsRes(respState); }
         }
 
         public Task<GetNumParamVarCommsRes> GetNumParams(BmsProc.BmsNode node, bool forward)
@@ -490,7 +496,7 @@ namespace TWAmpLibs
                 {
                     t.TrySetResult(new GetNumParamVarCommsRes(true, sender, respState, timespan, num));
                 }, this))
-                    t.SetResult(GetNumParamVarCommsRes.FailedRes);
+                    t.SetResult(GetNumParamVarCommsRes.FailedRes(CmdRespState.UnableToSend));
             }
             catch (Exception e)
             {
@@ -508,7 +514,7 @@ namespace TWAmpLibs
                 {
                     t.TrySetResult(new GetParamVarCommsRes(true, sender, respState, timespan, respIndex, val, type));
                 }, this, index))
-                    t.SetResult(GetParamVarCommsRes.FailedRes);
+                    t.SetResult(GetParamVarCommsRes.FailedRes(CmdRespState.UnableToSend));
             }
             catch (Exception e)
             {
@@ -526,7 +532,7 @@ namespace TWAmpLibs
                 {
                     t.TrySetResult(new GetNumParamVarCommsRes(true, sender, respState, timespan, num));
                 }, this))
-                    t.SetResult(GetNumParamVarCommsRes.FailedRes);
+                    t.SetResult(GetNumParamVarCommsRes.FailedRes(CmdRespState.UnableToSend));
             }
             catch (Exception e)
             {
@@ -544,7 +550,7 @@ namespace TWAmpLibs
                 {
                     t.TrySetResult(new CommsRes(true, sender, respState, timespan));
                 }, this))
-                    t.SetResult(CommsRes.FailedRes);
+                    t.SetResult(CommsRes.FailedRes(CmdRespState.UnableToSend));
             }
             catch (Exception e)
             {

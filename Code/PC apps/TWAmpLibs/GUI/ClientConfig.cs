@@ -42,6 +42,8 @@ namespace TWAmpLibs.GUI
             ConnectedChanged(IsConnected);
         }
 
+        protected bool _noUpdate = false;
+
         protected void ConnectedChanged(bool connected)
         {
             textBoxServer.Text = (connected && ClientComms.ServerAddress != null) ? 
@@ -56,7 +58,11 @@ namespace TWAmpLibs.GUI
                 UpdatePorts();
                 int baud = ClientComms.GetBaud();
                 if (baud > 0)
+                {
+                    _noUpdate = true;
                     numericUpDownBaud.Value = baud;
+                    _noUpdate = false;
+                }
                 else
                     toolStripStatusLabelStatus.Text = "Couldn't get host baud!";
             }
@@ -171,6 +177,8 @@ namespace TWAmpLibs.GUI
 
         private void numericUpDownBaud_ValueChanged(object sender, EventArgs e)
         {
+            if (_noUpdate)
+                return;
             if (!ClientComms.SetBaud((int)numericUpDownBaud.Value))
             {
                 toolStripStatusLabelStatus.Text = "Couldn't update host baud rate";

@@ -59,6 +59,9 @@
     <Compile Include="GUI\ClientConfig.Designer.cs">
       <DependentUpon>ClientConfig.cs</DependentUpon>
     </Compile>
+    <Compile Include="GUI\CommsConfigMenu.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="TWAmpComms.cs" />
     <Compile Include="TWAmpDev.cs" />
