@@ -12,7 +12,6 @@ namespace TWAmpLibs
     public class TWAmpDev : DevProcBase
     {
 
-
         public enum Devs : byte
         {
             TYPE_TWAMP = 0x09,
@@ -47,6 +46,7 @@ namespace TWAmpLibs
             { Parent = parent; }
         }
 
+#if false
         protected BmsProc.Cmd[] _cmds = null;
         protected BmsProc.Cmd[] Cmds
         {
@@ -66,6 +66,7 @@ namespace TWAmpLibs
                 return _cmds;
             }
         }
+#endif
 
         public static BmsProc.Cmd ToCmd(TWAmpDev.TWAMP_CMDS cmd)
         {
@@ -209,6 +210,14 @@ namespace TWAmpLibs
                         return null;
                 }
             }
+        }
+
+        public static Int32 SetParamScale(float val, BmsProc.ParamTypes type)
+        {
+            if ((int)type <= 32)
+                return (Int32)(val * (1L << ((int)type)));
+            else
+                return (Int32)val;
         }
 
         #endregion

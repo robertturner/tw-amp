@@ -132,7 +132,7 @@ namespace TWAmpLibs.CommsService
 
         public bool ProcPaused()
         {
-            throw new Exception("Not sure what to do now!");
+            //throw new Exception("Not sure what to do now!");
             return false;
         }
     }

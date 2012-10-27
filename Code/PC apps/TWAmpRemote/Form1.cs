@@ -19,6 +19,9 @@ namespace TWAmpRemote
         private TWClient _comms = null;
         private TWAmpDev _twAmp = null;
         protected CommsConfigMenu _configMenu = new CommsConfigMenu();
+        private LogViewer _logViewer = new LogViewer();
+
+        protected TWAmpManager _devMan = null;
 
         protected bool formLoaded = false;
 
@@ -27,6 +30,8 @@ namespace TWAmpRemote
         {
             InitializeComponent();
             menuStrip1.Items.Add(_configMenu);
+            _configMenu.SelectedNodeChanged += _configMenu_SelectedNodeChanged;
+            _logViewer.FormClosing += _logViewer_FormClosing;
         }
 
         private TWClient Connection
@@ -50,23 +55,6 @@ namespace TWAmpRemote
             }
         }
 
-#if false
-        protected bool Connect()
-        {
-            TWClient.FailCodes status = Connection.Connect(TWClient.DefaultServer);
-            if (status == TWClient.FailCodes.None)
-            {
-                Log("Connected to " + TWClient.DefaultServer);
-                if (!Connection.Enumerate())
-                    Log("Couldn't enumerate devices!");
-                else
-                    return true;
-            }
-            else
-                Log("Couldn't connect: \"" + status.ToString() + "\"");
-            return false;
-        }
-#endif
 
         private void serverClosed()
         {
@@ -91,6 +79,19 @@ namespace TWAmpRemote
 #endif
         }
 
+        private void _configMenu_SelectedNodeChanged(BmsProc.BmsNode node)
+        {
+            if (_devMan != null)
+            {
+                _devMan.Dispose();
+                _devMan = null;
+            }
+            _devMan = new TWAmpManager(_twAmp, node);
+            _devMan.Log += Log;
+            _devMan.ParamChanged += _devMan_ParamChanged;
+            _devMan.Init();
+            _devMan.InitParam(TWAmpManager.Params.VOLUME_DB);
+        }
 
         private async void buttonTest1_Click(object sender, EventArgs e)
         {
@@ -103,20 +104,51 @@ namespace TWAmpRemote
                 MessageBox.Show("Couldn't send message!");
             else
             {
-
+                Log("Got incrementing val: " + res.Val.ToString());
             }
         }
 
 
-        private void _twAmp_CmdDone(object sender, DevProcBase.CmdEventArgs args)
+        private void _twAmp_CmdDone(BmsProc.BmsNode node, DevProcBase.CmdEventArgs args)
         {
 
         }
 
-        
+        private void _devMan_ParamChanged(TWAmpManager sender, BmsProc.BmsNode node, TWAmpManager.Params param, float value)
+        {
+            switch (param)
+            {
+                case TWAmpManager.Params.VOLUME_DB:
+                    {
+
+                    }
+                    break;
+                case TWAmpManager.Params.AMP_BASS:
+                    break;
+            }
+        }
+
+        private void numericUpDownVol_ValueChanged(object sender, EventArgs e)
+        {
+
+        }
+
 
         protected void Log(string str)
         {
+            _logViewer.AppendText(str);
+        }
+
+        private void viewLogToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            _logViewer.Show();
+        }
+
+        private void _logViewer_FormClosing(object sender, EventArgs e)
+        {
+            LogViewer oldLogger = _logViewer;
+            _logViewer = new LogViewer();
+            _logViewer.Lines = oldLogger.Lines;
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -124,6 +156,16 @@ namespace TWAmpRemote
             _configMenu.Load(Connection);
             formLoaded = true;
         }
+
+
+        private void exitToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+
+
+
 
 
         

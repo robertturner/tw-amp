@@ -138,14 +138,17 @@ namespace TWAmpLibs.GUI
             if (_client == null)
                 return;
             _selectDevToolStripMenuItem.DropDownItems.Clear();
-            bool foundDefault = false;
             foreach (BmsProc.BmsNode n in _client.KnownNodes)
             {
                 ToolStripMenuItem i = new ToolStripMenuItem(n.Address.ToString() + ": " + n.Type.ToString() + " (" + n.SignatureString + ")");
                 i.Tag = n;
                 //i.CheckOnClick = true;
                 if (n.Address == DefaultDevID && n.Type.ToString() == DefaultDevName)
-                    i.Checked = foundDefault = true;
+                {
+                    i.Checked = true;
+                    if (SelectedNodeChanged != null)
+                        SelectedNodeChanged(n);
+                }
                 i.Click += selectedDevChanged;
                 _selectDevToolStripMenuItem.DropDownItems.Add(i);
             }
