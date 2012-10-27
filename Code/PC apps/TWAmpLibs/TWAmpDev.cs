@@ -12,6 +12,7 @@ namespace TWAmpLibs
     public class TWAmpDev : DevProcBase
     {
 
+
         public enum Devs : byte
         {
             TYPE_TWAMP = 0x09,
@@ -36,9 +37,7 @@ namespace TWAmpLibs
 
         public TWAmpDev()
         {
-
         }
-
 
         private class TWAmpProcDev : BmsProc.DevType
         {
@@ -68,7 +67,7 @@ namespace TWAmpLibs
             }
         }
 
-        public BmsProc.Cmd ToCmd(TWAmpDev.TWAMP_CMDS cmd)
+        public static BmsProc.Cmd ToCmd(TWAmpDev.TWAMP_CMDS cmd)
         {
             return new BmsProc.Cmd(cmd.ToString(), (byte)cmd);
         }
@@ -88,38 +87,21 @@ namespace TWAmpLibs
             }
         }
 
-        public enum CmdRespState
-        {
-            Successful,
-            IncorrectNodeType,
-            UnableToSend,
-            Timeout,
-            ServerNoRecognise,
-            ReceivedDiffCmd,
-            SentDataNotRecognised,
-            ResponseNotRecognised
-        };
 
-        protected override bool finishedCmdProcess(BmsProc.BmsNode node, BmsCmdItem sentItem, BmsProc.Cmd receivedCmd, byte[] rxData, TimeSpan timeSpan, string sender, object callerState, Delegate callback)
+
+        #region Cmd Process
+
+        protected override CmdEventArgs finishedCmdProcess(Cmds origCmd, BmsCmdItem sentItem, BmsProc.Cmd receivedCmd, byte[] rxData, CmdEventArgs args)
         {
             if (sentItem == null)
             {
                 // Probably an event
 
-
-
-                return false;
+                return null;
             }
             else
             {
-                bool handled = true;
-                CmdRespState r = CmdRespState.Successful;
-                if (receivedCmd.CmdID == (byte)BmsMaster.BaseCMDS.CMDS_FAIL)
-                    r = CmdRespState.ServerNoRecognise;
-                else if (receivedCmd.CmdID == (byte)BmsMaster.BaseCMDS.CMDS_TIMEOUT)
-                    r = CmdRespState.Timeout;
-                else if (sentItem.Cmd != receivedCmd)
-                    r = CmdRespState.ReceivedDiffCmd;
+                CmdRespState r = args.RespState;
                 switch ((TWAMP_CMDS)sentItem.Cmd.CmdID)
                 {
                     case TWAMP_CMDS.CMDS_GET_INCREMENTING_VAL:
@@ -135,83 +117,11 @@ namespace TWAmpLibs
                                     v = rxData[0];
                             }
 
-                            GetIncrementingValHandler cb = callback as GetIncrementingValHandler;
-                            if (cb != null)
-                                cb(r, callerState, sender, timeSpan, v);
-                            if (DoneGetIncrementingValue != null)
-                                DoneGetIncrementingValue(r, callerState, sender, timeSpan, v);
-                            handled = cb != null || DoneGetIncrementingValue != null;
+                            return new GetIncCmdEventArgs(args, r, v);
                         }
-                        break;
-
-                    case TWAMP_CMDS.CMDS_GET_PARAM:
-                        {
-                            Int16 tmp = -1;
-                            UInt16 sentIdx = (UInt16)tmp;
-                            float v = 0;
-                            BmsProc.ParamTypes type = (BmsProc.ParamTypes)0;
-                            if (r == CmdRespState.Successful)
-                            {
-                                if (sentItem.TxData != null && sentItem.TxData.Length == 2)
-                                {
-                                    sentIdx = BmsMaster.bytesToShort(sentItem.TxData);
-                                    if (rxData != null && rxData.Length == 8 &&
-                                        sentItem.TxData != null && sentItem.TxData.Length == 2)
-                                    {
-                                        Int32 val = (Int32)BmsMaster.bytesToWord(rxData);
-                                        UInt16 valIdx = BmsMaster.bytesToShort(rxData.SubArray(4, 2));
-                                        type = (BmsProc.ParamTypes)(BmsMaster.bytesToShort(rxData.SubArray(6, 2)));
-                                        if ((int)type <= 32)
-                                            v = (float)val / (1L << ((int)type));
-                                        else
-                                            v = (float)val;
-                                        if (sentIdx != valIdx)
-                                            r = CmdRespState.ResponseNotRecognised;
-                                    }
-                                    else
-                                        r = CmdRespState.ResponseNotRecognised;
-                                }
-                                else
-                                    r = CmdRespState.SentDataNotRecognised;
-                            }
-
-                            GetParamVarHandler cb = callback as GetParamVarHandler;
-                            if (cb != null)
-                                cb(r, callerState, sender, timeSpan, sentIdx, v, type);
-                            if (DoneGetParam != null)
-                                DoneGetParam(r, callerState, sender, timeSpan, sentIdx, v, type);
-                            handled = cb != null || DoneGetParam != null;
-                        }
-                        break;
-
-                    case TWAMP_CMDS.CMDS_SET_PARAM:
-                        {
-                            Int32 sentVal = 0;
-                            Int16 tmp = -1;
-                            UInt16 sentIdx = (UInt16)tmp;
-                            if (r == CmdRespState.Successful)
-                            {
-                                if (sentItem.TxData != null && sentItem.TxData.Length == 6)
-                                {
-                                    sentVal = (Int32)BmsMaster.bytesToWord(sentItem.TxData);
-                                    sentIdx = BmsMaster.bytesToShort(sentItem.TxData.SubArray(4, 2));
-                                    if (rxData != null && rxData.Length != 0)
-                                        r = CmdRespState.ResponseNotRecognised;
-                                }
-                                else
-                                    r = CmdRespState.SentDataNotRecognised;
-                            }
-
-                            SetParamHandler cb = callback as SetParamHandler;
-                            if (cb != null)
-                                cb(r, callerState, sender, timeSpan, sentIdx, sentVal);
-                            if (DoneSetParam != null)
-                                DoneSetParam(r, callerState, sender, timeSpan, sentIdx, sentVal);
-                            handled = cb != null || DoneSetParam != null;
-                        }
-                        break;
 
                     case TWAMP_CMDS.CMDS_GET_NUM_PARAMS:
+                    case TWAMP_CMDS.CMDS_GET_NUM_VARS:
                         {
                             UInt16 num = 0;
                             if (r == CmdRespState.Successful)
@@ -224,15 +134,10 @@ namespace TWAmpLibs
                                     r = CmdRespState.ResponseNotRecognised;
                             }
 
-                            GetNumParamVarHandler cb = callback as GetNumParamVarHandler;
-                            if (cb != null)
-                                cb(r, callerState, sender, timeSpan, num);
-                            if (DoneGetNumParams != null)
-                                DoneGetNumParams(r, callerState, sender, timeSpan, num);
-                            handled = cb != null || DoneGetNumParams != null;
+                            return new GetNumParamVarsArgs(args, r, num);
                         }
-                        break;
 
+                    case TWAMP_CMDS.CMDS_GET_PARAM:
                     case TWAMP_CMDS.CMDS_GET_VAR:
                         {
                             Int16 tmp = -1;
@@ -264,36 +169,29 @@ namespace TWAmpLibs
                                     r = CmdRespState.SentDataNotRecognised;
                             }
 
-                            GetParamVarHandler cb = callback as GetParamVarHandler;
-                            if (cb != null)
-                                cb(r, callerState, sender, timeSpan, sentIdx, v, type);
-                            if (DoneGetVar != null)
-                                DoneGetVar(r, callerState, sender, timeSpan, sentIdx, v, type);
-                            handled = cb != null || DoneGetVar != null;
+                            return new GetParamVarArgs(args, r, sentIdx, v, type);
                         }
-                        break;
 
-                    case TWAMP_CMDS.CMDS_GET_NUM_VARS:
+                    case TWAMP_CMDS.CMDS_SET_PARAM:
                         {
-                            UInt16 num = 0;
+                            Int32 sentVal = 0;
+                            Int16 tmp = -1;
+                            UInt16 sentIdx = (UInt16)tmp;
                             if (r == CmdRespState.Successful)
                             {
-                                if ((sentItem.TxData != null && sentItem.TxData.Length > 0))
-                                    r = CmdRespState.SentDataNotRecognised;
-                                else if (rxData != null && rxData.Length == 2)
-                                    num = BmsMaster.bytesToShort(rxData);
+                                if (sentItem.TxData != null && sentItem.TxData.Length == 6)
+                                {
+                                    sentVal = (Int32)BmsMaster.bytesToWord(sentItem.TxData);
+                                    sentIdx = BmsMaster.bytesToShort(sentItem.TxData.SubArray(4, 2));
+                                    if (rxData != null && rxData.Length != 0)
+                                        r = CmdRespState.ResponseNotRecognised;
+                                }
                                 else
-                                    r = CmdRespState.ResponseNotRecognised;
+                                    r = CmdRespState.SentDataNotRecognised;
                             }
 
-                            GetNumParamVarHandler cb = callback as GetNumParamVarHandler;
-                            if (cb != null)
-                                cb(r, callerState, sender, timeSpan, num);
-                            if (DoneGetNumVars != null)
-                                DoneGetNumVars(r, callerState, sender, timeSpan, num);
-                            handled = cb != null || DoneGetNumVars != null;
+                            return new SetParamArgs(args, r, sentIdx, sentVal);
                         }
-                        break;
 
                     case TWAMP_CMDS.CMDS_CLEAR_ERRORS:
                         {
@@ -304,261 +202,200 @@ namespace TWAmpLibs
                                 else if (rxData != null || rxData.Length > 0)
                                     r = CmdRespState.ResponseNotRecognised;
                             }
-                            CmdSimpleHandler cb = callback as CmdSimpleHandler;
-                            if (cb != null)
-                                cb(r, callerState, sender, timeSpan);
-                            if (DoneClearErrors != null)
-                                DoneClearErrors(r, callerState, sender, timeSpan);
-                            handled = cb != null || DoneClearErrors != null;
+                            return new CmdEventArgs(args, r);
                         }
-                        break;
-
+                    
                     default:
-                        handled = false;
-                        break;
+                        return null;
                 }
-                return handled;
             }
         }
 
-        public delegate void GetIncrementingValHandler(CmdRespState respState, object state, string sender, TimeSpan timespan, byte val);
-        public event GetIncrementingValHandler DoneGetIncrementingValue;
+        #endregion
 
-        public delegate void CmdSimpleHandler(CmdRespState respState, object state, string sender, TimeSpan timespan);
+        #region Cmds
 
-        public delegate void GetParamVarHandler(CmdRespState respState, object state, string sender, TimeSpan timespan, UInt16 index, float val, BmsProc.ParamTypes type);
-        public event GetParamVarHandler DoneGetParam;
-
-        public delegate void GetNumParamVarHandler(CmdRespState respState, object state, string sender, TimeSpan timespan, UInt16 num);
-        public event GetNumParamVarHandler DoneGetNumParams;
-
-        public delegate void SetParamHandler(CmdRespState respState, object state, string sender, TimeSpan timespan, UInt16 index, Int32 val);
-        public event SetParamHandler DoneSetParam;
-
-        public event GetParamVarHandler DoneGetVar;
-        public event GetNumParamVarHandler DoneGetNumVars;
-
-        public event CmdSimpleHandler DoneClearErrors;
-
-        public bool SendGetIncrementingVal(BmsProc.BmsNode destNode, bool forward, GetIncrementingValHandler callback, object state)
+        public class CmdGetIncrementingVal : Cmds
         {
-            return SendCmd(ToCmd(TWAMP_CMDS.CMDS_GET_INCREMENTING_VAL), destNode, null, forward, state, callback);
+            public CmdGetIncrementingVal(object state)
+                : base(ToCmd(TWAMP_CMDS.CMDS_GET_INCREMENTING_VAL))
+            { State = state; }
         }
 
-        public bool SentGetNumParams(BmsProc.BmsNode destNode, bool forward, GetNumParamVarHandler callback, object state)
-        {
-            return SendCmd(ToCmd(TWAMP_CMDS.CMDS_GET_NUM_PARAMS), destNode, null, forward, state, callback);
-        }
-        public bool SendGetParam(BmsProc.BmsNode destNode, bool forward, GetParamVarHandler callback, object state, UInt16 index)
-        {
-            return SendCmd(ToCmd(TWAMP_CMDS.CMDS_GET_PARAM), destNode, BmsMaster.shortToBytes(index), forward, state, callback);
-        }
-        public bool SendSetParam(BmsProc.BmsNode destNode, bool forward, SetParamHandler callback, object state, UInt16 index, Int32 val)
-        {
-            byte[] data = BmsMaster.wordToBytes((UInt32)val);
-            data = data.Concat(BmsMaster.shortToBytes(index)).ToArray();
-            return SendCmd(ToCmd(TWAMP_CMDS.CMDS_SET_PARAM), destNode, data, forward, state, callback);
-        }
-
-        public bool SentGetNumVars(BmsProc.BmsNode destNode, bool forward, GetNumParamVarHandler callback, object state)
-        {
-            return SendCmd(ToCmd(TWAMP_CMDS.CMDS_GET_NUM_VARS), destNode, null, forward, state, callback);
-        }
-        public bool SendGetVar(BmsProc.BmsNode destNode, bool forward, GetParamVarHandler callback, object state, UInt16 index)
-        {
-            return SendCmd(ToCmd(TWAMP_CMDS.CMDS_GET_VAR), destNode, BmsMaster.shortToBytes(index), forward, state, callback);
-        }
-
-        public bool SendClearErrors(BmsProc.BmsNode destNode, bool forward, CmdSimpleHandler callback, object state)
-        {
-            return SendCmd(ToCmd(TWAMP_CMDS.CMDS_CLEAR_ERRORS), destNode, null, forward, state, callback);
-        }
-
-
-        #region Async API
-
-        public class CommsRes
-        {
-            public bool Sent { get; protected set; }
-            public string Sender { get; protected set; }
-            public TWAmpDev.CmdRespState RespState { get; protected set; }
-            public TimeSpan TimeSpan { get; protected set; }
-            public CommsRes(bool sent, string sender, TWAmpDev.CmdRespState respState, TimeSpan timespan)
-            { Sent = sent; Sender = sender; RespState = respState; TimeSpan = timespan; }
-            internal CommsRes(TWAmpDev.CmdRespState respState)
-            { Sent = false; Sender = "Us"; RespState = respState; TimeSpan = new TimeSpan(0); }
-            public static CommsRes FailedRes(TWAmpDev.CmdRespState respState) { return new CommsRes(respState); }
-        }
-
-        public class GetIncCommsRes : CommsRes
+        public class GetIncCmdEventArgs : CmdEventArgs
         {
             public byte Val { get; protected set; }
-            public GetIncCommsRes(bool sent, string sender, TWAmpDev.CmdRespState respState, TimeSpan timespan, byte val)
-                : base(sent, sender, respState, timespan)
+            public GetIncCmdEventArgs()
+                : base(null, CmdRespState.UnableToSend)
+            { }
+            public GetIncCmdEventArgs(CmdEventArgs args, CmdRespState newRespState, byte val)
+                : base(args, newRespState)
             { Val = val; }
-            protected GetIncCommsRes(TWAmpDev.CmdRespState respState)
-                : base(respState)
-            { Val = 0; }
-            public static GetIncCommsRes FailedRes(TWAmpDev.CmdRespState respState) { return new GetIncCommsRes(respState); }
         }
 
-        public Task<GetIncCommsRes> GetIncrementingVal(BmsProc.BmsNode node, bool forward)
+        public class CmdGetNumParams : Cmds
         {
-            var t = new TaskCompletionSource<GetIncCommsRes>();
-            if (node.Type.ID != (byte)Devs.TYPE_TWAMP)
-                t.SetResult(GetIncCommsRes.FailedRes(CmdRespState.IncorrectNodeType));
-            else
-            {
-                try
-                {
-                    if (!SendGetIncrementingVal(node, forward, (respState, callerState, sender, timespan, val) =>
-                    {
-                        t.TrySetResult(new GetIncCommsRes(true, sender, respState, timespan, val));
-                    }, this))
-                        t.SetResult(GetIncCommsRes.FailedRes(CmdRespState.UnableToSend));
-                }
-                catch (Exception e)
-                {
-                    t.SetException(e);
-                }
-            }
-            return t.Task;
+            public CmdGetNumParams(object state)
+                : base(ToCmd(TWAMP_CMDS.CMDS_GET_NUM_PARAMS))
+            { State = state; }
+        }
+        public class CmdGetNumVars : Cmds
+        {
+            public CmdGetNumVars(object state)
+                : base(ToCmd(TWAMP_CMDS.CMDS_GET_NUM_VARS))
+            { State = state; }
         }
 
-        public class GetParamVarCommsRes : CommsRes
+        public class GetNumParamVarsArgs : CmdEventArgs
+        {
+            public UInt16 Num { get; protected set; }
+            public GetNumParamVarsArgs()
+                : base(null, CmdRespState.UnableToSend)
+            { }
+            public GetNumParamVarsArgs(CmdEventArgs args, CmdRespState newRespState, UInt16 num)
+                : base(args, newRespState)
+            { Num = num; }
+        }
+
+        public class CmdGetParam : Cmds
+        {
+            public UInt16 Index { get; protected set; }
+            public CmdGetParam(UInt16 index, object state)
+                : base(ToCmd(TWAMP_CMDS.CMDS_GET_PARAM))
+            { Index = index; State = state; }
+            public override byte[] TxData { get { return BmsMaster.shortToBytes(Index); } }
+        }
+        public class CmdGetVar : Cmds
+        {
+            public UInt16 Index { get; protected set; }
+            public CmdGetVar(UInt16 index, object state)
+                : base(ToCmd(TWAMP_CMDS.CMDS_GET_VAR))
+            { Index = index; State = state; }
+            public override byte[] TxData { get { return BmsMaster.shortToBytes(Index); } }
+        }
+
+        public class GetParamVarArgs : CmdEventArgs
         {
             public UInt16 Index { get; protected set; }
             public float Val { get; protected set; }
             public BmsProc.ParamTypes Type { get; protected set; }
-            public GetParamVarCommsRes(bool sent, string sender, TWAmpDev.CmdRespState respState, TimeSpan timespan, UInt16 index, float val, BmsProc.ParamTypes type)
-                : base(sent, sender, respState, timespan)
+            public GetParamVarArgs()
+                : base(null, CmdRespState.UnableToSend)
+            { }
+            public GetParamVarArgs(CmdEventArgs args, CmdRespState newRespState, UInt16 index, float val, BmsProc.ParamTypes type)
+                : base(args, newRespState)
             { Index = index; Val = val; Type = type; }
-            protected GetParamVarCommsRes(TWAmpDev.CmdRespState respState)
-                : base(respState)
-            { Index = 0; Val = 0; Type = BmsProc.ParamTypes.q0; }
-            public static GetParamVarCommsRes FailedRes(TWAmpDev.CmdRespState respState) { return new GetParamVarCommsRes(respState); }
         }
 
-        public Task<GetParamVarCommsRes> GetParam(BmsProc.BmsNode node, bool forward, UInt16 index)
+        public class CmdSetParam : Cmds
         {
-            var t = new TaskCompletionSource<GetParamVarCommsRes>();
-            try
-            {
-                if (!SendGetParam(node, forward, (respState, callerState, sender, timespan, respIndex, val, type) =>
+            public UInt16 Index { get; protected set; }
+            public Int32 Val { get; protected set; }
+            public CmdSetParam(UInt16 index, Int32 val, object state)
+                : base(ToCmd(TWAMP_CMDS.CMDS_GET_PARAM))
+            { Index = index; Val = val; State = state; }
+            public override byte[] TxData 
+            { 
+                get 
                 {
-                    t.TrySetResult(new GetParamVarCommsRes(true, sender, respState, timespan, respIndex, val, type));
-                }, this, index))
-                    t.SetResult(GetParamVarCommsRes.FailedRes(CmdRespState.UnableToSend));
+                    byte[] data = BmsMaster.wordToBytes((UInt32)Val);
+                    return data.Concat(BmsMaster.shortToBytes(Index)).ToArray();
+                } 
             }
-            catch (Exception e)
-            {
-                t.SetException(e);
-            }
-            return t.Task;
         }
 
-        public Task<CommsRes> SetParam(BmsProc.BmsNode node, bool forward, UInt16 index, Int32 val)
+        public class SetParamArgs : CmdEventArgs
         {
-            var t = new TaskCompletionSource<CommsRes>();
-            try
-            {
-                if (!SendSetParam(node, forward, (respState, callerState, sender, timespan, respIndex, respVal) =>
-                {
-                    t.TrySetResult(new CommsRes(true, sender, respState, timespan));
-                }, this, index, val))
-                    t.SetResult(GetParamVarCommsRes.FailedRes(CmdRespState.UnableToSend));
-            }
-            catch (Exception e)
-            {
-                t.SetException(e);
-            }
-            return t.Task;
+            public UInt16 Index { get; protected set; }
+            public float Val { get; protected set; }
+            public SetParamArgs()
+                : base(null, CmdRespState.UnableToSend)
+            { }
+            public SetParamArgs(CmdEventArgs args, CmdRespState newRespState, UInt16 index, float val)
+                : base(args, newRespState)
+            { Index = index; Val = val; }
         }
 
-        public class GetNumParamVarCommsRes : CommsRes
+        public class CmdClearErrors : Cmds
         {
-            public UInt16 Num { get; protected set; }
-            public GetNumParamVarCommsRes(bool sent, string sender, TWAmpDev.CmdRespState respState, TimeSpan timespan, UInt16 num)
-                : base(sent, sender, respState, timespan)
-            { Num = num; }
-            protected GetNumParamVarCommsRes(TWAmpDev.CmdRespState respState)
-                : base(respState)
-            { Num = 0; }
-            public static GetNumParamVarCommsRes FailedRes(TWAmpDev.CmdRespState respState) { return new GetNumParamVarCommsRes(respState); }
+            public CmdClearErrors(object state)
+                : base(ToCmd(TWAMP_CMDS.CMDS_GET_PARAM))
+            { State = state; }
         }
 
-        public Task<GetNumParamVarCommsRes> GetNumParams(BmsProc.BmsNode node, bool forward)
+        public bool SendGetIncrementingVal(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<GetIncCmdEventArgs> callback)
         {
-            var t = new TaskCompletionSource<GetNumParamVarCommsRes>();
-            try
-            {
-                if (!SentGetNumParams(node, forward, (respState, callerState, sender, timespan, num) =>
-                {
-                    t.TrySetResult(new GetNumParamVarCommsRes(true, sender, respState, timespan, num));
-                }, this))
-                    t.SetResult(GetNumParamVarCommsRes.FailedRes(CmdRespState.UnableToSend));
-            }
-            catch (Exception e)
-            {
-                t.SetException(e);
-            }
-            return t.Task;
+            return SendCmd(new CmdGetIncrementingVal(state), destNode, forward, callback);
         }
 
-        public Task<GetParamVarCommsRes> GetVar(BmsProc.BmsNode node, bool forward, UInt16 index)
+        public bool SendGetNumParams(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<GetNumParamVarsArgs> callback)
         {
-            var t = new TaskCompletionSource<GetParamVarCommsRes>();
-            try
-            {
-                if (!SendGetVar(node, forward, (respState, callerState, sender, timespan, respIndex, val, type) =>
-                {
-                    t.TrySetResult(new GetParamVarCommsRes(true, sender, respState, timespan, respIndex, val, type));
-                }, this, index))
-                    t.SetResult(GetParamVarCommsRes.FailedRes(CmdRespState.UnableToSend));
-            }
-            catch (Exception e)
-            {
-                t.SetException(e);
-            }
-            return t.Task;
+            return SendCmd(new CmdGetNumParams(state), destNode, forward, callback);
         }
 
-        public Task<GetNumParamVarCommsRes> GetNumVars(BmsProc.BmsNode node, bool forward)
+        public bool SendGetParam(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<GetParamVarArgs> callback, UInt16 index)
         {
-            var t = new TaskCompletionSource<GetNumParamVarCommsRes>();
-            try
-            {
-                if (!SentGetNumVars(node, forward, (respState, callerState, sender, timespan, num) =>
-                {
-                    t.TrySetResult(new GetNumParamVarCommsRes(true, sender, respState, timespan, num));
-                }, this))
-                    t.SetResult(GetNumParamVarCommsRes.FailedRes(CmdRespState.UnableToSend));
-            }
-            catch (Exception e)
-            {
-                t.SetException(e);
-            }
-            return t.Task;
+            return SendCmd(new CmdGetParam(index, state), destNode, forward, callback);
         }
 
-        public Task<CommsRes> ClearErros(BmsProc.BmsNode node, bool forward)
+        public bool SendSetParam(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<SetParamArgs> callback, UInt16 index, Int32 val)
         {
-            var t = new TaskCompletionSource<CommsRes>();
-            try
-            {
-                if (!SendClearErrors(node, forward, (respState, callerState, sender, timespan) =>
-                {
-                    t.TrySetResult(new CommsRes(true, sender, respState, timespan));
-                }, this))
-                    t.SetResult(CommsRes.FailedRes(CmdRespState.UnableToSend));
-            }
-            catch (Exception e)
-            {
-                t.SetException(e);
-            }
-            return t.Task;
+            return SendCmd(new CmdSetParam(index, val, state), destNode, forward, callback);
         }
 
+        public bool SendGetNumVars(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<GetNumParamVarsArgs> callback)
+        {
+            return SendCmd(new CmdGetNumVars(state), destNode, forward, callback);
+        }
+
+        public bool SendGetVar(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<GetParamVarArgs> callback, UInt16 index)
+        {
+            return SendCmd(new CmdGetVar(index, state), destNode, forward, callback);
+        }
+
+        public bool SendClearErrors(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<CmdEventArgs> callback)
+        {
+            return SendCmd(new CmdClearErrors(state), destNode, forward, callback);
+        }
+
+        #endregion
+
+        #region Async Cmds
+
+        public Task<GetIncCmdEventArgs> GetIncrementingVal(BmsProc.BmsNode destNode, bool forward)
+        {
+            return SendCmd<GetIncCmdEventArgs>(new CmdGetIncrementingVal(this), destNode, forward);
+        }
+
+        public Task<GetNumParamVarsArgs> GetNumParams(BmsProc.BmsNode destNode, bool forward)
+        {
+            return SendCmd<GetNumParamVarsArgs>(new CmdGetNumParams(this), destNode, forward);
+        }
+
+        public Task<GetParamVarArgs> GetParam(BmsProc.BmsNode destNode, bool forward, UInt16 index)
+        {
+            return SendCmd<GetParamVarArgs>(new CmdGetParam(index, this), destNode, forward);
+        }
+
+        public Task<SetParamArgs> SetParam(BmsProc.BmsNode destNode, bool forward, UInt16 index, Int32 val)
+        {
+            return SendCmd<SetParamArgs>(new CmdSetParam(index, val, this), destNode, forward);
+        }
+
+        public Task<GetNumParamVarsArgs> GetNumVars(BmsProc.BmsNode destNode, bool forward)
+        {
+            return SendCmd<GetNumParamVarsArgs>(new CmdGetNumVars(this), destNode, forward);
+        }
+
+        public Task<GetParamVarArgs> GetVar(BmsProc.BmsNode destNode, bool forward, UInt16 index)
+        {
+            return SendCmd<GetParamVarArgs>(new CmdGetVar(index, this), destNode, forward);
+        }
+
+        public Task<CmdEventArgs> ClearErrors(BmsProc.BmsNode destNode, bool forward)
+        {
+            return SendCmd<CmdEventArgs>(new CmdClearErrors(this), destNode, forward);
+        }
 
         #endregion
 
