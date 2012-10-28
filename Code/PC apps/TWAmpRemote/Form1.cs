@@ -88,9 +88,9 @@ namespace TWAmpRemote
             }
             _devMan = new TWAmpManager(_twAmp, node);
             _devMan.Log += Log;
+            _devMan.ParamNumChanged += _devMan_ParamNumChanged;
             _devMan.ParamChanged += _devMan_ParamChanged;
             _devMan.Init();
-            _devMan.InitParam(TWAmpManager.Params.VOLUME_DB);
         }
 
         private async void buttonTest1_Click(object sender, EventArgs e)
@@ -114,6 +114,11 @@ namespace TWAmpRemote
 
         }
 
+        private void _devMan_ParamNumChanged(TWAmpManager sender, BmsProc.BmsNode node, int numParams, bool allFound)
+        {
+            _devMan.InitParam(TWAmpManager.Params.VOLUME_DB);
+        }
+
         private void _devMan_ParamChanged(TWAmpManager sender, BmsProc.BmsNode node, TWAmpManager.Params param, float value)
         {
             switch (param)
@@ -133,10 +138,13 @@ namespace TWAmpRemote
 
         }
 
+        protected void Log(string text) { Log(text, null); }
 
-        protected void Log(string str)
+        protected void Log(string text, params object[] args)
         {
-            _logViewer.AppendText(str);
+            if (args != null && args.Length > 0)
+                text = String.Format(text, args);
+            _logViewer.AppendText(text);
         }
 
         private void viewLogToolStripMenuItem_Click(object sender, EventArgs e)
@@ -161,6 +169,48 @@ namespace TWAmpRemote
         private void exitToolStripMenuItem_Click(object sender, EventArgs e)
         {
             Close();
+        }
+
+        private async void buttonI2Ctx_Click(object sender, EventArgs e)
+        {
+            string[] split = textBoxTxData.Text.Split(',').Select(sVal => sVal.Trim()).ToArray();
+            byte[] txData;
+            try
+            {
+                txData = split.Select(byte.Parse).ToArray();
+            }
+            catch
+            {
+                txData = new byte[0];
+            }
+
+            BmsProc.BmsNode selNode = _configMenu.SelectedNode;
+            if (selNode == null)
+                MessageBox.Show("No node selected");
+
+            TWAmpDev.I2CTransferArgs res = await _twAmp.I2CTransfer(selNode, false, 
+                (byte)numericUpDownAddr.Value,
+                txData,
+                (byte)numericUpDownRxLen.Value);
+            if (res.Sent == false)
+                MessageBox.Show("Couldn't send message!");
+            else
+            {
+                if (res.DevStatus == TWAmpDev.I2CTransferArgs.I2CDevStatus.NotRunning)
+                {
+                    Log("I2C resp: 0x{0:X}, resp: {1}", 
+                        res.DevAddress, 
+                        BmsProc.ByteArrayToString(res.RxData));
+                }
+                else
+                    Log("I2C transer failed. Status: {0}", res.DevStatus);
+            }
+        }
+
+
+        private void devCmdToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
         }
 
 

@@ -69,6 +69,8 @@ namespace TWAmpLibs
                             throw new Exception("Some processing bug here!");
                         _numParamsFound = ar.Num;
                         logInt("Found {0} params and expected {1}", _numParamsFound, NumParams);
+                        if (ParamNumChanged != null)
+                            ParamNumChanged(this, node, _numParamsFound, _numParamsFound >= NumParams);
                     }
                     break;
 
@@ -89,12 +91,12 @@ namespace TWAmpLibs
                             throw new Exception("Some processing bug here!");
                         if (ar.Index >= NumParams)
                         {
-                            logInt("Received Param index ({0}) exceeds list len ({1})!", ar.Index, NumParams);
+                            logInt("Received Param index ({0}) exceeds list len ({1})! Stopping.", ar.Index, NumParams);
                             return;
                         }
                         Params param = (Params)ar.Index;
                         _paramTypes[param] = ar.Type;
-                        logInt("Param idx {0} q{1}, val: {2}", ar.Index, (uint)ar.Type, ar.Val);
+                        logInt("Read param idx {0} q{1}, val: {2}", ar.Index, (uint)ar.Type, ar.Val);
                         if (ParamChanged != null)
                             ParamChanged(this, node, param, ar.Val);
                     }
@@ -106,18 +108,38 @@ namespace TWAmpLibs
         public delegate void ParamChangedHandler(TWAmpManager sender, BmsProc.BmsNode node, Params param, float value);
         public event ParamChangedHandler ParamChanged;
 
-        public bool InitParam(Params param)
+        public delegate void ParamVarNumChangedHandler(TWAmpManager sender, BmsProc.BmsNode node, int numParams, bool allFound);
+        public event ParamVarNumChangedHandler ParamNumChanged;
+
+        public enum Resps
+        {
+            Successful,
+            NotInitialised,
+            IndexExceedsFound,
+            CouldNotSend,
+            Disposed
+        };
+
+        public Resps InitParam(Params param)
         {
             if (_disposed)
-                return false;
-            return _dev.SendGetParam(_node, false, this, null, (UInt16)param);
+                return Resps.Disposed;
+            if ((int)param >= _numParamsFound)
+                return Resps.IndexExceedsFound;
+            if (!_dev.SendGetParam(_node, false, this, null, (UInt16)param))
+                return Resps.CouldNotSend;
+            return Resps.Successful;
         }
 
-        public bool SetParam(Params param, float value)
+        public Resps SetParam(Params param, float value)
         {
-            if (_disposed || !_paramTypes.ContainsKey(param))
-                return false;
-            return _dev.SendSetParam(_node, false, this, null, (UInt16)param, TWAmpDev.SetParamScale(value, _paramTypes[param]));
+            if (_disposed)
+                return Resps.Disposed;
+            if (!_paramTypes.ContainsKey(param))
+                return Resps.NotInitialised;
+            if (!_dev.SendSetParam(_node, false, this, null, (UInt16)param, TWAmpDev.SetParamScale(value, _paramTypes[param])))
+                return Resps.CouldNotSend;
+            return Resps.Successful;
         }
 
         protected void logInt(string text, params object[] args)
@@ -136,7 +158,7 @@ namespace TWAmpLibs
             _disposed = true;
             if (_dev != null)
             {
-                _dev.CmdDone += _dev_CmdDone;
+                _dev.CmdDone -= _dev_CmdDone;
                 _dev = null;
             }
             if (_node != null)
@@ -146,6 +168,8 @@ namespace TWAmpLibs
             _numParamsFound = -1;
             _numVarsFound = -1;
             Log = null;
+            ParamNumChanged = null;
+            ParamChanged = null;
         }
 
     }

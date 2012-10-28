@@ -62,6 +62,12 @@
     <Compile Include="GUI\CommsConfigMenu.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="GUI\DevCmds.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="GUI\DevCmds.Designer.cs">
+      <DependentUpon>DevCmds.cs</DependentUpon>
+    </Compile>
     <Compile Include="GUI\LogViewer.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -86,6 +92,9 @@
   <ItemGroup>
     <EmbeddedResource Include="GUI\ClientConfig.resx">
       <DependentUpon>ClientConfig.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="GUI\DevCmds.resx">
+      <DependentUpon>DevCmds.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="GUI\LogViewer.resx">
       <DependentUpon>LogViewer.cs</DependentUpon>

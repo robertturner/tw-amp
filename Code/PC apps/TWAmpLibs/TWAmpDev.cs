@@ -205,6 +205,35 @@ namespace TWAmpLibs
                             }
                             return new CmdEventArgs(args, r);
                         }
+
+                    case TWAMP_CMDS.CMDS_I2C_TRANSFER:
+                        {
+                            byte devAddress = 0;
+                            byte[] txData = null;
+                            byte[] txRxData = null;
+                            I2CTransferArgs.I2CDevStatus devStatus = (I2CTransferArgs.I2CDevStatus)0;
+                            if (r == CmdRespState.Successful)
+                            {
+                                if ((sentItem.TxData != null) &&
+                                    (sentItem.TxData.Length >= 3) &&
+                                    (sentItem.TxData.Length == (3 + sentItem.TxData[1])))
+                                {
+                                    devAddress = sentItem.TxData[0];
+                                    txData = sentItem.TxData.SubArray(3, sentItem.TxData.Length - 3);
+                                    int expectedRx = sentItem.TxData[2];
+                                    if (rxData.Length != (expectedRx + 1))
+                                        r = CmdRespState.ResponseNotRecognised;
+                                    else
+                                    {
+                                        txRxData = rxData.SubArray(1, rxData.Length - 1);
+                                        devStatus = (I2CTransferArgs.I2CDevStatus)rxData[0];
+                                    }
+                                }
+                                else
+                                    r = CmdRespState.SentDataNotRecognised;
+                            }
+                            return new I2CTransferArgs(args, r, devAddress, txData, txRxData, devStatus);
+                        }
                     
                     default:
                         return null;
@@ -272,7 +301,7 @@ namespace TWAmpLibs
             public CmdGetParam(UInt16 index, object state)
                 : base(ToCmd(TWAMP_CMDS.CMDS_GET_PARAM))
             { Index = index; State = state; }
-            public override byte[] TxData { get { return BmsMaster.shortToBytes(Index); } }
+            public override byte[] TxPacketData { get { return BmsMaster.shortToBytes(Index); } }
         }
         public class CmdGetVar : Cmds
         {
@@ -280,7 +309,7 @@ namespace TWAmpLibs
             public CmdGetVar(UInt16 index, object state)
                 : base(ToCmd(TWAMP_CMDS.CMDS_GET_VAR))
             { Index = index; State = state; }
-            public override byte[] TxData { get { return BmsMaster.shortToBytes(Index); } }
+            public override byte[] TxPacketData { get { return BmsMaster.shortToBytes(Index); } }
         }
 
         public class GetParamVarArgs : CmdEventArgs
@@ -301,9 +330,9 @@ namespace TWAmpLibs
             public UInt16 Index { get; protected set; }
             public Int32 Val { get; protected set; }
             public CmdSetParam(UInt16 index, Int32 val, object state)
-                : base(ToCmd(TWAMP_CMDS.CMDS_GET_PARAM))
+                : base(ToCmd(TWAMP_CMDS.CMDS_SET_PARAM))
             { Index = index; Val = val; State = state; }
-            public override byte[] TxData 
+            public override byte[] TxPacketData 
             { 
                 get 
                 {
@@ -328,8 +357,56 @@ namespace TWAmpLibs
         public class CmdClearErrors : Cmds
         {
             public CmdClearErrors(object state)
-                : base(ToCmd(TWAMP_CMDS.CMDS_GET_PARAM))
+                : base(ToCmd(TWAMP_CMDS.CMDS_CLEAR_ERRORS))
             { State = state; }
+        }
+
+        public class CmdI2CTransfer : Cmds
+        {
+            public byte DevAddress { get; protected set; }
+            public byte[] TxData { get; protected set; }
+            public byte NumRxData { get; protected set; }
+            public CmdI2CTransfer(byte devAddress, byte[] txData, byte numRxData, object state)
+                : base(ToCmd(TWAMP_CMDS.CMDS_I2C_TRANSFER))
+            { DevAddress = devAddress; TxData = txData; NumRxData = numRxData; State = state; }
+            public override byte[] TxPacketData
+            {
+                get
+                {
+                    List<byte> tx = new List<byte>(TxData.Length + 2);
+                    tx.Add(DevAddress);
+                    tx.Add((byte)TxData.Length);
+                    tx.Add(NumRxData);
+                    tx.AddRange(TxData);
+                    return tx.ToArray();
+                }
+            }
+        }
+
+        public class I2CTransferArgs : CmdEventArgs
+        {
+            public byte DevAddress { get; protected set; }
+            public byte[] TxData { get; protected set; }
+            public byte[] RxData { get; protected set; }
+            public I2CDevStatus DevStatus { get; protected set; }
+            public I2CTransferArgs()
+                : base(null, CmdRespState.UnableToSend)
+            { }
+            public I2CTransferArgs(CmdEventArgs args, CmdRespState newRespState, byte devAddress, byte[] txData, byte[] rxData, I2CDevStatus devStatus)
+                : base(args, newRespState)
+            { DevAddress = devAddress; TxData = txData; RxData = rxData; DevStatus = devStatus; }
+
+            public enum I2CDevStatus : byte
+            {
+                NotRunning = 0,
+                Busy = 1,
+                NotInitialised = 2,
+                BusTimeout = 3,
+                ArbitrationLoss = 4,
+                BusError = 5,
+                NoAck = 6,
+                InvalidArgs = 7
+            };
         }
 
         public bool SendGetIncrementingVal(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<GetIncCmdEventArgs> callback)
@@ -365,6 +442,11 @@ namespace TWAmpLibs
         public bool SendClearErrors(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<CmdEventArgs> callback)
         {
             return SendCmd(new CmdClearErrors(state), destNode, forward, callback);
+        }
+
+        public bool SendI2CTransfer(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<I2CTransferArgs> callback, byte devAddress, byte[] txData, byte numRxData)
+        {
+            return SendCmd(new CmdI2CTransfer(devAddress, txData, numRxData, state), destNode, forward, callback);
         }
 
         #endregion
@@ -404,6 +486,11 @@ namespace TWAmpLibs
         public Task<CmdEventArgs> ClearErrors(BmsProc.BmsNode destNode, bool forward)
         {
             return SendCmd<CmdEventArgs>(new CmdClearErrors(this), destNode, forward);
+        }
+
+        public Task<I2CTransferArgs> I2CTransfer(BmsProc.BmsNode destNode, bool forward, byte devAddress, byte[] txData, byte numRxData)
+        {
+            return SendCmd<I2CTransferArgs>(new CmdI2CTransfer(devAddress, txData, numRxData, this), destNode, forward);
         }
 
         #endregion
