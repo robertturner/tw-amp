@@ -92,7 +92,7 @@ namespace TWAmpLibs
 
         #region Cmd Process
 
-        protected override CmdEventArgs finishedCmdProcess(Cmds origCmd, BmsCmdItem sentItem, BmsProc.Cmd receivedCmd, byte[] rxData, CmdEventArgs args)
+        protected override CmdEventArgs finishedCmdProcess(CmdBase origCmd, BmsCmdItem sentItem, BmsProc.Cmd receivedCmd, byte[] rxData, CmdEventArgs args)
         {
             if (sentItem == null)
             {
@@ -221,7 +221,7 @@ namespace TWAmpLibs
                                     devAddress = sentItem.TxData[0];
                                     txData = sentItem.TxData.SubArray(3, sentItem.TxData.Length - 3);
                                     int expectedRx = sentItem.TxData[2];
-                                    if (rxData.Length != (expectedRx + 1))
+                                    if (rxData == null || rxData.Length != (expectedRx + 1))
                                         r = CmdRespState.ResponseNotRecognised;
                                     else
                                     {
@@ -233,6 +233,27 @@ namespace TWAmpLibs
                                     r = CmdRespState.SentDataNotRecognised;
                             }
                             return new I2CTransferArgs(args, r, devAddress, txData, txRxData, devStatus);
+                        }
+
+                    case TWAMP_CMDS.CMDS_GET_USER_DATA:
+                        {
+                            UInt32 val = 0;
+                            UInt16 addr = 0;
+                            if (r == CmdRespState.Successful)
+                            {
+                                if ((sentItem.TxData != null) &&
+                                    (sentItem.TxData.Length == 2))
+                                {
+                                    addr = BmsMaster.bytesToShort(sentItem.TxData);
+                                    if (rxData == null || rxData.Length != 4)
+                                        r = CmdRespState.ResponseNotRecognised;
+                                    else
+                                        val = BmsMaster.bytesToWord(rxData);
+                                }
+                                else
+                                    r = CmdRespState.SentDataNotRecognised;
+                            }
+                            return new GetUserDataArgs(args, r, addr, val);
                         }
                     
                     default:
@@ -253,7 +274,7 @@ namespace TWAmpLibs
 
         #region Cmds
 
-        public class CmdGetIncrementingVal : Cmds
+        public class CmdGetIncrementingVal : CmdBase
         {
             public CmdGetIncrementingVal(object state)
                 : base(ToCmd(TWAMP_CMDS.CMDS_GET_INCREMENTING_VAL))
@@ -271,13 +292,13 @@ namespace TWAmpLibs
             { Val = val; }
         }
 
-        public class CmdGetNumParams : Cmds
+        public class CmdGetNumParams : CmdBase
         {
             public CmdGetNumParams(object state)
                 : base(ToCmd(TWAMP_CMDS.CMDS_GET_NUM_PARAMS))
             { State = state; }
         }
-        public class CmdGetNumVars : Cmds
+        public class CmdGetNumVars : CmdBase
         {
             public CmdGetNumVars(object state)
                 : base(ToCmd(TWAMP_CMDS.CMDS_GET_NUM_VARS))
@@ -295,7 +316,7 @@ namespace TWAmpLibs
             { Num = num; }
         }
 
-        public class CmdGetParam : Cmds
+        public class CmdGetParam : CmdBase
         {
             public UInt16 Index { get; protected set; }
             public CmdGetParam(UInt16 index, object state)
@@ -303,7 +324,7 @@ namespace TWAmpLibs
             { Index = index; State = state; }
             public override byte[] TxPacketData { get { return BmsMaster.shortToBytes(Index); } }
         }
-        public class CmdGetVar : Cmds
+        public class CmdGetVar : CmdBase
         {
             public UInt16 Index { get; protected set; }
             public CmdGetVar(UInt16 index, object state)
@@ -325,7 +346,7 @@ namespace TWAmpLibs
             { Index = index; Val = val; Type = type; }
         }
 
-        public class CmdSetParam : Cmds
+        public class CmdSetParam : CmdBase
         {
             public UInt16 Index { get; protected set; }
             public Int32 Val { get; protected set; }
@@ -354,14 +375,14 @@ namespace TWAmpLibs
             { Index = index; Val = val; }
         }
 
-        public class CmdClearErrors : Cmds
+        public class CmdClearErrors : CmdBase
         {
             public CmdClearErrors(object state)
                 : base(ToCmd(TWAMP_CMDS.CMDS_CLEAR_ERRORS))
             { State = state; }
         }
 
-        public class CmdI2CTransfer : Cmds
+        public class CmdI2CTransfer : CmdBase
         {
             public byte DevAddress { get; protected set; }
             public byte[] TxData { get; protected set; }
@@ -409,6 +430,33 @@ namespace TWAmpLibs
             };
         }
 
+        public class CmdGetUserData : CmdBase
+        {
+            public UInt16 Addr { get; protected set; }
+            public CmdGetUserData(UInt16 addr, object state)
+                : base(ToCmd(TWAMP_CMDS.CMDS_GET_USER_DATA))
+            { Addr = addr; State = state; }
+            public override byte[] TxPacketData
+            {
+                get
+                {
+                    return BmsMaster.shortToBytes(Addr);
+                }
+            }
+        }
+
+        public class GetUserDataArgs : CmdEventArgs
+        {
+            public UInt16 Addr { get; protected set; }
+            public UInt32 Data { get; protected set; }
+            public GetUserDataArgs()
+                : base(null, CmdRespState.UnableToSend)
+            { }
+            public GetUserDataArgs(CmdEventArgs args, CmdRespState newRespState, UInt16 addr, UInt32 data)
+                : base(args, newRespState)
+            { Addr = addr; Data = data; }
+        }
+
         public bool SendGetIncrementingVal(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<GetIncCmdEventArgs> callback)
         {
             return SendCmd(new CmdGetIncrementingVal(state), destNode, forward, callback);
@@ -449,48 +497,58 @@ namespace TWAmpLibs
             return SendCmd(new CmdI2CTransfer(devAddress, txData, numRxData, state), destNode, forward, callback);
         }
 
+        public bool SendGetUserData(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<GetUserDataArgs> callback, UInt16 addr)
+        {
+            return SendCmd(new CmdGetUserData(addr, state), destNode, forward, callback);
+        }
+
         #endregion
 
         #region Async Cmds
 
-        public Task<GetIncCmdEventArgs> GetIncrementingVal(BmsProc.BmsNode destNode, bool forward)
+        public Task<GetIncCmdEventArgs> GetIncrementingValAsync(BmsProc.BmsNode destNode, bool forward)
         {
-            return SendCmd<GetIncCmdEventArgs>(new CmdGetIncrementingVal(this), destNode, forward);
+            return SendCmdAsync<GetIncCmdEventArgs>(new CmdGetIncrementingVal(this), destNode, forward);
         }
 
-        public Task<GetNumParamVarsArgs> GetNumParams(BmsProc.BmsNode destNode, bool forward)
+        public Task<GetNumParamVarsArgs> GetNumParamsAsync(BmsProc.BmsNode destNode, bool forward)
         {
-            return SendCmd<GetNumParamVarsArgs>(new CmdGetNumParams(this), destNode, forward);
+            return SendCmdAsync<GetNumParamVarsArgs>(new CmdGetNumParams(this), destNode, forward);
         }
 
-        public Task<GetParamVarArgs> GetParam(BmsProc.BmsNode destNode, bool forward, UInt16 index)
+        public Task<GetParamVarArgs> GetParamAsync(BmsProc.BmsNode destNode, bool forward, UInt16 index)
         {
-            return SendCmd<GetParamVarArgs>(new CmdGetParam(index, this), destNode, forward);
+            return SendCmdAsync<GetParamVarArgs>(new CmdGetParam(index, this), destNode, forward);
         }
 
-        public Task<SetParamArgs> SetParam(BmsProc.BmsNode destNode, bool forward, UInt16 index, Int32 val)
+        public Task<SetParamArgs> SetParamAsync(BmsProc.BmsNode destNode, bool forward, UInt16 index, Int32 val)
         {
-            return SendCmd<SetParamArgs>(new CmdSetParam(index, val, this), destNode, forward);
+            return SendCmdAsync<SetParamArgs>(new CmdSetParam(index, val, this), destNode, forward);
         }
 
-        public Task<GetNumParamVarsArgs> GetNumVars(BmsProc.BmsNode destNode, bool forward)
+        public Task<GetNumParamVarsArgs> GetNumVarsAsync(BmsProc.BmsNode destNode, bool forward)
         {
-            return SendCmd<GetNumParamVarsArgs>(new CmdGetNumVars(this), destNode, forward);
+            return SendCmdAsync<GetNumParamVarsArgs>(new CmdGetNumVars(this), destNode, forward);
         }
 
-        public Task<GetParamVarArgs> GetVar(BmsProc.BmsNode destNode, bool forward, UInt16 index)
+        public Task<GetParamVarArgs> GetVarAsync(BmsProc.BmsNode destNode, bool forward, UInt16 index)
         {
-            return SendCmd<GetParamVarArgs>(new CmdGetVar(index, this), destNode, forward);
+            return SendCmdAsync<GetParamVarArgs>(new CmdGetVar(index, this), destNode, forward);
         }
 
-        public Task<CmdEventArgs> ClearErrors(BmsProc.BmsNode destNode, bool forward)
+        public Task<CmdEventArgs> ClearErrorsAsync(BmsProc.BmsNode destNode, bool forward)
         {
-            return SendCmd<CmdEventArgs>(new CmdClearErrors(this), destNode, forward);
+            return SendCmdAsync<CmdEventArgs>(new CmdClearErrors(this), destNode, forward);
         }
 
-        public Task<I2CTransferArgs> I2CTransfer(BmsProc.BmsNode destNode, bool forward, byte devAddress, byte[] txData, byte numRxData)
+        public Task<I2CTransferArgs> I2CTransferAsync(BmsProc.BmsNode destNode, bool forward, byte devAddress, byte[] txData, byte numRxData)
         {
-            return SendCmd<I2CTransferArgs>(new CmdI2CTransfer(devAddress, txData, numRxData, this), destNode, forward);
+            return SendCmdAsync<I2CTransferArgs>(new CmdI2CTransfer(devAddress, txData, numRxData, this), destNode, forward);
+        }
+
+        public Task<GetUserDataArgs> GetUserDataAsync(BmsProc.BmsNode destNode, bool forward, UInt16 addr)
+        {
+            return SendCmdAsync<GetUserDataArgs>(new CmdGetUserData(addr, this), destNode, forward);
         }
 
         #endregion

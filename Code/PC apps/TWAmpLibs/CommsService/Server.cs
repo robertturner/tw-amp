@@ -17,11 +17,16 @@ namespace TWAmpLibs.CommsService
         public readonly string ConfigBaud = "ServBaud";
         public readonly int DefaultBaud = 9600;
 
+        public readonly string ConfigServerLog = "ServLog";
+        public readonly bool DefaultServerLog = true;
+        public readonly string ConfigServerLogVerbose = "ServLogVerbose";
+        public readonly bool DefaultServerLogVerbose = false;
+
+
         public TWServer()
         {
             _commsProc = new CommsProc(this);
         }
-
 
         public void Start()
         {
@@ -93,6 +98,43 @@ namespace TWAmpLibs.CommsService
                 TWConfig.WriteInt(ConfigBaud, value);
             }
         }
+
+        public bool Log
+        {
+            get
+            {
+                bool log;
+                if (!TWConfig.ReadBool(ConfigServerLog, out log))
+                {
+                    log = DefaultServerLog;
+                    TWConfig.WriteBool(ConfigServerLog, log);
+                }
+                return log;
+            }
+            set
+            {
+                TWConfig.WriteBool(ConfigServerLog, value);
+            }
+        }
+
+        public bool LogVerbose
+        {
+            get
+            {
+                bool log;
+                if (!TWConfig.ReadBool(ConfigServerLogVerbose, out log))
+                {
+                    log = DefaultServerLogVerbose;
+                    TWConfig.WriteBool(ConfigServerLogVerbose, log);
+                }
+                return log;
+            }
+            set
+            {
+                TWConfig.WriteBool(ConfigServerLogVerbose, value);
+            }
+        }
+
 
     }
 }

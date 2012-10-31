@@ -55,6 +55,7 @@ namespace TWAmpLibs.GUI
             if (status == TWClient.FailCodes.None)
             {
                 if (Log != null) Log("Connected to " + TWClient.DefaultServer);
+                _client.ClientLog = TWClient.ClientLogConfig;
                 if (!_client.Enumerate())
                     if (Log != null) Log("Couldn't enumerate devices!");
                 else

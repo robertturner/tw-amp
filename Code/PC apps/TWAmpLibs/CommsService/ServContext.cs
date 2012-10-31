@@ -16,29 +16,12 @@ namespace TWAmpLibs.CommsService
             Callbacks = callback;
             Context = context;
             ConnectData = knownDevCmds;
+            Log = false;
         }
 
         public ServContext() { }
 
-#if false
-        public Dictionary<byte, BmsProc.Cmd[]> ConnectData
-        {
-            get;
-            private set;
-        }
-
-        public IServProcCallbacks Callbacks
-        {
-            get;
-            protected set;
-        }
-
-        public InstanceContext Context
-        {
-            get;
-            protected set;
-        }
-#endif
+        public bool Log { get; set; }
 
         public bool Equals(ServContext other)
         {

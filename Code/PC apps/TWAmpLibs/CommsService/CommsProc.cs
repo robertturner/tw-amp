@@ -23,7 +23,6 @@ namespace TWAmpLibs.CommsService
         public CommsProc(IServConfig config)
         {
             _config = config;
-            Log = true;
         }
 
         public void UpdateKnownDevs(Dictionary<byte, BmsProc.Cmd[]> knownDevsCmds)
@@ -55,19 +54,64 @@ namespace TWAmpLibs.CommsService
             }
         }
 
+        public bool ClientLog 
+        {
+            get
+            {
+                IServProcCallbacks callbacks = OperationContext.Current.GetCallbackChannel<IServProcCallbacks>();
+                foreach (ServContext sc in Subscribers)
+                {
+                    if (sc.Callbacks == callbacks)
+                    {
+                        return sc.Log;
+                    }
+                }
+                return false;
+            }
+            set
+            {
+                IServProcCallbacks callbacks = OperationContext.Current.GetCallbackChannel<IServProcCallbacks>();
+                foreach (ServContext sc in Subscribers)
+                {
+                    if (sc.Callbacks == callbacks)
+                    {
+                        sc.Log = value;
+                    }
+                }
+            }
+        }
 
-        public bool Log { get; set; }
+        public bool ServerLog 
+        {
+            get { return _config.Log; }
+            set { _config.Log = value; }
+        }
+
+        public bool LogVerbose
+        {
+            get { return _config.LogVerbose; }
+            set
+            {
+                _config.LogVerbose = value;
+                if (IsOpen)
+                    _proc.VerboseLogging = value;
+            }
+        }
 
         public string[] AvailableCommPorts()
         {
             return SerialPort.GetPortNames();
         }
 
-
         public void Logger(string text)
         {
-            if (Log)
-                Console.Write(text);
+            if (ServerLog)
+                Console.WriteLine(text);
+            foreach (ServContext sc in Subscribers)
+            {
+                if (sc.Log)
+                    sc.Callbacks.Log(text);
+            }
         }
 
         public int GetBaud()
@@ -122,16 +166,15 @@ namespace TWAmpLibs.CommsService
                 }
                 catch
                 {
-                    Logger("Failed to open " + commPort + @"
-");
+                    Logger("Failed to open " + commPort);
                     return false;
                 }
-                Logger("Opened " + commPort + ", " + baud.ToString() + @" baud
-");
+                Logger("Opened " + commPort + ", " + baud.ToString() + " baud");
                 SerialTransport st = new SerialTransport(_port);
                 _proc = new BmsProc(st, populateDevCmds);
                 _proc.KnownNodes.ListChanged += new ListChangedEventHandler(KnownNodes_ListChanged);
                 _proc.Logger += Logger;
+                _proc.VerboseLogging = _config.LogVerbose;
                 _proc.PausedChanged += new Action<bool>(_proc_PausedChanged);
 
                 ThreadPool.QueueUserWorkItem(new WaitCallback((obj) =>

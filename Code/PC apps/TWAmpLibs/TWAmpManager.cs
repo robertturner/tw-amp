@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using EVLibs.Transports;
 using EVLibs.Bms;
 
@@ -9,20 +10,22 @@ namespace TWAmpLibs
 {
     public class TWAmpManager : IDisposable
     {
-        protected TWAmpDev _dev;
-        protected BmsProc.BmsNode _node;
         protected int _numParamsFound = -1;
         protected int _numVarsFound = -1;
         protected bool _disposed = false;
 
         protected Dictionary<Params, BmsProc.ParamTypes> _paramTypes = new Dictionary<Params, BmsProc.ParamTypes>();
+        protected Dictionary<Vars, BmsProc.ParamTypes> _varTypes = new Dictionary<Vars, BmsProc.ParamTypes>();
 
         public TWAmpManager(TWAmpDev dev, BmsProc.BmsNode node)
         {
-            _node = node;
-            _dev = dev;
-            _dev.CmdDone += _dev_CmdDone;
+            DevNode = node;
+            AmpDev = dev;
+            AmpDev.CmdDone += AmpDev_CmdDone;
         }
+
+        public TWAmpDev AmpDev { get; protected set; }
+        public BmsProc.BmsNode DevNode { get; protected set; }
 
         public enum Params : ushort
         {
@@ -50,13 +53,14 @@ namespace TWAmpLibs
 
         protected int NumVars { get { return Enum.GetValues(typeof(Vars)).Length; } }
 
-        public void Init()
+        public async void Init()
         {
-            _dev.SendGetNumParams(_node, false, this, null);
-            _dev.SendGetNumVars(_node, false, this, null);
+            AmpDev.SendGetNumParams(DevNode, false, this, null);
+            await Task.Factory.StartNew(() => System.Threading.Thread.Sleep(500));
+            AmpDev.SendGetNumVars(DevNode, false, this, null);
         }
 
-        private void _dev_CmdDone(BmsProc.BmsNode node, DevProcBase.CmdEventArgs args)
+        private void AmpDev_CmdDone(BmsProc.BmsNode node, DevProcBase.CmdEventArgs args)
         {
             if (_disposed || !args.Sent || args.RespState != DevProcBase.CmdRespState.Successful)
                 return;
@@ -81,6 +85,8 @@ namespace TWAmpLibs
                             throw new Exception("Some processing bug here!");
                         _numVarsFound = ar.Num;
                         logInt("Found {0} vars and expected {1}", _numVarsFound, NumVars);
+                        if (VarNumChanged != null)
+                            VarNumChanged(this, node, _numVarsFound, _numVarsFound >= NumVars);
                     }
                     break;
 
@@ -102,14 +108,36 @@ namespace TWAmpLibs
                     }
                     break;
 
+                case TWAmpDev.TWAMP_CMDS.CMDS_GET_VAR:
+                    {
+                        TWAmpDev.GetParamVarArgs ar = args as TWAmpDev.GetParamVarArgs;
+                        if (ar == null)
+                            throw new Exception("Some processing bug here!");
+                        if (ar.Index >= NumVars)
+                        {
+                            logInt("Received Var index ({0}) exceeds list len ({1})! Stopping.", ar.Index, NumVars);
+                            return;
+                        }
+                        Vars var = (Vars)ar.Index;
+                        _varTypes[var] = ar.Type;
+                        logInt("Read var idx {0} q{1}, val: {2}", ar.Index, (uint)ar.Type, ar.Val);
+                        if (VarChanged != null)
+                            VarChanged(this, node, var, ar.Val);
+                    }
+                    break;
+
             }
         }
 
         public delegate void ParamChangedHandler(TWAmpManager sender, BmsProc.BmsNode node, Params param, float value);
         public event ParamChangedHandler ParamChanged;
 
+        public delegate void VarChangedHandler(TWAmpManager sender, BmsProc.BmsNode node, Vars var, float value);
+        public event VarChangedHandler VarChanged;
+
         public delegate void ParamVarNumChangedHandler(TWAmpManager sender, BmsProc.BmsNode node, int numParams, bool allFound);
         public event ParamVarNumChangedHandler ParamNumChanged;
+        public event ParamVarNumChangedHandler VarNumChanged;
 
         public enum Resps
         {
@@ -117,6 +145,7 @@ namespace TWAmpLibs
             NotInitialised,
             IndexExceedsFound,
             CouldNotSend,
+            CommsFailed,
             Disposed
         };
 
@@ -126,7 +155,18 @@ namespace TWAmpLibs
                 return Resps.Disposed;
             if ((int)param >= _numParamsFound)
                 return Resps.IndexExceedsFound;
-            if (!_dev.SendGetParam(_node, false, this, null, (UInt16)param))
+            if (!AmpDev.SendGetParam(DevNode, false, this, null, (UInt16)param))
+                return Resps.CouldNotSend;
+            return Resps.Successful;
+        }
+
+        public Resps InitVar(Vars var)
+        {
+            if (_disposed)
+                return Resps.Disposed;
+            if ((int)var >= _numVarsFound)
+                return Resps.IndexExceedsFound;
+            if (!AmpDev.SendGetVar(DevNode, false, this, null, (UInt16)var))
                 return Resps.CouldNotSend;
             return Resps.Successful;
         }
@@ -137,10 +177,70 @@ namespace TWAmpLibs
                 return Resps.Disposed;
             if (!_paramTypes.ContainsKey(param))
                 return Resps.NotInitialised;
-            if (!_dev.SendSetParam(_node, false, this, null, (UInt16)param, TWAmpDev.SetParamScale(value, _paramTypes[param])))
+            if (!AmpDev.SendSetParam(DevNode, false, this, null, (UInt16)param, TWAmpDev.SetParamScale(value, _paramTypes[param])))
                 return Resps.CouldNotSend;
             return Resps.Successful;
         }
+
+        public class GetParamVarRes
+        {
+            public Resps Result { get; protected set; }
+            public float Val { get; protected set; }
+            public GetParamVarRes(Resps res, float val)
+            { Result = res; Val = val; }
+        }
+
+        public async Task<GetParamVarRes> GetParamAsync(Params param)
+        {
+            if (_disposed)
+                return new GetParamVarRes(Resps.Disposed, 0);
+            else if ((int)param >= _numParamsFound)
+                return new GetParamVarRes(Resps.IndexExceedsFound, 0);
+            else
+            {
+                var res1 = await AmpDev.GetParamAsync(DevNode, false, (UInt16)param);
+                if (res1.RespState == DevProcBase.CmdRespState.Successful)
+                    return new GetParamVarRes(Resps.Successful, res1.Val);
+                else
+                    return new GetParamVarRes(Resps.CommsFailed, 0);
+            }
+        }
+
+        public async Task<GetParamVarRes> GetVarAsync(Vars var)
+        {
+            if (_disposed)
+                return new GetParamVarRes(Resps.Disposed, 0);
+            else if ((int)var >= _numVarsFound)
+                return new GetParamVarRes(Resps.IndexExceedsFound, 0);
+            else
+            {
+                var res1 = await AmpDev.GetVarAsync(DevNode, false, (UInt16)var);
+                if (res1.RespState == DevProcBase.CmdRespState.Successful)
+                    return new GetParamVarRes(Resps.Successful, res1.Val);
+                else
+                    return new GetParamVarRes(Resps.CommsFailed, 0);
+            }
+        }
+
+        public async Task<Resps> SetParamAsync(Params param, float val)
+        {
+            if (_disposed)
+                return Resps.Disposed;
+            else if ((int)param >= _numParamsFound)
+                return Resps.IndexExceedsFound;
+            else if (!_paramTypes.ContainsKey(param))
+                return Resps.NotInitialised;
+            else
+            {
+                Int32 v = TWAmpDev.SetParamScale(val, _paramTypes[param]);
+                var res1 = await AmpDev.SetParamAsync(DevNode, false, (UInt16)param, v);
+                if (res1.RespState == DevProcBase.CmdRespState.Successful)
+                    return Resps.Successful;
+                else
+                    return Resps.CommsFailed;
+            }
+        }
+
 
         protected void logInt(string text, params object[] args)
         {
@@ -156,14 +256,14 @@ namespace TWAmpLibs
         public void Dispose()
         {
             _disposed = true;
-            if (_dev != null)
+            if (AmpDev != null)
             {
-                _dev.CmdDone -= _dev_CmdDone;
-                _dev = null;
+                AmpDev.CmdDone -= AmpDev_CmdDone;
+                AmpDev = null;
             }
-            if (_node != null)
+            if (DevNode != null)
             {
-                _node = null;
+                DevNode = null;
             }
             _numParamsFound = -1;
             _numVarsFound = -1;

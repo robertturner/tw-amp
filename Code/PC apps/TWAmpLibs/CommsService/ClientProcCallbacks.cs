@@ -35,6 +35,21 @@ namespace TWAmpLibs.CommsService
             }
         }
 
+        public void Log(string text)
+        {
+            try
+            {
+                _syncContext.Post(delegate
+                {
+                    _parent.log(text);
+                }, null);
+            }
+            catch (Exception e)
+            {
+                clientFault(e);
+            }
+        }
+
         public void ServerClosing()
         {
             try

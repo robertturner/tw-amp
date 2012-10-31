@@ -17,6 +17,7 @@ namespace TWAmpLibs.GUI
         {
             InitializeComponent();
             textBoxServer.Text = TWClient.DefaultServer;
+            checkBoxClientLog.Checked = TWClient.ClientLogConfig;
         }
 
         public TWClient ClientComms { get; set; }
@@ -55,6 +56,7 @@ namespace TWAmpLibs.GUI
             if (connected)
             {
                 ClientComms.ServerClosed += ClientComms_ServerClosed;
+                ClientComms.ClientLog = TWClient.ClientLogConfig;
                 UpdatePorts();
                 int baud = ClientComms.GetBaud();
                 if (baud > 0)
@@ -65,6 +67,8 @@ namespace TWAmpLibs.GUI
                 }
                 else
                     toolStripStatusLabelStatus.Text = "Couldn't get host baud!";
+                checkBoxLogVerbose.Checked = ClientComms.LogVerbose;
+                checkBoxServerLog.Checked = ClientComms.ServerLog;
             }
             else 
             {
@@ -72,7 +76,6 @@ namespace TWAmpLibs.GUI
                     ClientComms.ServerClosed -= ClientComms_ServerClosed;
             }
             groupBoxServer.Enabled = connected;
-            //toolStripStatusLabelStatus.Text = connected ? ("Connected to " + textBoxServer.Text) : "Not Connected";
         }
 
         private void ClientComms_ServerClosed()
@@ -217,6 +220,23 @@ namespace TWAmpLibs.GUI
                 toolStripStatusLabelStatus.Text = "Port successfully closed";
             else
                 toolStripStatusLabelStatus.Text = "Couldn't close host port!";
+        }
+
+        private void checkBoxLogVerbose_CheckedChanged(object sender, EventArgs e)
+        {
+            ClientComms.LogVerbose = checkBoxLogVerbose.Checked;
+        }
+
+        private void checkBoxServerLog_CheckedChanged(object sender, EventArgs e)
+        {
+            ClientComms.ServerLog = checkBoxServerLog.Checked;
+        }
+
+        private void checkBoxClientLog_CheckedChanged(object sender, EventArgs e)
+        {
+            if (IsConnected)
+                ClientComms.ClientLog = checkBoxClientLog.Checked;
+            TWClient.ClientLogConfig = checkBoxClientLog.Checked;
         }
 
     }

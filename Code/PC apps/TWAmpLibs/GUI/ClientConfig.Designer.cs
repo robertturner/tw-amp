@@ -29,22 +29,25 @@
         private void InitializeComponent()
         {
             this.groupBoxClient = new System.Windows.Forms.GroupBox();
+            this.buttonSaveDefault = new System.Windows.Forms.Button();
+            this.buttonLoadDefault = new System.Windows.Forms.Button();
             this.buttonDisconnect = new System.Windows.Forms.Button();
             this.buttonConnect = new System.Windows.Forms.Button();
             this.label1 = new System.Windows.Forms.Label();
             this.textBoxServer = new System.Windows.Forms.TextBox();
             this.groupBoxServer = new System.Windows.Forms.GroupBox();
+            this.buttonClosePort = new System.Windows.Forms.Button();
+            this.buttonEnumerate = new System.Windows.Forms.Button();
+            this.buttonUpdatePorts = new System.Windows.Forms.Button();
+            this.comboBoxPorts = new System.Windows.Forms.ComboBox();
             this.numericUpDownBaud = new System.Windows.Forms.NumericUpDown();
             this.label3 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.toolStripStatusLabelStatus = new System.Windows.Forms.ToolStripStatusLabel();
-            this.comboBoxPorts = new System.Windows.Forms.ComboBox();
-            this.buttonLoadDefault = new System.Windows.Forms.Button();
-            this.buttonSaveDefault = new System.Windows.Forms.Button();
-            this.buttonUpdatePorts = new System.Windows.Forms.Button();
-            this.buttonEnumerate = new System.Windows.Forms.Button();
-            this.buttonClosePort = new System.Windows.Forms.Button();
+            this.checkBoxServerLog = new System.Windows.Forms.CheckBox();
+            this.checkBoxLogVerbose = new System.Windows.Forms.CheckBox();
+            this.checkBoxClientLog = new System.Windows.Forms.CheckBox();
             this.groupBoxClient.SuspendLayout();
             this.groupBoxServer.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownBaud)).BeginInit();
@@ -53,6 +56,7 @@
             // 
             // groupBoxClient
             // 
+            this.groupBoxClient.Controls.Add(this.checkBoxClientLog);
             this.groupBoxClient.Controls.Add(this.buttonSaveDefault);
             this.groupBoxClient.Controls.Add(this.buttonLoadDefault);
             this.groupBoxClient.Controls.Add(this.buttonDisconnect);
@@ -61,10 +65,30 @@
             this.groupBoxClient.Controls.Add(this.textBoxServer);
             this.groupBoxClient.Location = new System.Drawing.Point(12, 12);
             this.groupBoxClient.Name = "groupBoxClient";
-            this.groupBoxClient.Size = new System.Drawing.Size(302, 81);
+            this.groupBoxClient.Size = new System.Drawing.Size(302, 108);
             this.groupBoxClient.TabIndex = 0;
             this.groupBoxClient.TabStop = false;
             this.groupBoxClient.Text = "Client";
+            // 
+            // buttonSaveDefault
+            // 
+            this.buttonSaveDefault.Location = new System.Drawing.Point(214, 45);
+            this.buttonSaveDefault.Name = "buttonSaveDefault";
+            this.buttonSaveDefault.Size = new System.Drawing.Size(77, 23);
+            this.buttonSaveDefault.TabIndex = 5;
+            this.buttonSaveDefault.Text = "Save Default";
+            this.buttonSaveDefault.UseVisualStyleBackColor = true;
+            this.buttonSaveDefault.Click += new System.EventHandler(this.buttonSaveDefault_Click);
+            // 
+            // buttonLoadDefault
+            // 
+            this.buttonLoadDefault.Location = new System.Drawing.Point(213, 16);
+            this.buttonLoadDefault.Name = "buttonLoadDefault";
+            this.buttonLoadDefault.Size = new System.Drawing.Size(77, 23);
+            this.buttonLoadDefault.TabIndex = 4;
+            this.buttonLoadDefault.Text = "Load Default";
+            this.buttonLoadDefault.UseVisualStyleBackColor = true;
+            this.buttonLoadDefault.Click += new System.EventHandler(this.buttonLoadDefault_Click);
             // 
             // buttonDisconnect
             // 
@@ -104,6 +128,8 @@
             // 
             // groupBoxServer
             // 
+            this.groupBoxServer.Controls.Add(this.checkBoxLogVerbose);
+            this.groupBoxServer.Controls.Add(this.checkBoxServerLog);
             this.groupBoxServer.Controls.Add(this.buttonClosePort);
             this.groupBoxServer.Controls.Add(this.buttonEnumerate);
             this.groupBoxServer.Controls.Add(this.buttonUpdatePorts);
@@ -112,12 +138,51 @@
             this.groupBoxServer.Controls.Add(this.label3);
             this.groupBoxServer.Controls.Add(this.label2);
             this.groupBoxServer.Enabled = false;
-            this.groupBoxServer.Location = new System.Drawing.Point(12, 99);
+            this.groupBoxServer.Location = new System.Drawing.Point(12, 126);
             this.groupBoxServer.Name = "groupBoxServer";
-            this.groupBoxServer.Size = new System.Drawing.Size(302, 107);
+            this.groupBoxServer.Size = new System.Drawing.Size(357, 138);
             this.groupBoxServer.TabIndex = 1;
             this.groupBoxServer.TabStop = false;
             this.groupBoxServer.Text = "Server";
+            // 
+            // buttonClosePort
+            // 
+            this.buttonClosePort.Location = new System.Drawing.Point(110, 72);
+            this.buttonClosePort.Name = "buttonClosePort";
+            this.buttonClosePort.Size = new System.Drawing.Size(98, 23);
+            this.buttonClosePort.TabIndex = 10;
+            this.buttonClosePort.Text = "Close Port";
+            this.buttonClosePort.UseVisualStyleBackColor = true;
+            this.buttonClosePort.Click += new System.EventHandler(this.buttonClosePort_Click);
+            // 
+            // buttonEnumerate
+            // 
+            this.buttonEnumerate.Location = new System.Drawing.Point(10, 72);
+            this.buttonEnumerate.Name = "buttonEnumerate";
+            this.buttonEnumerate.Size = new System.Drawing.Size(94, 23);
+            this.buttonEnumerate.TabIndex = 9;
+            this.buttonEnumerate.Text = "Enumerate";
+            this.buttonEnumerate.UseVisualStyleBackColor = true;
+            this.buttonEnumerate.Click += new System.EventHandler(this.buttonEnumerate_Click);
+            // 
+            // buttonUpdatePorts
+            // 
+            this.buttonUpdatePorts.Location = new System.Drawing.Point(214, 17);
+            this.buttonUpdatePorts.Name = "buttonUpdatePorts";
+            this.buttonUpdatePorts.Size = new System.Drawing.Size(77, 23);
+            this.buttonUpdatePorts.TabIndex = 8;
+            this.buttonUpdatePorts.Text = "Update List";
+            this.buttonUpdatePorts.UseVisualStyleBackColor = true;
+            this.buttonUpdatePorts.Click += new System.EventHandler(this.buttonUpdatePorts_Click);
+            // 
+            // comboBoxPorts
+            // 
+            this.comboBoxPorts.FormattingEnabled = true;
+            this.comboBoxPorts.Location = new System.Drawing.Point(68, 19);
+            this.comboBoxPorts.Name = "comboBoxPorts";
+            this.comboBoxPorts.Size = new System.Drawing.Size(139, 21);
+            this.comboBoxPorts.TabIndex = 7;
+            this.comboBoxPorts.SelectedIndexChanged += new System.EventHandler(this.comboBoxPorts_SelectedIndexChanged);
             // 
             // numericUpDownBaud
             // 
@@ -164,9 +229,9 @@
             // 
             this.statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.toolStripStatusLabelStatus});
-            this.statusStrip1.Location = new System.Drawing.Point(0, 218);
+            this.statusStrip1.Location = new System.Drawing.Point(0, 267);
             this.statusStrip1.Name = "statusStrip1";
-            this.statusStrip1.Size = new System.Drawing.Size(325, 22);
+            this.statusStrip1.Size = new System.Drawing.Size(512, 22);
             this.statusStrip1.TabIndex = 2;
             this.statusStrip1.Text = "statusStrip1";
             // 
@@ -175,70 +240,44 @@
             this.toolStripStatusLabelStatus.Name = "toolStripStatusLabelStatus";
             this.toolStripStatusLabelStatus.Size = new System.Drawing.Size(0, 17);
             // 
-            // comboBoxPorts
+            // checkBoxServerLog
             // 
-            this.comboBoxPorts.FormattingEnabled = true;
-            this.comboBoxPorts.Location = new System.Drawing.Point(68, 19);
-            this.comboBoxPorts.Name = "comboBoxPorts";
-            this.comboBoxPorts.Size = new System.Drawing.Size(139, 21);
-            this.comboBoxPorts.TabIndex = 7;
-            this.comboBoxPorts.SelectedIndexChanged += new System.EventHandler(this.comboBoxPorts_SelectedIndexChanged);
+            this.checkBoxServerLog.AutoSize = true;
+            this.checkBoxServerLog.Location = new System.Drawing.Point(214, 47);
+            this.checkBoxServerLog.Name = "checkBoxServerLog";
+            this.checkBoxServerLog.Size = new System.Drawing.Size(44, 17);
+            this.checkBoxServerLog.TabIndex = 11;
+            this.checkBoxServerLog.Text = "Log";
+            this.checkBoxServerLog.UseVisualStyleBackColor = true;
+            this.checkBoxServerLog.CheckedChanged += new System.EventHandler(this.checkBoxServerLog_CheckedChanged);
             // 
-            // buttonLoadDefault
+            // checkBoxLogVerbose
             // 
-            this.buttonLoadDefault.Location = new System.Drawing.Point(213, 16);
-            this.buttonLoadDefault.Name = "buttonLoadDefault";
-            this.buttonLoadDefault.Size = new System.Drawing.Size(77, 23);
-            this.buttonLoadDefault.TabIndex = 4;
-            this.buttonLoadDefault.Text = "Load Default";
-            this.buttonLoadDefault.UseVisualStyleBackColor = true;
-            this.buttonLoadDefault.Click += new System.EventHandler(this.buttonLoadDefault_Click);
+            this.checkBoxLogVerbose.AutoSize = true;
+            this.checkBoxLogVerbose.Location = new System.Drawing.Point(213, 76);
+            this.checkBoxLogVerbose.Name = "checkBoxLogVerbose";
+            this.checkBoxLogVerbose.Size = new System.Drawing.Size(106, 17);
+            this.checkBoxLogVerbose.TabIndex = 12;
+            this.checkBoxLogVerbose.Text = "Verbose Logging";
+            this.checkBoxLogVerbose.UseVisualStyleBackColor = true;
+            this.checkBoxLogVerbose.CheckedChanged += new System.EventHandler(this.checkBoxLogVerbose_CheckedChanged);
             // 
-            // buttonSaveDefault
+            // checkBoxClientLog
             // 
-            this.buttonSaveDefault.Location = new System.Drawing.Point(214, 45);
-            this.buttonSaveDefault.Name = "buttonSaveDefault";
-            this.buttonSaveDefault.Size = new System.Drawing.Size(77, 23);
-            this.buttonSaveDefault.TabIndex = 5;
-            this.buttonSaveDefault.Text = "Save Default";
-            this.buttonSaveDefault.UseVisualStyleBackColor = true;
-            this.buttonSaveDefault.Click += new System.EventHandler(this.buttonSaveDefault_Click);
-            // 
-            // buttonUpdatePorts
-            // 
-            this.buttonUpdatePorts.Location = new System.Drawing.Point(214, 17);
-            this.buttonUpdatePorts.Name = "buttonUpdatePorts";
-            this.buttonUpdatePorts.Size = new System.Drawing.Size(77, 23);
-            this.buttonUpdatePorts.TabIndex = 8;
-            this.buttonUpdatePorts.Text = "Update List";
-            this.buttonUpdatePorts.UseVisualStyleBackColor = true;
-            this.buttonUpdatePorts.Click += new System.EventHandler(this.buttonUpdatePorts_Click);
-            // 
-            // buttonEnumerate
-            // 
-            this.buttonEnumerate.Location = new System.Drawing.Point(10, 72);
-            this.buttonEnumerate.Name = "buttonEnumerate";
-            this.buttonEnumerate.Size = new System.Drawing.Size(94, 23);
-            this.buttonEnumerate.TabIndex = 9;
-            this.buttonEnumerate.Text = "Enumerate";
-            this.buttonEnumerate.UseVisualStyleBackColor = true;
-            this.buttonEnumerate.Click += new System.EventHandler(this.buttonEnumerate_Click);
-            // 
-            // buttonClosePort
-            // 
-            this.buttonClosePort.Location = new System.Drawing.Point(110, 72);
-            this.buttonClosePort.Name = "buttonClosePort";
-            this.buttonClosePort.Size = new System.Drawing.Size(98, 23);
-            this.buttonClosePort.TabIndex = 10;
-            this.buttonClosePort.Text = "Close Port";
-            this.buttonClosePort.UseVisualStyleBackColor = true;
-            this.buttonClosePort.Click += new System.EventHandler(this.buttonClosePort_Click);
+            this.checkBoxClientLog.AutoSize = true;
+            this.checkBoxClientLog.Location = new System.Drawing.Point(9, 74);
+            this.checkBoxClientLog.Name = "checkBoxClientLog";
+            this.checkBoxClientLog.Size = new System.Drawing.Size(44, 17);
+            this.checkBoxClientLog.TabIndex = 12;
+            this.checkBoxClientLog.Text = "Log";
+            this.checkBoxClientLog.UseVisualStyleBackColor = true;
+            this.checkBoxClientLog.CheckedChanged += new System.EventHandler(this.checkBoxClientLog_CheckedChanged);
             // 
             // ClientConfig
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(325, 240);
+            this.ClientSize = new System.Drawing.Size(512, 289);
             this.Controls.Add(this.statusStrip1);
             this.Controls.Add(this.groupBoxServer);
             this.Controls.Add(this.groupBoxClient);
@@ -276,5 +315,8 @@
         private System.Windows.Forms.Button buttonUpdatePorts;
         private System.Windows.Forms.Button buttonEnumerate;
         private System.Windows.Forms.Button buttonClosePort;
+        private System.Windows.Forms.CheckBox checkBoxLogVerbose;
+        private System.Windows.Forms.CheckBox checkBoxServerLog;
+        private System.Windows.Forms.CheckBox checkBoxClientLog;
     }
 }

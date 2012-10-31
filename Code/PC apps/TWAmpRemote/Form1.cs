@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Windows.Forms;
+using System.Threading;
 using System.Threading.Tasks;
 using TWAmpLibs;
 using TWAmpLibs.CommsService;
@@ -20,6 +21,7 @@ namespace TWAmpRemote
         private TWAmpDev _twAmp = null;
         protected CommsConfigMenu _configMenu = new CommsConfigMenu();
         private LogViewer _logViewer = new LogViewer();
+        private AmpDevCmds _devCmds = null;
 
         protected TWAmpManager _devMan = null;
 
@@ -48,6 +50,7 @@ namespace TWAmpRemote
 
                     _comms = new TWClient(devs);
                     _comms.ServerClosed += serverClosed;
+                    _comms.Log += _comms_Log;
                     _twAmp.Proc = _comms;
                     _twAmp.CmdDone += _twAmp_CmdDone;
                 }
@@ -79,7 +82,7 @@ namespace TWAmpRemote
 #endif
         }
 
-        private void _configMenu_SelectedNodeChanged(BmsProc.BmsNode node)
+        private async void _configMenu_SelectedNodeChanged(BmsProc.BmsNode node)
         {
             if (_devMan != null)
             {
@@ -90,6 +93,7 @@ namespace TWAmpRemote
             _devMan.Log += Log;
             _devMan.ParamNumChanged += _devMan_ParamNumChanged;
             _devMan.ParamChanged += _devMan_ParamChanged;
+            await Task.Factory.StartNew(() => Thread.Sleep(500));
             _devMan.Init();
         }
 
@@ -99,7 +103,7 @@ namespace TWAmpRemote
             if (selNode == null)
                 MessageBox.Show("No node selected");
 
-            TWAmpDev.GetIncCmdEventArgs res = await _twAmp.GetIncrementingVal(selNode, false);
+            TWAmpDev.GetIncCmdEventArgs res = await _twAmp.GetIncrementingValAsync(selNode, false);
             if (res.Sent == false)
                 MessageBox.Show("Couldn't send message!");
             else
@@ -114,8 +118,9 @@ namespace TWAmpRemote
 
         }
 
-        private void _devMan_ParamNumChanged(TWAmpManager sender, BmsProc.BmsNode node, int numParams, bool allFound)
+        private async void _devMan_ParamNumChanged(TWAmpManager sender, BmsProc.BmsNode node, int numParams, bool allFound)
         {
+            await Task.Factory.StartNew(() => Thread.Sleep(500));
             _devMan.InitParam(TWAmpManager.Params.VOLUME_DB);
         }
 
@@ -136,6 +141,11 @@ namespace TWAmpRemote
         private void numericUpDownVol_ValueChanged(object sender, EventArgs e)
         {
 
+        }
+
+        private void _comms_Log(string text)
+        {
+            Log("Server: " + text);
         }
 
         protected void Log(string text) { Log(text, null); }
@@ -171,46 +181,21 @@ namespace TWAmpRemote
             Close();
         }
 
-        private async void buttonI2Ctx_Click(object sender, EventArgs e)
-        {
-            string[] split = textBoxTxData.Text.Split(',').Select(sVal => sVal.Trim()).ToArray();
-            byte[] txData;
-            try
-            {
-                txData = split.Select(byte.Parse).ToArray();
-            }
-            catch
-            {
-                txData = new byte[0];
-            }
-
-            BmsProc.BmsNode selNode = _configMenu.SelectedNode;
-            if (selNode == null)
-                MessageBox.Show("No node selected");
-
-            TWAmpDev.I2CTransferArgs res = await _twAmp.I2CTransfer(selNode, false, 
-                (byte)numericUpDownAddr.Value,
-                txData,
-                (byte)numericUpDownRxLen.Value);
-            if (res.Sent == false)
-                MessageBox.Show("Couldn't send message!");
-            else
-            {
-                if (res.DevStatus == TWAmpDev.I2CTransferArgs.I2CDevStatus.NotRunning)
-                {
-                    Log("I2C resp: 0x{0:X}, resp: {1}", 
-                        res.DevAddress, 
-                        BmsProc.ByteArrayToString(res.RxData));
-                }
-                else
-                    Log("I2C transer failed. Status: {0}", res.DevStatus);
-            }
-        }
-
-
         private void devCmdToolStripMenuItem_Click(object sender, EventArgs e)
         {
-
+            if (_devMan == null)
+            {
+                MessageBox.Show("No node selected");
+                return;
+            }
+            if (_devCmds != null)
+            {
+                _devCmds.Dispose();
+            }
+            _devCmds = new AmpDevCmds();
+            _devCmds.AmpDev = _devMan;
+            _devCmds.Log += Log;
+            _devCmds.Show();
         }
 
 

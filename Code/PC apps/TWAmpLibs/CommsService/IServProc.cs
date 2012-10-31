@@ -45,7 +45,23 @@ namespace TWAmpLibs.CommsService
         [OperationContract(IsInitiating = false)]
         bool ClosePort();
 
-        bool Log
+        bool ClientLog
+        {
+            [OperationContract(IsInitiating = false)]
+            get;
+            [OperationContract(IsInitiating = false)]
+            set;
+        }
+
+        bool ServerLog
+        {
+            [OperationContract(IsInitiating = false)]
+            get;
+            [OperationContract(IsInitiating = false)]
+            set;
+        }
+
+        bool LogVerbose
         {
             [OperationContract(IsInitiating = false)]
             get;
@@ -66,6 +82,8 @@ namespace TWAmpLibs.CommsService
 
     internal interface IServProcCallbacks : IServCallbackBase
     {
+        [OperationContract(IsOneWay = true)]
+        void Log(string text);
 
         // General event for for handling devs
         [OperationContract(IsOneWay = true)]

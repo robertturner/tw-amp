@@ -24,6 +24,10 @@ namespace TWAmpLibs.CommsService
         public static readonly string ConfigClientConnectOnStartup = "ClientConnectStartup";
         public static readonly bool DefaultClientConnectOnStartup = false;
 
+        public static readonly string ConfigClientLog = "ClientLog";
+        public static readonly bool DefaultClientLog = true;
+
+
         public enum FailCodes
         {
             None,
@@ -93,6 +97,25 @@ namespace TWAmpLibs.CommsService
                 TWConfig.WriteBool(ConfigClientConnectOnStartup, value);
             }
         }
+
+        public static bool ClientLogConfig
+        {
+            get
+            {
+                bool val;
+                if (!TWConfig.ReadBool(ConfigClientLog, out val))
+                {
+                    val = DefaultClientLog;
+                    TWConfig.WriteBool(ConfigClientLog, val);
+                }
+                return val;
+            }
+            set
+            {
+                TWConfig.WriteBool(ConfigClientLog, value);
+            }
+        }
+
 
         public FailCodes Connect(string server)
         {
@@ -209,10 +232,22 @@ namespace TWAmpLibs.CommsService
             return _proxy.Enumerate();
         }
 
+        public bool ClientLog
+        {
+            get { return (_proxy == null) ? false : _proxy.ClientLog; }
+            set { if (_proxy != null) _proxy.ClientLog = value; }
+        }
+
         public bool ServerLog
         {
-            get { return (_proxy == null) ? false : _proxy.Log; }
-            set { if (_proxy != null) _proxy.Log = value; }
+            get { return (_proxy == null) ? false : _proxy.ServerLog; }
+            set { if (_proxy != null) _proxy.ServerLog = value; }
+        }
+
+        public bool LogVerbose
+        {
+            get { return (_proxy == null) ? false : _proxy.LogVerbose; }
+            set { if (_proxy != null) _proxy.LogVerbose = value; }
         }
 
         public bool Closed { get { return _proxy == null; } }
@@ -259,6 +294,14 @@ namespace TWAmpLibs.CommsService
             {
                 return false;
             }
+        }
+
+        public event Action<string> Log;
+
+        internal void log(string text)
+        {
+            if (Log != null)
+                Log(text);
         }
 
         internal void devsChanged(NodeID[] nodes)

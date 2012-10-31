@@ -12,5 +12,7 @@ namespace TWAmpLibs.CommsService
 
         string CommPort { get; set; }
 
+        bool Log { get; set; }
+        bool LogVerbose { get; set; }
     }
 }
