@@ -162,12 +162,12 @@
             this.textBoxLog.Name = "textBoxLog";
             this.textBoxLog.ReadOnly = true;
             this.textBoxLog.ScrollBars = System.Windows.Forms.ScrollBars.Both;
-            this.textBoxLog.Size = new System.Drawing.Size(853, 543);
+            this.textBoxLog.Size = new System.Drawing.Size(853, 539);
             this.textBoxLog.TabIndex = 1;
             // 
             // buttonClearLog
             // 
-            this.buttonClearLog.Location = new System.Drawing.Point(648, 189);
+            this.buttonClearLog.Location = new System.Drawing.Point(246, 194);
             this.buttonClearLog.Name = "buttonClearLog";
             this.buttonClearLog.Size = new System.Drawing.Size(75, 23);
             this.buttonClearLog.TabIndex = 27;

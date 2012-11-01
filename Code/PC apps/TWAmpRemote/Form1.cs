@@ -82,7 +82,7 @@ namespace TWAmpRemote
 #endif
         }
 
-        private async void _configMenu_SelectedNodeChanged(BmsProc.BmsNode node)
+        private void _configMenu_SelectedNodeChanged(BmsProc.BmsNode node)
         {
             if (_devMan != null)
             {
@@ -93,7 +93,6 @@ namespace TWAmpRemote
             _devMan.Log += Log;
             _devMan.ParamNumChanged += _devMan_ParamNumChanged;
             _devMan.ParamChanged += _devMan_ParamChanged;
-            await Task.Factory.StartNew(() => Thread.Sleep(500));
             _devMan.Init();
         }
 
@@ -118,9 +117,8 @@ namespace TWAmpRemote
 
         }
 
-        private async void _devMan_ParamNumChanged(TWAmpManager sender, BmsProc.BmsNode node, int numParams, bool allFound)
+        private void _devMan_ParamNumChanged(TWAmpManager sender, BmsProc.BmsNode node, int numParams, bool allFound)
         {
-            await Task.Factory.StartNew(() => Thread.Sleep(500));
             _devMan.InitParam(TWAmpManager.Params.VOLUME_DB);
         }
 

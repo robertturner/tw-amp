@@ -255,7 +255,58 @@ namespace TWAmpLibs
                             }
                             return new GetUserDataArgs(args, r, addr, val);
                         }
-                    
+
+                    case TWAMP_CMDS.CMDS_FORCE_UI_EVENT:
+                        {
+                            byte sentEvents = 0;
+                            byte eventsPending = 0;
+                            if (r == CmdRespState.Successful)
+                            {
+                                if ((sentItem.TxData != null) && (sentItem.TxData.Length == 1))
+                                {
+                                    sentEvents = sentItem.TxData[0];
+                                    if (rxData == null || rxData.Length != 1)
+                                        r = CmdRespState.ResponseNotRecognised;
+                                    else
+                                        eventsPending = rxData[0];
+                                }
+                                else
+                                    r = CmdRespState.SentDataNotRecognised;
+                            }
+                            return new ForceUIEventArgs(args, r, sentEvents, eventsPending);
+                        }
+
+                    case TWAMP_CMDS.CMDS_UPDATE_EVENT:
+                        {
+                            UInt16 feedbacksSent = 0;
+                            UInt16 eventRate = 0;
+                            UInt16 allFeedbacks = 0;
+                            if (r == CmdRespState.Successful)
+                            {
+                                if ((sentItem.TxData == null) || (sentItem.TxData.Length == 0) ||
+                                    (sentItem.TxData.Length == 4))
+                                {
+                                    if (rxData == null || rxData.Length != 4)
+                                        r = CmdRespState.ResponseNotRecognised;
+                                    else
+                                    {
+                                        allFeedbacks = BmsMaster.bytesToShort(rxData);
+                                        eventRate = BmsMaster.bytesToShort(rxData.SubArray(2, 2));
+                                        if ((sentItem.TxData != null) && (sentItem.TxData.Length == 4))
+                                        {
+                                            feedbacksSent = BmsMaster.bytesToShort(sentItem.TxData);
+                                            UInt16 eventRateSent = BmsMaster.bytesToShort(sentItem.TxData.SubArray(2, 2));
+                                            if (eventRateSent != eventRate)
+                                                r = CmdRespState.ResponseNotRecognised;
+                                        }
+                                    }
+                                }
+                                else
+                                    r = CmdRespState.SentDataNotRecognised;
+                            }
+                            return new UpdateEventsArgs(args, r, feedbacksSent, eventRate, allFeedbacks);
+                        }
+
                     default:
                         return null;
                 }
@@ -457,6 +508,70 @@ namespace TWAmpLibs
             { Addr = addr; Data = data; }
         }
 
+        public class CmdUpdateEventArgs : CmdBase
+        {
+            public UInt16 Feedbacks { get; protected set; }
+            public UInt16 EventRate { get; protected set; }
+            protected bool _updateFeedbacks = true;
+            public CmdUpdateEventArgs(UInt16 feedbacks, UInt16 eventRate, object state)
+                : base(ToCmd(TWAMP_CMDS.CMDS_UPDATE_EVENT))
+            { Feedbacks = feedbacks; EventRate = eventRate; State = state; }
+            public CmdUpdateEventArgs(object state)
+                : base(ToCmd(TWAMP_CMDS.CMDS_UPDATE_EVENT))
+            { _updateFeedbacks = false; State = state; }
+            public override byte[] TxPacketData
+            {
+                get
+                {
+                    if (!_updateFeedbacks)
+                        return null;
+                    byte[] data = BmsMaster.shortToBytes(Feedbacks);
+                    return data.Concat(BmsMaster.shortToBytes(EventRate)).ToArray();
+                }
+            }
+        }
+
+        public class UpdateEventsArgs : CmdEventArgs
+        {
+            public UInt16 FeedbacksSent { get; protected set; }
+            public UInt16 EventRate { get; protected set; }
+            public UInt16 AllFeedbacks { get; protected set; }
+            public UpdateEventsArgs()
+                : base(null, CmdRespState.UnableToSend)
+            { }
+            public UpdateEventsArgs(CmdEventArgs args, CmdRespState newRespState, UInt16 feedbacksSent, UInt16 eventRate, UInt16 allFeedbacks)
+                : base(args, newRespState)
+            { FeedbacksSent = feedbacksSent; EventRate = eventRate; AllFeedbacks = allFeedbacks; }
+        }
+
+        public class CmdForceUIEvent : CmdBase
+        {
+            public byte Events { get; protected set; }
+            public CmdForceUIEvent(byte events, object state)
+                : base(ToCmd(TWAMP_CMDS.CMDS_GET_USER_DATA))
+            { Events = events; State = state; }
+            public override byte[] TxPacketData
+            {
+                get
+                {
+                    return new byte[] { Events };
+                }
+            }
+        }
+
+        public class ForceUIEventArgs : CmdEventArgs
+        {
+            public byte SentEvents { get; protected set; }
+            public byte EventsPending { get; protected set; }
+            public ForceUIEventArgs()
+                : base(null, CmdRespState.UnableToSend)
+            { }
+            public ForceUIEventArgs(CmdEventArgs args, CmdRespState newRespState, byte sentEvents, byte eventsPending)
+                : base(args, newRespState)
+            { SentEvents = sentEvents; EventsPending = eventsPending; }
+        }
+
+
         public bool SendGetIncrementingVal(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<GetIncCmdEventArgs> callback)
         {
             return SendCmd(new CmdGetIncrementingVal(state), destNode, forward, callback);
@@ -500,6 +615,21 @@ namespace TWAmpLibs
         public bool SendGetUserData(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<GetUserDataArgs> callback, UInt16 addr)
         {
             return SendCmd(new CmdGetUserData(addr, state), destNode, forward, callback);
+        }
+
+        public bool SendForceUIEvent(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<ForceUIEventArgs> callback, byte events)
+        {
+            return SendCmd(new CmdForceUIEvent(events, state), destNode, forward, callback);
+        }
+
+        public bool SendGetUpdateEvents(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<UpdateEventsArgs> callback)
+        {
+            return SendCmd(new CmdUpdateEventArgs(state), destNode, forward, callback);
+        }
+
+        public bool SendUpdateEvents(BmsProc.BmsNode destNode, bool forward, object state, CmdHandler<UpdateEventsArgs> callback, UInt16 feedbacks, UInt16 eventRate)
+        {
+            return SendCmd(new CmdUpdateEventArgs(feedbacks, eventRate, state), destNode, forward, callback);
         }
 
         #endregion
@@ -549,6 +679,21 @@ namespace TWAmpLibs
         public Task<GetUserDataArgs> GetUserDataAsync(BmsProc.BmsNode destNode, bool forward, UInt16 addr)
         {
             return SendCmdAsync<GetUserDataArgs>(new CmdGetUserData(addr, this), destNode, forward);
+        }
+
+        public Task<ForceUIEventArgs> ForceUIEventAsync(BmsProc.BmsNode destNode, bool forward, byte events)
+        {
+            return SendCmdAsync<ForceUIEventArgs>(new CmdForceUIEvent(events, this), destNode, forward);
+        }
+
+        public Task<UpdateEventsArgs> GetUpdateEventsAsync(BmsProc.BmsNode destNode, bool forward)
+        {
+            return SendCmdAsync<UpdateEventsArgs>(new CmdUpdateEventArgs(this), destNode, forward);
+        }
+
+        public Task<UpdateEventsArgs> UpdateEventsAsync(BmsProc.BmsNode destNode, bool forward, UInt16 feedbacks, UInt16 eventRate)
+        {
+            return SendCmdAsync<UpdateEventsArgs>(new CmdUpdateEventArgs(feedbacks, eventRate, this), destNode, forward);
         }
 
         #endregion

@@ -49,14 +49,32 @@ namespace TWAmpLibs
             UICTRL_DELAY,
         };
 
+        public enum FeedbackUpdates : ushort
+        {
+            UpdateInput = 0,
+            UpdateVol,
+            UpdateBass,
+            UpdateTreble
+        };
+
+        public enum UIEvents : byte
+        {
+            VolUpdate = 0x1,
+            BassUpdate = 0x2,
+            TrebleUpdate = 0x4,
+            ButtonPress = 0x8,
+            EncFwd = 0x10,
+            EncBack = 0x20,
+        };
+
+
         protected int NumParams { get { return Enum.GetValues(typeof(Params)).Length; } }
 
         protected int NumVars { get { return Enum.GetValues(typeof(Vars)).Length; } }
 
-        public async void Init()
+        public void Init()
         {
             AmpDev.SendGetNumParams(DevNode, false, this, null);
-            await Task.Factory.StartNew(() => System.Threading.Thread.Sleep(500));
             AmpDev.SendGetNumVars(DevNode, false, this, null);
         }
 
