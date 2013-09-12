@@ -85,9 +85,8 @@ void UICtrl::Action(UIStates::States state, bool entering)
 				if ((tmp = RunPending(UIEvents::EncFwd)) || RunPending(UIEvents::EncBack))
 				{
 					// Update param (event gets called once updated)
-#if 1
 					int idx;
-					for (idx = 0; idx < (sizeof(volDBs)/sizeof(*volDBs) - 1); ++idx)
+					for (idx = 0; idx < ((int)(sizeof(volDBs)/sizeof(*volDBs)) - 1); ++idx)
 					{
 						if (vol >= volDBs[idx] && vol < volDBs[idx + 1])
 							break;
@@ -96,12 +95,9 @@ void UICtrl::Action(UIStates::States state, bool entering)
 					//idx = (idx < 0) ? 0 : ((idx >= sizeof(volDBs)/sizeof(*volDBs)) ? (sizeof(volDBs)/sizeof(*volDBs) - 1) : idx);
 					if (idx < 0)
 						idx = 0;
-					else if (idx >= sizeof(volDBs)/sizeof(*volDBs))
+					else if (idx >= (int)(sizeof(volDBs)/sizeof(*volDBs)))
 						idx = sizeof(volDBs)/sizeof(*volDBs) - 1;
 					vol = volDBs[idx];
-#else
-					vol += tmp ? 1 : -1;
-#endif
 					ParamManager::setParam(VOLUME_DB, vol);
 				}
 			}			
@@ -202,7 +198,7 @@ void uiCtrlParamUpdater(unsigned index, int32_t &val)
 		}
 
 		volDBs[0] = -951; // lowest step is mute
-		for (int i = 1; i < sizeof(volDBs)/sizeof(*volDBs); i++)
+		for (unsigned i = 1; i < sizeof(volDBs)/sizeof(*volDBs); i++)
 		{
 			volDBs[i] = (i - ((sizeof(volDBs)/sizeof(*volDBs) - 1) - offset)) * steps;
 		}

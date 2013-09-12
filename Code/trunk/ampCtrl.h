@@ -52,14 +52,24 @@ public:
 		ErrorComm
 	};
 
+	enum FeedbackUpdates
+	{
+		UpdateInput = 0,
+		UpdateVol,
+		UpdateBass,
+		UpdateTreble
+	};
+
 	AmpCtrl()
-		: FSM(AmpStates::Init), err_m(ErrorNone), softErrCnt_m(0), commsErrCnt_m(0)
+		: FSM(AmpStates::Init), Feedbacks((FeedbackUpdates)0), err_m(ErrorNone), softErrCnt_m(0), commsErrCnt_m(0)
 	{ }
 	
 	inline void SetErr(ErrorTypes err) { err_m = err; }
 	inline void ClearErr() { softErrCnt_m = 0; commsErrCnt_m = 0; }
 	inline unsigned NumSoftErr() { return softErrCnt_m; }
 	inline unsigned NumCommsErr() { return commsErrCnt_m; }
+
+	FeedbackUpdates Feedbacks;
 
 protected:
 	virtual void Action(AmpStates::States state, bool entering);

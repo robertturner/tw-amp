@@ -76,6 +76,11 @@ public:
 	{
 		return *((volatile unsigned *)LDAppSharedRamLoc) == BootStartedApp;
 	}
+
+	static inline void clearBootAppStart()
+	{
+		*((volatile unsigned *)LDAppSharedRamLoc) = 0;
+	}
 	
 
 	// If this returns then it failed, probably due to no or corrupt app

@@ -62,10 +62,46 @@ public:
 		REG_MULTIPLE_BYTE_WRITE_APPEND = 0xFE
 	};
 
+	enum AutomuteVals
+	{
+		AutomuteDelay1ms = 0,
+		AutomuteDelay2ms,
+		AutomuteDelay3ms,
+		AutomuteDelay4ms,
+		AutomuteDelay5ms,
+		AutomuteDelay10ms,
+		AutomuteDelay20ms,
+		AutomuteDelay30ms,
+		AutomuteDelay40ms,
+		AutomuteDelay50ms,
+		AutomuteDelay60ms,
+		AutomuteDelay70ms,
+		AutomuteDelay80ms,
+		AutomuteDelay90ms,
+		AutomuteDelay100ms,
+		AutomuteDelay110ms,
+
+		AutomuteThreshBit1 = 0,
+		AutomuteThreshBit2 = 0x20,
+		AutomuteThreshBit3 = 0x30,
+		AutomuteThreshBit4 = 0x40,
+		AutomuteThreshBit5 = 0x50,
+		AutomuteThreshBit6 = 0x60,
+		AutomuteThreshBit7 = 0x70,
+		AutomuteThreshBit8 = 0x80,
+		AutomuteThreshBit9 = 0x90,
+		AutomuteThreshBit10 = 0xA0,
+		AutomuteThreshBit11 = 0xB0,
+		AutomuteThreshBit12 = 0xC0,
+		AutomuteThreshBit13 = 0xD0,
+		AutomuteThreshBit14 = 0xE0,
+		AutomuteThreshBit15 = 0xF0,
+	};
+
 	static I2Cdrv::Status Init();
 	static I2Cdrv::Status SetVol(unsigned vol);
 	static I2Cdrv::Status SetTone(unsigned val, bool bass);
-
+	static I2Cdrv::Status SetAutomute(AutomuteVals vals);
 };
 
 #endif // _H_TAS5508

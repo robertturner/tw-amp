@@ -9,6 +9,7 @@
 #include "tas5508.h"
 #include "cs8416.h"
 #include "uiCtrl.h"
+#include "cmdProc.h"
 
 
 void ampCtrlParamUpdater(unsigned index, int32_t &val)
@@ -21,19 +22,26 @@ void ampCtrlParamUpdater(unsigned index, int32_t &val)
 				val = (val < 0) ? 0 : InputSrcAnalog;
 			bool analog = val == InputSrcAnalog;
 			inSel = (analog ? 1 : 0);
+			int32_t automute;
 			if (analog)
 			{
 				// Init analog
 				AN_PDN_OFF();
 				if (Cs8416::Disable() != I2Cdrv::NotRunning)
 					ampCtrl.SetErr(AmpCtrl::ErrorComm);
+				ParamManager::getParam(AUTOMUTE_ANALOG_INPUT, automute);
 			}
 			else
 			{
 				AN_PDN_ON();
 				if (Cs8416::SetInput((unsigned)val) != I2Cdrv::NotRunning)
 					ampCtrl.SetErr(AmpCtrl::ErrorComm);
+				ParamManager::getParam(AUTOMUTE_SPDIF_INPUT, automute);
 			}
+			if (Tas5508::SetAutomute((Tas5508::AutomuteVals)automute) != I2Cdrv::NotRunning)
+				ampCtrl.SetErr(AmpCtrl::ErrorComm);
+			if (ampCtrl.Feedbacks & _BV(AmpCtrl::UpdateInput))
+				SendEvent((uint16_t)AmpCtrl::UpdateInput, val);
 		}
 		if (index == VOLUME_DB)
 		{
@@ -43,6 +51,8 @@ void ampCtrlParamUpdater(unsigned index, int32_t &val)
 			if (Tas5508::SetVol(0x48 - val) != I2Cdrv::NotRunning)
 				ampCtrl.SetErr(AmpCtrl::ErrorComm);
 			uiCtrl.Event(UIEvents::VolUpdate);
+			if (ampCtrl.Feedbacks & _BV(AmpCtrl::UpdateVol))
+				SendEvent((uint16_t)AmpCtrl::UpdateVol, val);
 		}
 		if (index == AMP_BASS ||
 			index == AMP_TREBLE)
@@ -53,6 +63,29 @@ void ampCtrlParamUpdater(unsigned index, int32_t &val)
 			if (Tas5508::SetTone(val, index == AMP_BASS) != I2Cdrv::NotRunning)
 				ampCtrl.SetErr(AmpCtrl::ErrorComm);
 			uiCtrl.Event((index == AMP_BASS) ? UIEvents::BassUpdate : UIEvents::TrebleUpdate);
+			AmpCtrl::FeedbackUpdates fbs = (index == AMP_BASS) ? AmpCtrl::UpdateBass : AmpCtrl::UpdateTreble;
+			if (ampCtrl.Feedbacks & _BV(fbs))
+				SendEvent((uint16_t)fbs, val);
+		}
+		if (index == AUTOMUTE_SPDIF_INPUT ||
+			index == AUTOMUTE_ANALOG_INPUT)
+		{
+			if (val > 255 || val < 0)
+				val = (val < 0) ? 0 : 255;
+			int32_t inputSrc;
+			ParamManager::getParam(INPUT_SRC, inputSrc);
+			if (inputSrc == InputSrcAnalog)
+			{
+				if (index == AUTOMUTE_SPDIF_INPUT)
+					return;
+			}
+			else
+			{
+				if (index == AUTOMUTE_ANALOG_INPUT)
+					return;
+			}
+			if (Tas5508::SetAutomute((Tas5508::AutomuteVals)val) != I2Cdrv::NotRunning)
+				ampCtrl.SetErr(AmpCtrl::ErrorComm);
 		}
 	}
 }
@@ -93,6 +126,9 @@ void AmpCtrl::Action(AmpStates::States state, bool entering)
 				NewState(AmpStates::Run);
 				if (Tas5508::Init() != I2Cdrv::NotRunning)
 					NewState(AmpStates::CommError);
+				//if (Tas5508::Init() != I2Cdrv::NotRunning)
+				//	NewState(AmpStates::CommError);
+
 			}
 			else
 			{

@@ -232,8 +232,7 @@ void BmsProc::SendPacket(Uart *putc_m, msgContext_t *msg, uint8_t *data, unsigne
 	putEsc(putc_m, ESC_END);
 }
 
-#if BMS_MASTER_CODE
-uint8_t BmsProc::SendCmd(CMDS command, uint8_t destID, uint8_t *txData, uint8_t txLen)
+uint8_t BmsProc::SendCmd(CMDS command, uint8_t destID, uint8_t *txData, unsigned txLen)
 {
 	if (txId_m)
 		return false;
@@ -241,10 +240,12 @@ uint8_t BmsProc::SendCmd(CMDS command, uint8_t destID, uint8_t *txData, uint8_t 
 	if (++pktId_m >= ID_RESPONSE)
 		pktId_m = 1;
 	txId_m = pktId_m;
-	SendPacket(putcResp_m, destID, command, txId_m, txData, txLen);
+
+	uint32_t tmp; uint8_t *b = (uint8_t*)&tmp;
+	b[0] = destID; b[1] = comms_m->DevAddress(); b[2] = txId_m; b[3] = (uint8_t)command;
+	SendPacket(putcResp_m, (msgContext_t*)&tmp, txData, txLen);
 	return txId_m;	
 }
-#endif
 
 void BmsProc::RxRespond(uint8_t dest, CMDS cmd, uint8_t id, uint8_t *data, unsigned len)
 {

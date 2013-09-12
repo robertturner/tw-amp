@@ -25,7 +25,9 @@ enum parameters
 	UI_TONE_TIMEOUT_MS,
 	DEBOUNCE_MS,
 	VOL_DB_STEP,
-	VOL_STEP_OFFSET
+	VOL_STEP_OFFSET,
+	AUTOMUTE_SPDIF_INPUT,
+	AUTOMUTE_ANALOG_INPUT,
 };
 
 static const int32_t paramDefaults[] = 
@@ -38,6 +40,8 @@ static const int32_t paramDefaults[] =
 	4,									// DEBOUNCE_MS
 	FtoQ(2.0F, int32_t, 2).RawVal,		// VOL_DB_STEP
 	2,									// VOL_STEP_OFFSET
+	0x0F,								// AUTOMUTE_SPDIF_INPUT Tas5508::AutomuteDelay110ms | Tas5508::AutomuteThreshBit1
+	0xDF,								// AUTOMUTE_ANALOG_INPUT Tas5508::AutomuteDelay110ms | Tas5508::AutomuteThreshBit13
 };
 
 static const dataTypes paramTypes[sizeof(paramDefaults) / sizeof(int32_t)] = 
@@ -50,6 +54,8 @@ static const dataTypes paramTypes[sizeof(paramDefaults) / sizeof(int32_t)] =
 	q0,		// DEBOUNCE_MS
 	q2,		// VOL_DB_STEP
 	q0,		// VOL_STEP_OFFSET
+	q0,		// AUTOMUTE_SPDIF_INPUT
+	q0,		// AUTOMUTE_ANALOG_INPUT
 };
 
 
@@ -66,6 +72,8 @@ static const ParamManager::paramChangedHandler paramChangedHandlers[sizeof(param
 	0,							// DEBOUNCE_MS
 	uiCtrlParamUpdater,			// VOL_DB_STEP
 	uiCtrlParamUpdater,			// VOL_STEP_OFFSET
+	ampCtrlParamUpdater,		// AUTOMUTE_SPDIF_INPUT
+	ampCtrlParamUpdater,		// AUTOMUTE_ANALOG_INPUT
 };
 
 #endif // _H_PARAMS

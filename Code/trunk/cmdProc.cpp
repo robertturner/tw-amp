@@ -14,23 +14,48 @@ static bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsig
 
 BmsSlave bmsNode0(&(Uart::Uart0), &(Uart::Uart1), slaveCmdProcess, BmsComms::TYPE_TWAMP, rxBuff1, sizeof(rxBuff1), txBuff1, sizeof(txBuff1));
 
+static uint16_t eventRate = 0, eventCountdown = 0, pendingEvents;
+int32_t eventVals[16];
 
-
-enum BmsCmds
+bool SendEvent(uint16_t event, int32_t val)
 {
-	CMDS_GET_INCREMENTING_VAL = BmsProc::CMDS_RESET_ADDRESS + 0x10,
-	CMDS_SET_INCREMENTING_VAL,
-	CMDS_GET_USER_DATA,
-	CMDS_GET_PARAM,
-	CMDS_SET_PARAM,
-	CMDS_GET_NUM_PARAMS,
-	CMDS_GET_VAR,
-	CMDS_GET_NUM_VARS,
-	CMDS_I2C_TRANSFER,
-	CMDS_CLEAR_ERRORS,
-	CMDS_FORCE_IO,
-	CMDS_FORCE_UI_EVENT
-};
+	if (event >= sizeof(eventVals)/sizeof(*eventVals))
+		return false;
+	pendingEvents |= _BV(event);
+	eventVals[event] = val;
+	eventCountdown = eventRate;
+	return true;
+}
+
+bool CheckEvents()
+{
+	if (!pendingEvents)
+		return false;
+	if (eventCountdown)
+	{
+		--eventCountdown;
+		return false;
+	}
+	uint16_t i;
+	for (i = 0; i < sizeof(eventVals)/sizeof(*eventVals); ++i)
+	{
+		if (_BV(i) & pendingEvents)
+		{
+			pendingEvents &= ~_BV(i);
+			break;
+		}
+	}
+	if (i < sizeof(eventVals)/sizeof(*eventVals))
+	{
+
+		int32_t r[2];
+		((uint16_t*)r)[1] = i;
+		r[1] = eventVals[i];
+		bmsNode0.RxSendCmd((BmsProc::CMDS)CMDS_UPDATE_EVENT, BMS_MASTER_ADDRESS, (uint8_t*)(((uint16_t*)r) + 1), 6);
+		return true;
+	}
+	return false;
+}
 
 enum BmsVars
 {
@@ -331,6 +356,7 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 					bmsComms->RxRespond(src, command, msgId, 0, 0);
 			}
 			break;
+
 		case CMDS_FORCE_UI_EVENT:
 			{
 				if (destAddress == BMS_BROADCAST)
@@ -345,6 +371,26 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 				bmsComms->RxRespond(src, command, msgId, &r, 1);
 			}
 			break;
+
+		case CMDS_UPDATE_EVENT:
+			{
+				if (destAddress == BMS_BROADCAST)
+					return false;
+				if (rxDataLen != 4 && rxDataLen != 0)
+				{
+					successful = false;
+					break;
+				}
+				if (rxDataLen == 4)
+				{
+					ampCtrl.Feedbacks = (AmpCtrl::FeedbackUpdates)(((uint16_t*)rxDataW)[0]);
+					eventRate = ((uint16_t*)rxDataW)[1];
+				}
+				uint16_t r[] = { (uint16_t)ampCtrl.Feedbacks, eventRate };
+				bmsComms->RxRespond(src, command, msgId, (uint8_t*)&r, sizeof(r));
+			}
+			break;
+
 		case BmsProc::CMDS_PROG_START_BOOT:
 		case BmsProc::CMDS_PROG_BOOTLOADER:
 			{

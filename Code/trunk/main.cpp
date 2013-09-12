@@ -14,10 +14,6 @@
 
 static volatile bool hadATick = false;
 
-extern "C" void SysTick_Handler()
-{
-	hadATick = true;
-}
 
 static void uart0Callback(Uart::IntStatus status)
 {
@@ -65,6 +61,7 @@ extern "C" int main()
 		// Flash power saving
 		FMC->u32FATCON = _BV(0) | _BV(4);
 		SYSCLK->CLKSEL1.UART_S = 2; // Int 22MHz
+		NVIC_SetPriority(SysTick_IRQn, (1 << __NVIC_PRIO_BITS) - 1);
 	}
 	M051Ctrl::regLock();
 
@@ -74,13 +71,6 @@ extern "C" int main()
 	
 	ParamManager::initialise(sizeof(paramDefaults) / sizeof(int32_t), paramDefaults, paramChangedHandlers);
 
-
-#if 0
-	Gpio led(2, _BV(2));
-	led = 0;
-	led.configDir(Gpio::DirOutputFull);
-#endif
-
 	ampReset.configDir(Gpio::DirOutputFull);
 	ampPdn.configDir(Gpio::DirOutputFull);
 	pbtl.configDir(Gpio::DirOutputFull);
@@ -89,13 +79,6 @@ extern "C" int main()
 	clip.configDir(Gpio::DirInputTristate);
 	otw.configDir(Gpio::DirInputTristate);
 	fault.configDir(Gpio::DirInputTristate);
-
-	/* Debug info:
-		CS8416:
-			- got running on input 0 with following I2C tx commands: 132, 128, 133
-			
-	*/
-
 
 	Adc::initialise();
 
@@ -121,7 +104,8 @@ extern "C" int main()
 			hadATick = 0;
 			M051Ctrl::patWatchdog();
 
-			ampCtrl.Do();
+			while (CheckEvents())
+			{ }
 
 			
 			//io11 = 1;
@@ -131,4 +115,10 @@ extern "C" int main()
 	}
 
 	return 0;
+}
+
+extern "C" void SysTick_Handler()
+{
+	hadATick = true;
+	ampCtrl.Do();
 }

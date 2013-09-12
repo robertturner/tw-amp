@@ -70,3 +70,12 @@ I2Cdrv::Status Tas5508::SetTone(unsigned val, bool bass)
 	return r;
 }
 
+I2Cdrv::Status Tas5508::SetAutomute(Tas5508::AutomuteVals vals)
+{
+	uint8_t b[] = { REG_AUTOMUTE_CONTROL, // cmd
+		(uint8_t)vals };
+	I2Cdrv::Status r = I2Cdrv::Transfer(I2C_ADDR_TAS5508, b, sizeof(b), 0, 0);
+	for (; r == I2Cdrv::Busy; r = I2Cdrv::GetStatus())
+	{ }
+	return r;
+}

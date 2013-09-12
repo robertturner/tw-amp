@@ -36,6 +36,7 @@ public:
 		TYPE_BMS_DEVEL1 = 0x21,
 		TYPE_MASTER_BOOT = 0x40,
 		TYPE_BMS_BOOT = 0x41,
+		TYPE_TWAMP_BOOT = 0x49,
 		TYPE_BMS_DEVEL1_BOOT = 0x61
 	} TYPE_IDS;
 
@@ -108,16 +109,12 @@ public:
 	typedef bool (*processMsg_t)(BmsProc *bmsProc, msgContext_t *msg, unsigned rxDataLen);
 
 	inline BmsProc(BmsComms *comms, Uart *putcResp, Uart *putcFwd, processMsg_t processor, unsigned *rxBuff, unsigned rxBuffLen) FORCE_INLINE
-		: comms_m(comms), putcResp_m(putcResp), putcFwd_m(putcFwd), processor_m(processor), rxCrc_m(0), 
-#if BMS_MASTER_CODE
-		pktId_m(0), 
-#endif
-		rxBuffLen_m(rxBuffLen), rxBuffIdx_m(0), txId_m(0), rxBuff_m(rxBuff)
+		: comms_m(comms), putcResp_m(putcResp), putcFwd_m(putcFwd), processor_m(processor), rxCrc_m(0), pktId_m(0), rxBuffLen_m(rxBuffLen), rxBuffIdx_m(0), txId_m(0), rxBuff_m(rxBuff)
 	{ }
 
 	void PacketDecode(uint8_t c);
 
-	uint8_t SendCmd(CMDS command, unsigned destID, uint8_t *txData, unsigned txLen);
+	uint8_t SendCmd(CMDS command, uint8_t destID, uint8_t *txData, unsigned txLen);
 	inline bool MasterBusy() FORCE_INLINE { return txId_m != 0; }
 	inline unsigned MasterProcID() FORCE_INLINE { return txId_m; }
 	inline void ResetMaster() FORCE_INLINE { txId_m = 0; }
@@ -143,9 +140,7 @@ protected:
 	Uart *putcResp_m, *putcFwd_m;
 	processMsg_t processor_m;
 	uint8_t rxCrc_m;
-#if BMS_MASTER_CODE
 	uint8_t pktId_m;
-#endif
 	unsigned rxBuffLen_m;
 	unsigned rxBuffIdx_m;
 	unsigned txId_m;
@@ -179,11 +174,11 @@ public:
 	inline void RxDecode(uint8_t c) FORCE_INLINE { rx_m.PacketDecode(c); }
 	inline void TxDecode(uint8_t c) FORCE_INLINE { tx_m.PacketDecode(c); }
 
-	inline uint8_t RxSendCmd(BmsProc::CMDS command, unsigned destID, uint8_t *txData, unsigned txLen) FORCE_INLINE
+	inline uint8_t RxSendCmd(BmsProc::CMDS command, uint8_t destID, uint8_t *txData, unsigned txLen) FORCE_INLINE
 	{
 		return rx_m.SendCmd(command, destID, txData, txLen);
 	}
-	inline uint8_t TxSendCmd(BmsProc::CMDS command, unsigned destID, uint8_t *txData, unsigned txLen) FORCE_INLINE
+	inline uint8_t TxSendCmd(BmsProc::CMDS command, uint8_t destID, uint8_t *txData, unsigned txLen) FORCE_INLINE
 	{
 		return tx_m.SendCmd(command, destID, txData, txLen);
 	}
