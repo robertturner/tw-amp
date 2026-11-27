@@ -118,6 +118,8 @@ public:
 	inline bool MasterBusy() FORCE_INLINE { return txId_m != 0; }
 	inline unsigned MasterProcID() FORCE_INLINE { return txId_m; }
 	inline void ResetMaster() FORCE_INLINE { txId_m = 0; }
+	// True when no frame is partly received
+	inline bool RxIdle() FORCE_INLINE { return rxBuffIdx_m == 0; }
 
 	void RxRespond(uint8_t dest, CMDS cmd, uint8_t id, uint8_t *data, unsigned len);
 
@@ -178,6 +180,15 @@ public:
 	{
 		return rx_m.SendCmd(command, destID, txData, txLen);
 	}
+	// Unsolicited notification upstream: nothing ever acknowledges it, so don't leave
+	// the sender marked busy (bug B2: that blocked every event after the first).
+	inline uint8_t RxSendNotify(BmsProc::CMDS command, uint8_t destID, uint8_t *txData, unsigned txLen) FORCE_INLINE
+	{
+		uint8_t id = rx_m.SendCmd(command, destID, txData, txLen);
+		rx_m.ResetMaster();
+		return id;
+	}
+	inline bool RxIdle() FORCE_INLINE { return rx_m.RxIdle(); }
 	inline uint8_t TxSendCmd(BmsProc::CMDS command, uint8_t destID, uint8_t *txData, unsigned txLen) FORCE_INLINE
 	{
 		return tx_m.SendCmd(command, destID, txData, txLen);

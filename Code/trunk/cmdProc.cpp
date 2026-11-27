@@ -7,6 +7,7 @@
 #include <i2c.h>
 #include "ampCtrl.h"
 #include "uiCtrl.h"
+#include "critical.h"
 
 static unsigned rxBuff1[BMS_PROC_RX_BUFF_LEN / 4], txBuff1[BMS_PROC_TX_BUFF_LEN / 4];
 
@@ -14,29 +15,48 @@ static bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsig
 
 BmsSlave bmsNode0(&(Uart::Uart0), &(Uart::Uart1), slaveCmdProcess, BmsComms::TYPE_TWAMP, rxBuff1, sizeof(rxBuff1), txBuff1, sizeof(txBuff1));
 
-static uint16_t eventRate = 0, eventCountdown = 0, pendingEvents;
-int32_t eventVals[16];
+// Event state is written from the UART and SysTick interrupts (SendEvent) and consumed
+// from the main loop (CheckEvents), so every update is done with interrupts disabled.
+static volatile uint16_t eventRate = 0, eventCountdown = 0, pendingEvents = 0;
+static volatile int32_t eventVals[16];
 
 bool SendEvent(uint16_t event, int32_t val)
 {
 	if (event >= sizeof(eventVals)/sizeof(*eventVals))
 		return false;
+	uint32_t primask = irqSave();
 	pendingEvents |= _BV(event);
 	eventVals[event] = val;
 	eventCountdown = eventRate;
+	irqRestore(primask);
 	return true;
 }
 
+// Called from the main loop. Sends at most one pending event.
 bool CheckEvents()
 {
+	uint16_t i;
+	int32_t val;
+
+	uint32_t primask = irqSave();
 	if (!pendingEvents)
+	{
+		irqRestore(primask);
 		return false;
+	}
 	if (eventCountdown)
 	{
 		--eventCountdown;
+		irqRestore(primask);
 		return false;
 	}
-	uint16_t i;
+	// Don't start talking while a request is half received: the reply to it would
+	// be sent from the UART interrupt and the two frames could interleave.
+	if (!bmsNode0.RxIdle())
+	{
+		irqRestore(primask);
+		return false;
+	}
 	for (i = 0; i < sizeof(eventVals)/sizeof(*eventVals); ++i)
 	{
 		if (_BV(i) & pendingEvents)
@@ -45,16 +65,18 @@ bool CheckEvents()
 			break;
 		}
 	}
-	if (i < sizeof(eventVals)/sizeof(*eventVals))
-	{
+	val = eventVals[i];
+	irqRestore(primask);
 
-		int32_t r[2];
-		((uint16_t*)r)[1] = i;
-		r[1] = eventVals[i];
-		bmsNode0.RxSendCmd((BmsProc::CMDS)CMDS_UPDATE_EVENT, BMS_MASTER_ADDRESS, (uint8_t*)(((uint16_t*)r) + 1), 6);
-		return true;
-	}
-	return false;
+	// Mask the UART0 interrupt (which sends command replies on the same port) while the
+	// event frame goes out, so the two can never interleave. Received bytes wait in the FIFO.
+	NVIC_DisableIRQ(UART0_IRQn);
+	int32_t r[2];
+	((uint16_t*)r)[1] = i;
+	r[1] = val;
+	bmsNode0.RxSendNotify((BmsProc::CMDS)CMDS_UPDATE_EVENT, BMS_MASTER_ADDRESS, (uint8_t*)(((uint16_t*)r) + 1), 6);
+	NVIC_EnableIRQ(UART0_IRQn);
+	return true;
 }
 
 enum BmsVars
@@ -159,7 +181,7 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 					uint32_t resp[2];
 					*resp = val;
 					((uint16_t*)resp)[2] = index;
-					((uint16_t*)resp)[3] = (uint16_t)paramTypes[index];
+					((uint16_t*)resp)[3] = (uint16_t)((index < NUM_PARAMS) ? paramTypes[index] : q0);
 					bmsComms->RxRespond(src, command, msgId, (uint8_t*)resp, 8);
 				}
 				else
@@ -171,6 +193,7 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 			break;
 
 		case CMDS_SET_PARAM:
+		case CMDS_SET_PARAM_DEFERRED:
 			{
 				if (destAddress == BMS_BROADCAST)
 					return false;
@@ -181,7 +204,8 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 				}
 				int32_t val = *((int32_t*)rxDataW);
 				uint16_t index = *(((uint16_t*)rxDataW) + 2);
-				if (ParamManager::setParam32(index, val))
+				ParamManager::SaveMode mode = ((int)command == CMDS_SET_PARAM_DEFERRED) ? ParamManager::SaveDeferred : ParamManager::SaveNow;
+				if (ParamManager::setParam32(index, val, mode))
 					bmsComms->RxRespond(src, command, msgId, 0, 0);
 				else
 				{
@@ -300,7 +324,8 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 					0: resp status
 					1-n: rxData (rxLen)
 				*/
-				if (rxDataLen < 3 || (rxDataLen != (3 + rxData[1])))
+				if (rxDataLen < 3 || (rxDataLen != (3u + rxData[1])) ||
+					rxData[2] > I2C_TRANSFER_MAX_RX) // respBuff below is a VLA on the ISR stack
 				{
 					successful = false;
 					break;
@@ -388,6 +413,23 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 				}
 				uint16_t r[] = { (uint16_t)ampCtrl.Feedbacks, eventRate };
 				bmsComms->RxRespond(src, command, msgId, (uint8_t*)&r, sizeof(r));
+			}
+			break;
+
+		case CMDS_STANDBY:
+			{
+				if (destAddress == BMS_BROADCAST)
+					return false;
+				if (rxDataLen > 1 || (rxDataLen == 1 && rxData[0] > 1))
+				{
+					successful = false;
+					break;
+				}
+				if (rxDataLen == 1)
+					ampCtrl.SetStandby(rxData[0] != 0);
+				// Reports the requested state; GET_VAR AMPCTRL_STATE shows when it has been reached (5 = Standby)
+				uint8_t r = ampCtrl.StandbyRequested() ? 1 : 0;
+				bmsComms->RxRespond(src, command, msgId, &r, 1);
 			}
 			break;
 

@@ -166,9 +166,13 @@ static void runFmc(ISPCMD_t cmd, uint32_t addr)
 	{ }
 }
 
+// The ISPCMD_t unions below are zeroed first: only FCTRL/FCEN/FOEN are set, and the
+// remaining (reserved) bits of FMC->ISPCMD must not get stack garbage. GCC 4.6
+// happened to produce a clean constant; GCC 15 does a read-modify-write.
 uint32_t FirmwareManager::readWord(uint32_t addr)
 {
 	ISPCMD_t cmd;
+	cmd.u32ispcmd = 0;
 	cmd.ispcmd.FCTRL = 0;
 	cmd.ispcmd.FCEN = 0;
 	cmd.ispcmd.FOEN = 0;
@@ -181,6 +185,7 @@ void FirmwareManager::writeWord(uint32_t addr, uint32_t dataWord)
 {
 	FMC->ISPDAT = dataWord;
 	ISPCMD_t cmd;
+	cmd.u32ispcmd = 0;
 	cmd.ispcmd.FCTRL = 1;
 	cmd.ispcmd.FCEN = 0;
 	cmd.ispcmd.FOEN = 1;
@@ -190,6 +195,7 @@ void FirmwareManager::writeWord(uint32_t addr, uint32_t dataWord)
 void FirmwareManager::erasePage(uint32_t addr)
 {
 	ISPCMD_t cmd;
+	cmd.u32ispcmd = 0;
 	cmd.ispcmd.FCTRL = 2;
 	cmd.ispcmd.FCEN = 0;
 	cmd.ispcmd.FOEN = 1;

@@ -41,7 +41,7 @@ void UICtrl::CheckIO()
 		{
 			prevButtonState = button;
 			ParamManager::getParam(DEBOUNCE_MS, buttonDebounce);
-			encDebounce = MS_TO_TICKS(buttonDebounce);
+			buttonDebounce = MS_TO_TICKS(buttonDebounce); // was assigned to encDebounce (typo)
 			if (button)
 				Event(UIEvents::ButtonPress);
 		}
@@ -98,7 +98,7 @@ void UICtrl::Action(UIStates::States state, bool entering)
 					else if (idx >= (int)(sizeof(volDBs)/sizeof(*volDBs)))
 						idx = sizeof(volDBs)/sizeof(*volDBs) - 1;
 					vol = volDBs[idx];
-					ParamManager::setParam(VOLUME_DB, vol);
+					ParamManager::setParam(VOLUME_DB, vol, ParamManager::SaveDeferred); // B3: no flash write per encoder step
 				}
 			}			
 			else if (RunPending(UIEvents::ButtonPress) || RunPending(UIEvents::BassUpdate))
@@ -159,7 +159,7 @@ void UICtrl::Action(UIStates::States state, bool entering)
 				{
 					// Update param (event gets called once updated)
 					val += tmp ? 1 : -1;
-					ParamManager::setParam(param, val); // will cause an event update (reseting the timer)
+					ParamManager::setParam(param, val, ParamManager::SaveDeferred); // will cause an event update (reseting the timer)
 				}
 			}
 			else if (TimerUp() || RunPending(UIEvents::VolUpdate))

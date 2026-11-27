@@ -22,8 +22,13 @@ enum BmsCmds
 	CMDS_CLEAR_ERRORS,
 	CMDS_FORCE_IO,
 	CMDS_FORCE_UI_EVENT,
-	CMDS_UPDATE_EVENT
+	CMDS_UPDATE_EVENT,
+	CMDS_SET_PARAM_DEFERRED,	// 0x1F: as SET_PARAM, but flash is written once the value has been idle for 2 s
+	CMDS_STANDBY				// 0x20: [] -> [u8 standby]; [0|1] -> [u8 standby]
 };
+
+// Largest rxLen accepted by CMDS_I2C_TRANSFER (the response buffer is on the ISR stack)
+#define I2C_TRANSFER_MAX_RX	32
 
 bool SendEvent(uint16_t event, int32_t val);
 

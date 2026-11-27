@@ -35,7 +35,8 @@ namespace AmpStates
 		Start,
 		Run,
 		CommError,
-		SoftError
+		SoftError,
+		Standby		// B5: amp powered down by command 0x20; not persisted (power-on is always active)
 	};
 }
 
@@ -61,9 +62,13 @@ public:
 	};
 
 	AmpCtrl()
-		: FSM(AmpStates::Init), Feedbacks((FeedbackUpdates)0), err_m(ErrorNone), softErrCnt_m(0), commsErrCnt_m(0)
+		: FSM(AmpStates::Init), Feedbacks((FeedbackUpdates)0), err_m(ErrorNone), softErrCnt_m(0), commsErrCnt_m(0), standbyReq_m(false)
 	{ }
-	
+
+	// Request standby (true) or normal operation (false). Acted on by the state machine on its next tick.
+	inline void SetStandby(bool standby) { standbyReq_m = standby; }
+	inline bool StandbyRequested() { return standbyReq_m; }
+
 	inline void SetErr(ErrorTypes err) { err_m = err; }
 	inline void ClearErr() { softErrCnt_m = 0; commsErrCnt_m = 0; }
 	inline unsigned NumSoftErr() { return softErrCnt_m; }
@@ -76,6 +81,7 @@ protected:
 private:
 	ErrorTypes err_m;
 	unsigned softErrCnt_m, commsErrCnt_m;
+	volatile bool standbyReq_m;
 };
 
 extern AmpCtrl ampCtrl;

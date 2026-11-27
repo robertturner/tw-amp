@@ -28,12 +28,13 @@ enum parameters
 	VOL_STEP_OFFSET,
 	AUTOMUTE_SPDIF_INPUT,
 	AUTOMUTE_ANALOG_INPUT,
+	NUM_PARAMS
 };
 
 static const int32_t paramDefaults[] = 
 {
 	0,									// INPUT_SRC
-	0x3FF,								// VOLUME_DB
+	-80,								// VOLUME_DB: -20 dB (1/4 dB units). Bug B1: was 0x3FF, a register value, which clamped to +17.75 dB
 	0,									// AMP_BASS
 	0,									// AMP_TREBLE
 	5000,								// UI_TONE_TIMEOUT_MS

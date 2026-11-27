@@ -107,6 +107,9 @@ extern "C" int main()
 			while (CheckEvents())
 			{ }
 
+			// The only place param flash is written (see ParamManager)
+			ParamManager::Service();
+
 			
 			//io11 = 1;
 			M051Ctrl::enterSleep();

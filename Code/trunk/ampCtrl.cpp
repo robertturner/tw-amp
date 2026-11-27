@@ -99,8 +99,8 @@ void AmpCtrl::Action(AmpStates::States state, bool entering)
 		{
 			if (TimerUp())
 			{
-				NewState(AmpStates::Start);
-			}			
+				NewState(standbyReq_m ? AmpStates::Standby : AmpStates::Start);
+			}
 			else if (!TimerRunning())
 			{
 				AMP_RESET_ON();
@@ -149,7 +149,11 @@ void AmpCtrl::Action(AmpStates::States state, bool entering)
 		}
 		else
 		{
-			if (err_m != ErrorNone)
+			if (standbyReq_m)
+			{
+				NewState(AmpStates::Standby);
+			}
+			else if (err_m != ErrorNone)
 			{
 				uiCtrl.Reset();
 				if (err_m == ErrorSoft)
@@ -188,6 +192,30 @@ void AmpCtrl::Action(AmpStates::States state, bool entering)
 		{
 			// Do anything here?
 			NewState(AmpStates::Init);
+		}
+		break;
+	case AmpStates::Standby:
+		// Same lines the boot sequence uses: TAS5508 power-down (soft mute) first, then
+		// reset and ADC power-down once it has ramped. Waking re-runs Init -> Start -> Run,
+		// which re-applies input, tone and volume from the stored params.
+		if (entering)
+		{
+			uiCtrl.Reset();
+			AMP_PDN_ON();
+			StartTimer(MS_TO_TICKS(100));
+		}
+		else
+		{
+			if (!standbyReq_m)
+			{
+				NewState(AmpStates::Init);
+			}
+			else if (TimerUp())
+			{
+				AMP_RESET_ON();
+				AN_PDN_ON();
+				TimerReset();
+			}
 		}
 		break;
 	default:

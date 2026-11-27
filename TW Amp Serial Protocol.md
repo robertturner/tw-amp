@@ -103,6 +103,8 @@ All commands are addressed (not broadcast) and are request/response. Only send t
 | `0x1C` | Force IO (debug) | `[pin][0/1]` | none |
 | `0x1D` | Force UI event | `[eventMask u8]` | `[pending u8]` |
 | `0x1E` | **Event subscription** | `[u16 mask][u16 delayMs]`, or empty to read | `[u16 mask][u16 delayMs]` |
+| `0x1F` | **Set param, deferred save** *(2026 firmware)* | `[i32 value][u16 index]`, as 0x16 | none (empty ack). Applied at once; flash is written after 2 s with no further change. Use it for sliders. |
+| `0x20` | **Standby** *(2026 firmware)* | none = query; `[01]` = standby; `[00]` = run | `[u8 requested]`. Var 2 (amp state) reads 5 once standby has been reached. Not persisted, so the amp always powers up running. |
 | `0x21` | Start bootloader update | `[u32 size][u32 crc32]` | none |
 | `0x25` | Bootloader data chunk | data (multiple of 4) | none |
 | `0x29` / `0x2A` | Read CRC boot / app | none | `[u32 size][u32 expectedCrc][u32 actualCrc]` |
@@ -137,7 +139,7 @@ Select analog: `7D 01 00 04 16 03 00 00 00 00 00 F7 7E`.
 |---|---|---|
 | 0 | I²C comms error count | increments each time the amp re-initialises after an I²C failure |
 | 1 | soft error count | |
-| 2 | amp state | 0 Init, 1 Start, 2 **Run**, 3 CommError, 4 SoftError |
+| 2 | amp state | 0 Init, 1 Start, 2 **Run**, 3 CommError, 4 SoftError, 5 Standby *(2026 firmware)* |
 | 3 | UI state | 0 Init, 1 Normal, 2 BassEdit, 3 TrebleEdit, 4 SoftError |
 | 4 | amp FSM timer (ms) | |
 | 5 | UI FSM timer (ms) | |
@@ -209,3 +211,19 @@ The protocol and the app programmer (`BmsProc.StartProgApp`) are in the **EVLib*
 | B5 | No power or standby command. `PSU_CTRL` (P1.1) is defined in `hardware.h` but never driven. | HA can't switch the amp on or off. | Mute (volume −951, or TAS5508 soft-mute reg 0x0F through I²C), or a firmware addition. |
 | B6 | Commands, I²C transfers and flash writes all run inside the UART ISR. The encoder path does the same from SysTick. | Lockstep request/response is required. A front panel and serial used at the same moment could race. | Host: one outstanding request at a time, timeout of about 300 ms. |
 | B7 | The front-panel LED code is stubbed (`// Update LEDs`). The encoder and button on IO1–IO3 *are* implemented. | | |
+
+### 6.1 Fixed in the 2026 firmware (GCC 15 build)
+
+The fingerprint (`sig32`) changes with every build, so read it from Enumerate to tell which firmware is running.
+
+| # | Fix |
+|---|---|
+| B1 | The default volume is −20 dB (−80). This only applies after a parameter reset; stored values are kept. |
+| B2 | Every event is delivered, not only the first per boot. Events are sent from the main loop only while no request is half received, with the UART0 interrupt masked for the ~20 ms of the frame. The event flags are updated atomically. A host request that arrives during an event waits in the 16-byte RX FIFO. |
+| B3 | Parameters live in a RAM copy. Flash is written from the main loop only, never from an interrupt: `0x16` writes on the next 1 ms tick, while `0x1F` and the front-panel encoder write after 2 s idle. A Set to the value already stored writes nothing. Get param reads the RAM copy, so it reflects a deferred value straight away. |
+| B4 | Indexes ≥ 10 are rejected with FAIL `02`. Get param's `qType` lookup is bounded too. |
+| B5 | Standby (`0x20`): TAS5508 power-down (soft mute), then after 100 ms the TAS5508 reset and the ADC power-down. Waking re-runs Init → Start → Run, which re-applies input, tone and volume. `PSU_CTRL` (P1.1) is still not driven. |
+| — | I²C pass-through: `rxLen` > 32 is rejected with FAIL `02` (it sized a VLA on the ISR stack). |
+| — | The flash command word (`FMC->ISPCMD`) is built from zero, where it used to come from uninitialised stack. |
+| — | If flash holds more params than the firmware knows, the load no longer overruns a stack array. |
+| — | Button debounce: the debounce time was being stored in the encoder's counter (a typo). |

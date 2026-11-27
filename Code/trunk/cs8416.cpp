@@ -54,7 +54,7 @@ I2Cdrv::Status Cs8416::SetInput(unsigned input)
 	uint8_t b[] = { AutoInc | Control2, // cmd
 		4 << EMPH_CNTL0, // Auto emphasis
 		0,
-		_BV(RUN) | input << RXSEL0,
+		(uint8_t)(_BV(RUN) | input << RXSEL0),
 		_BV(SOLRPOL) | _BV(SODEL) | _BV(SOMS)
 	};
 
