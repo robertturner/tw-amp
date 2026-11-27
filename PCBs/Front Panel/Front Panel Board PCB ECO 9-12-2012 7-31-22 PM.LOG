@@ -1,0 +1,7 @@
+Removed Pin From Net: NetName=NetLED3_2 Pin=R4-2
+Removed Pin From Net: NetName=NetLED2_2 Pin=R5-2
+Removed Pin From Net: NetName=NetLED14_2 Pin=R6-2
+Added Pin To Net: NetName=NetLED2_2 Pin=R4-2
+Added Pin To Net: NetName=NetLED14_2 Pin=R5-2
+Added Pin To Net: NetName=NetLED3_2 Pin=R6-2
+Added Room: Name=Front Panel

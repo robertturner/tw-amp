@@ -548,7 +548,7 @@ namespace TWAmpLibs
         {
             public byte Events { get; protected set; }
             public CmdForceUIEvent(byte events, object state)
-                : base(ToCmd(TWAMP_CMDS.CMDS_GET_USER_DATA))
+                : base(ToCmd(TWAMP_CMDS.CMDS_FORCE_UI_EVENT))
             { Events = events; State = state; }
             public override byte[] TxPacketData
             {

@@ -1,0 +1,39 @@
+
+
+Parts:
+- PCA9532 is 16-bit I2C LED driver, also does inputs
+- MAX5033, LM5009 (0.15A), LM22674MR (0.5A): realitively cost effective switcher for 36V to 12V
+- LMR12010X 12V to 5V
+- SN74CBT3257PWLE for digital selector at present
+
+IO:
+- 2x I2C
+- 3x amp feedback
+- 1x amp reset
+- 1x BTL/PBTL sel, and relay
+- 1x PSU ok sense
+- 2x UART
+- 3x encoder + button
+- 1x Fan pwm
+- 1x psu relay
+Following can be done by IO expander (due to micro current limits for driving 10+ LEDs):
+- 2x buttons (input sel)
+- 2x LEDs bass treble
+- 15x volume LEDs 
+
+Notes:
+
+Done:
+- +5V supply on header/selector
+- Expose I2C via headers
+- Tie BKND_ERROR on TAS5508 to FAULT from TAS5624
+- Expose PSVC output (and probably 3.3V supply)
+- 14 or 12 way header for back panel daughter board towards back of pcb
+- Add amp output clamp diodes
+- Add fan PWM circuit: FET, diode, LC filter
+- PBTL relay (from PBTL sel pin)
+- 12v-conv on header (so can provide own 12v)
+- PSU ok sense
+- PSU on/off ctrl
+- Analog input conditioning as per tas5624a-evm pdf schematics. Input sensitivity (ballpark): 1.5V rms
+

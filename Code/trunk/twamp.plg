@@ -1,0 +1,13 @@
+<html>
+<body>
+<pre>
+<h1>µVision Build Log</h1>
+<h2>Project:</h2>
+C:\Users\Robert\Google Drive\TW Amp\Code\trunk\twamp.uvproj
+Project File Date:  09/08/2012
+
+<h2>Output:</h2>
+"" 
+--- Error: failed to execute '"" '
+Load "C:\\Users\\Robert\\Google Drive\\TW Amp\\Code\\trunk\\bin\\nu-tiny-m051.elf" 
+Load "C:\\Users\\Robert\\Google Drive\\TW Amp\\Code\\trunk\\bin\\nu-tiny-m051.elf" 

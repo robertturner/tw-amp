@@ -1,0 +1,53 @@
+Protel Design System Design Rule Check
+PCB File : \Users\Robert\Google Drive\TW Amp\PCBs\PCB1.PcbDoc
+Date     : 20/11/2012
+Time     : 7:56:55 a.m.
+
+Processing Rule : Short-Circuit Constraint (Allowed=No) (All),(All)
+Rule Violations :0
+
+Processing Rule : Broken-Net Constraint ( (All) )
+Rule Violations :0
+
+Processing Rule : Clearance Constraint (Gap=8mil) (All),(All)
+Rule Violations :0
+
+Processing Rule : Width Constraint (Min=8mil) (Max=500mil) (Preferred=10mil) (All)
+Rule Violations :0
+
+Processing Rule : Height Constraint (Min=0mil) (Max=1000mil) (Prefered=500mil) (Disabled)(All)
+Rule Violations :0
+
+Processing Rule : Hole Size Constraint (Min=23.622mil) (Max=196.85mil) (All)
+   Violation         Pad P105-3(137.795mil,1374.803mil)  Multi-Layer  Actual Hole Size = 0mil
+   Violation         Pad P105-4(137.795mil,1274.803mil)  Multi-Layer  Actual Hole Size = 0mil
+   Violation         Pad P105-7(137.795mil,974.803mil)  Multi-Layer  Actual Hole Size = 0mil
+   Violation         Pad P105-8(137.795mil,874.803mil)  Multi-Layer  Actual Hole Size = 0mil
+   Violation         Pad P105-11(137.795mil,574.803mil)  Multi-Layer  Actual Hole Size = 0mil
+   Violation         Pad P105-12(137.795mil,474.803mil)  Multi-Layer  Actual Hole Size = 0mil
+Rule Violations :6
+
+Processing Rule : Room CS8416 (Bounding Region = (250mil, 145mil, 14170mil, 7860mil) (InComponentClass('CS8416'))
+Rule Violations :0
+
+Processing Rule : Room I2S to PWM (Bounding Region = (375mil, 355mil, 15620mil, 9170mil) (InComponentClass('I2S to PWM'))
+Rule Violations :0
+
+Processing Rule : Room PWM power stage (Bounding Region = (500mil, 475mil, 15120mil, 8835mil) (InComponentClass('PWM power stage'))
+Rule Violations :0
+
+Processing Rule : Room Main (Bounding Region = (480.709mil, 529.921mil, 11526.378mil, 7661.417mil) (InComponentClass('Main'))
+Rule Violations :0
+
+Processing Rule : Room ADC (Bounding Region = (578.74mil, 568.898mil, 11346.828mil, 7553.543mil) (InComponentClass('ADC'))
+Rule Violations :0
+
+Processing Rule : Room Micro (Bounding Region = (440.551mil, 518.898mil, 13243.701mil, 7772.047mil) (InComponentClass('Micro'))
+Rule Violations :0
+
+Processing Rule : Room Supplies (Bounding Region = (-2361.787mil, 1589.37mil, 9157.48mil, 8626.774mil) (InComponentClass('Supplies'))
+Rule Violations :0
+
+
+Violations Detected : 6
+Time Elapsed        : 00:00:02

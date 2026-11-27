@@ -1,0 +1,16 @@
+Removed Pin From Net: NetName=NetLED16_2 Pin=R19-2
+Removed Pin From Net: NetName=NetLED17_2 Pin=R20-2
+Removed Pin From Net: NetName=NetLED18_2 Pin=R21-2
+Removed Pin From Net: NetName=NetLED19_2 Pin=R22-2
+Removed Pin From Net: NetName=NetLED23_2 Pin=R26-2
+Removed Pin From Net: NetName=NetLED24_2 Pin=R27-2
+Removed Pin From Net: NetName=NetLED25_2 Pin=R28-2
+Removed Pin From Net: NetName=NetLED26_2 Pin=R29-2
+Added Pin To Net: NetName=NetLED26_2 Pin=R19-2
+Added Pin To Net: NetName=NetLED25_2 Pin=R20-2
+Added Pin To Net: NetName=NetLED24_2 Pin=R21-2
+Added Pin To Net: NetName=NetLED23_2 Pin=R22-2
+Added Pin To Net: NetName=NetLED16_2 Pin=R26-2
+Added Pin To Net: NetName=NetLED17_2 Pin=R27-2
+Added Pin To Net: NetName=NetLED18_2 Pin=R28-2
+Added Pin To Net: NetName=NetLED19_2 Pin=R29-2

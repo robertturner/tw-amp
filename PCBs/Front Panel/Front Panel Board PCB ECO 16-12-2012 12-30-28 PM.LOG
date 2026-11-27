@@ -1,0 +1,4 @@
+Change Net Name : Old Net Name=NetLED21_1 New Net Name=NetLED22_1
+Change Net Name : Old Net Name=NetLED22_1 New Net Name=NetLED21_1
+Added Member To Class: ClassName=Front Panel Member=Component LED22 Left Channel
+Added Room: Name=Front Panel

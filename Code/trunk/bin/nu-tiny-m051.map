@@ -1,0 +1,1190 @@
+Archive member included because of file (symbol)
+
+c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_thumb1_case_uqi.o)
+                              bin/objs/cmdProc.o (__gnu_thumb1_case_uqi)
+c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_thumb1_case_uhi.o)
+                              bin/objs/cmdProc.o (__gnu_thumb1_case_uhi)
+c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_udivsi3.o)
+                              bin/objs/./arm_cm0/lib/itoa.o (__aeabi_uidiv)
+c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_dvmd_tls.o)
+                              c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_udivsi3.o) (__aeabi_idiv0)
+
+Discarded input sections
+
+ .text          0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crti.o
+ .data          0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crti.o
+ .bss           0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crti.o
+ .fini          0x00000000        0x4 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crti.o
+ .data          0x00000000        0x4 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtbegin.o
+ .fini_array    0x00000000        0x4 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtbegin.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/lib/memcmp.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/lib/memcmp.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/lib/memcmp.o
+ .text.memcmp   0x00000000       0x20 bin/objs/./arm_cm0/lib/memcmp.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/lib/memset.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/lib/memset.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/lib/memset.o
+ .text.memset   0x00000000       0x12 bin/objs/./arm_cm0/lib/memset.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/lib/memcpy.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/lib/memcpy.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/lib/memcpy.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/lib/strnlen.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/lib/strnlen.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/lib/strnlen.o
+ .text.strnlen  0x00000000       0x16 bin/objs/./arm_cm0/lib/strnlen.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/lib/strncpy.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/lib/strncpy.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/lib/strncpy.o
+ .text.strncpy  0x00000000       0x26 bin/objs/./arm_cm0/lib/strncpy.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/lib/strncmp.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/lib/strncmp.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/lib/strncmp.o
+ .text.strncmp  0x00000000       0x28 bin/objs/./arm_cm0/lib/strncmp.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/lib/itoa.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/lib/itoa.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/lib/itoa.o
+ .text.ultoa    0x00000000       0x54 bin/objs/./arm_cm0/lib/itoa.o
+ .text.itoa     0x00000000       0x26 bin/objs/./arm_cm0/lib/itoa.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/lib/aeabi.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/lib/aeabi.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/lib/aeabi.o
+ .text.__aeabi_atexit
+                0x00000000        0x4 bin/objs/./arm_cm0/lib/aeabi.o
+ .text.__cxa_pure_virtual
+                0x00000000        0x8 bin/objs/./arm_cm0/lib/aeabi.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/crt0.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/crt0.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/crt0.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/core_cm0.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/core_cm0.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/core_cm0.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/dev_cm0.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/dev_cm0.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/dev_cm0.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/fault_handlers.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/fault_handlers.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/fault_handlers.o
+ .text          0x00000000        0x0 bin/objs/bms_comms.o
+ .data          0x00000000        0x0 bin/objs/bms_comms.o
+ .bss           0x00000000        0x0 bin/objs/bms_comms.o
+ .text          0x00000000        0x0 bin/objs/main.o
+ .data          0x00000000        0x0 bin/objs/main.o
+ .bss           0x00000000        0x0 bin/objs/main.o
+ .text          0x00000000        0x0 bin/objs/cmdProc.o
+ .data          0x00000000        0x0 bin/objs/cmdProc.o
+ .bss           0x00000000        0x0 bin/objs/cmdProc.o
+ .group         0x00000000        0x8 bin/objs/paramManager.o
+ .text          0x00000000        0x0 bin/objs/paramManager.o
+ .data          0x00000000        0x0 bin/objs/paramManager.o
+ .bss           0x00000000        0x0 bin/objs/paramManager.o
+ .text._ZN12ParamManager9isDefaultEjRb
+                0x00000000       0x3c bin/objs/paramManager.o
+ .text._ZN12ParamManager11loadDefaultEj
+                0x00000000       0x2c bin/objs/paramManager.o
+ .text          0x00000000        0x0 bin/objs/cs8416.o
+ .data          0x00000000        0x0 bin/objs/cs8416.o
+ .bss           0x00000000        0x0 bin/objs/cs8416.o
+ .group         0x00000000        0x8 bin/objs/tas5508.o
+ .text          0x00000000        0x0 bin/objs/tas5508.o
+ .data          0x00000000        0x0 bin/objs/tas5508.o
+ .bss           0x00000000        0x0 bin/objs/tas5508.o
+ .group         0x00000000        0x8 bin/objs/ampCtrl.o
+ .text          0x00000000        0x0 bin/objs/ampCtrl.o
+ .data          0x00000000        0x0 bin/objs/ampCtrl.o
+ .bss           0x00000000        0x0 bin/objs/ampCtrl.o
+ .group         0x00000000        0x8 bin/objs/uiCtrl.o
+ .text          0x00000000        0x0 bin/objs/uiCtrl.o
+ .data          0x00000000        0x0 bin/objs/uiCtrl.o
+ .bss           0x00000000        0x0 bin/objs/uiCtrl.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/os_init.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/os_init.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/os_init.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/m051/board_lateInit.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/m051/board_lateInit.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/m051/board_lateInit.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZL10shortDelayv
+                0x00000000       0x1c bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl10setForIdleEv
+                0x00000000       0x28 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl17enableInt10kHzClkEv
+                0x00000000       0x30 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl17enableInt22MHzClkEv
+                0x00000000       0x30 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl17enableExt12MHzClkEv
+                0x00000000       0x34 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl14updateTickLoadEv
+                0x00000000       0x24 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl13getTickRateHzEv
+                0x00000000       0x20 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl14setSysTickRateEj
+                0x00000000       0x20 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl17setCpuClkInt10kHzEv
+                0x00000000       0x64 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl17setCpuClkInt22MHzEv
+                0x00000000       0x60 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl21setSysTickSrcHclkDiv2Ev
+                0x00000000       0x44 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl25setSysTickSrcInt22MHzDiv2Ev
+                0x00000000       0x44 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl16setWatchdogClockENS_12WatchdogClksE
+                0x00000000       0x30 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl11setWatchdogENS_13WatchdogCtrlsENS_17WatchdogIntervalsE
+                0x00000000       0x94 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl12setUartClockENS_8UartDevsENS_8UartClksEj
+                0x00000000       0x64 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl14disconnectUartENS_8UartDevsE
+                0x00000000       0x24 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl13disconnectI2CEv
+                0x00000000       0x14 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text._ZN8M051Ctrl14enterDeepSleepEv
+                0x00000000       0xb4 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .bss._ZN8M051Ctrl10extXtlFreqE
+                0x00000000        0x4 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .bss._ZN8M051Ctrl17systemCoreClock_sE
+                0x00000000        0x4 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .bss._ZL8tickFreq
+                0x00000000        0x4 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .data._ZN8M051Ctrl12tickRateHz_sE
+                0x00000000        0x4 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/m051/gpio.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/m051/gpio.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/m051/gpio.o
+ .text._ZN4Gpio16disableInterruptEv
+                0x00000000       0x7c bin/objs/./arm_cm0/m051/gpio.o
+ .text._ZN4Gpio24enableInterruptOnFallingEb
+                0x00000000       0xb4 bin/objs/./arm_cm0/m051/gpio.o
+ .text._ZN4Gpio15configInterruptENS_11GpioIntCtrlE
+                0x00000000       0xf0 bin/objs/./arm_cm0/m051/gpio.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/m051/uart.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/m051/uart.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/m051/uart.o
+ .text._ZN4Uart11setBaudRateEj
+                0x00000000       0x54 bin/objs/./arm_cm0/m051/uart.o
+ .bss._ZN4Uart15uartClockFreq_sE
+                0x00000000        0x4 bin/objs/./arm_cm0/m051/uart.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/m051/adc.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/m051/adc.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/m051/adc.o
+ .text._ZN3Adc5closeEv
+                0x00000000       0x20 bin/objs/./arm_cm0/m051/adc.o
+ .text._ZN3Adc11readChannelENS_10channels_tE
+                0x00000000       0x6c bin/objs/./arm_cm0/m051/adc.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/m051/i2c.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/m051/i2c.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/m051/i2c.o
+ .text._ZN6I2Cdrv5CloseEv
+                0x00000000       0x2c bin/objs/./arm_cm0/m051/i2c.o
+ .text          0x00000000        0x0 bin/objs/./arm_cm0/m051/firmware_updater.o
+ .data          0x00000000        0x0 bin/objs/./arm_cm0/m051/firmware_updater.o
+ .bss           0x00000000        0x0 bin/objs/./arm_cm0/m051/firmware_updater.o
+ .text._ZN15FirmwareManager14writeAppUpdateEPjj
+                0x00000000       0x48 bin/objs/./arm_cm0/m051/firmware_updater.o
+ .text._ZN15FirmwareManager14startAppUpdateEmm
+                0x00000000       0x6c bin/objs/./arm_cm0/m051/firmware_updater.o
+ .data          0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_thumb1_case_uqi.o)
+ .bss           0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_thumb1_case_uqi.o)
+ .data          0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_thumb1_case_uhi.o)
+ .bss           0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_thumb1_case_uhi.o)
+ .data          0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_udivsi3.o)
+ .bss           0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_udivsi3.o)
+ .data          0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_dvmd_tls.o)
+ .bss           0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_dvmd_tls.o)
+ .text          0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtend.o
+ .data          0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtend.o
+ .bss           0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtend.o
+ .eh_frame      0x00000000        0x4 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtend.o
+ .text          0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtn.o
+ .data          0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtn.o
+ .bss           0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtn.o
+ .fini          0x00000000        0x8 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtn.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+Flash            0x00000000         0x00010000         xr
+Ram              0x20000000         0x00001000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crti.o
+LOAD c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtbegin.o
+LOAD bin/objs/./arm_cm0/lib/memcmp.o
+LOAD bin/objs/./arm_cm0/lib/memset.o
+LOAD bin/objs/./arm_cm0/lib/memcpy.o
+LOAD bin/objs/./arm_cm0/lib/strnlen.o
+LOAD bin/objs/./arm_cm0/lib/strncpy.o
+LOAD bin/objs/./arm_cm0/lib/strncmp.o
+LOAD bin/objs/./arm_cm0/lib/itoa.o
+LOAD bin/objs/./arm_cm0/lib/aeabi.o
+LOAD bin/objs/./arm_cm0/crt0.o
+LOAD bin/objs/./arm_cm0/core_cm0.o
+LOAD bin/objs/./arm_cm0/dev_cm0.o
+LOAD bin/objs/./arm_cm0/fault_handlers.o
+LOAD bin/objs/bms_comms.o
+LOAD bin/objs/main.o
+LOAD bin/objs/cmdProc.o
+LOAD bin/objs/paramManager.o
+LOAD bin/objs/cs8416.o
+LOAD bin/objs/tas5508.o
+LOAD bin/objs/ampCtrl.o
+LOAD bin/objs/uiCtrl.o
+LOAD bin/objs/./arm_cm0/os_init.o
+LOAD bin/objs/./arm_cm0/m051/board_lateInit.o
+LOAD bin/objs/./arm_cm0/m051/m051ctrl.o
+LOAD bin/objs/./arm_cm0/m051/gpio.o
+LOAD bin/objs/./arm_cm0/m051/uart.o
+LOAD bin/objs/./arm_cm0/m051/adc.o
+LOAD bin/objs/./arm_cm0/m051/i2c.o
+LOAD bin/objs/./arm_cm0/m051/firmware_updater.o
+START GROUP
+LOAD c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/../../../../arm-none-eabi/lib/armv6-m\libm.a
+LOAD c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a
+END GROUP
+LOAD c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtend.o
+LOAD c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtn.o
+                0x00000118                C_Stack_Size = 0x118
+                0x00000118                Stack_Size_Total = C_Stack_Size
+                0x00000000                __FLASH_segment_start__ = ORIGIN (Flash)
+                0x00010000                __FLASH_segment_end__ = (ORIGIN (Flash) + 0x10000)
+                0x20000000                __SRAM_segment_start__ = ORIGIN (Ram)
+                0x20001000                __SRAM_segment_end__ = (ORIGIN (Ram) + 0x1000)
+                0x20000ffc                __stacks_top__ = (__SRAM_segment_end__ - 0x4)
+                0x20000ee4                __stacks_min__ = (__stacks_top__ - Stack_Size_Total)
+                0x00000794                __heap_size__ = (__stacks_min__ - __heap_start__)
+                0x00000000                __text_start__ = .
+
+.text           0x00000000     0x21f4
+                0x00000000                __privileged_code_start__ = .
+ *(.vectors)
+ .vectors       0x00000000       0xc0 bin/objs/./arm_cm0/dev_cm0.o
+                0x00000000                vectors
+ *(.privileged_code .privileged_code.*)
+ *m0516_freertos.o(.text .text.*)
+                0x000000c0                __privileged_code_end__ = .
+ *(.os_calls_text .os_calls_text.*)
+ *(.text .text.* .gnu.linkonce.t.*)
+ .text          0x000000c0       0x60 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtbegin.o
+ .text.memcpy   0x00000120       0x12 bin/objs/./arm_cm0/lib/memcpy.o
+                0x00000120                memcpy
+ *fill*         0x00000132        0x2 00
+ .text.Reset_Handler
+                0x00000134       0x3c bin/objs/./arm_cm0/crt0.o
+                0x00000134                Reset_Handler
+ .text.Dev_Init
+                0x00000170        0x2 bin/objs/./arm_cm0/dev_cm0.o
+                0x00000170                Dev_Init
+ .text.UnhandledIRQ_Handler
+                0x00000172        0x8 bin/objs/./arm_cm0/dev_cm0.o
+                0x00000172                SVCall_Handler
+                0x00000172                EXTINT25
+                0x00000172                EXTINT24
+                0x00000172                PendSV_Handler
+                0x00000172                NMI_Handler
+                0x00000172                EXTINT27
+                0x00000172                EXTINT10
+                0x00000172                EXTINT1
+                0x00000172                EXTINT19
+                0x00000172                EXTINT21
+                0x00000172                EXTINT20
+                0x00000172                EXTINT26
+                0x00000172                EXTINT8
+                0x00000172                EXTINT29
+                0x00000172                EXTINT28
+                0x00000172                EXTINT11
+                0x00000172                EXTINT3
+                0x00000172                EXTINT16
+                0x00000172                EXTINT30
+                0x00000172                EXTINT2
+                0x00000172                EXTINT14
+                0x00000172                EXTINT6
+                0x00000172                EXTINT22
+                0x00000172                EXTINT23
+                0x00000172                EXTINT7
+                0x00000172                EXTINT17
+                0x00000172                EXTINT9
+                0x00000172                EXTINT31
+                0x00000172                EXTINT0
+                0x00000172                EXTINT15
+ .text.sys_fault
+                0x0000017a        0x6 bin/objs/./arm_cm0/fault_handlers.o
+                0x0000017a                sys_fault
+ .text.HardFault_Handler
+                0x00000180        0x4 bin/objs/./arm_cm0/fault_handlers.o
+                0x00000180                HardFault_Handler
+ .text._ZN7BmsProc8CalcCRC8ERhh
+                0x00000184       0x22 bin/objs/bms_comms.o
+                0x00000184                BmsProc::CalcCRC8(unsigned char&, unsigned char)
+ .text._ZN7BmsProc4putcEP4Uarth
+                0x000001a6       0x24 bin/objs/bms_comms.o
+                0x000001a6                BmsProc::putc(Uart*, unsigned char)
+ .text._ZN7BmsProc10SendPacketEP4UartPNS_12msgContext_tEPhj
+                0x000001ca       0x86 bin/objs/bms_comms.o
+                0x000001ca                BmsProc::SendPacket(Uart*, BmsProc::msgContext_t*, unsigned char*, unsigned int)
+ .text._ZN7BmsProc9RxRespondEhNS_4CMDSEhPhj
+                0x00000250       0x36 bin/objs/bms_comms.o
+                0x00000250                BmsProc::RxRespond(unsigned char, BmsProc::CMDS, unsigned char, unsigned char*, unsigned int)
+ .text._ZN7BmsProc7SendCmdENS_4CMDSEhPhj
+                0x00000286       0x48 bin/objs/bms_comms.o
+                0x00000286                BmsProc::SendCmd(BmsProc::CMDS, unsigned char, unsigned char*, unsigned int)
+ .text._ZN7BmsProc13ProcessPacketEPNS_12msgContext_tEj
+                0x000002ce       0xd8 bin/objs/bms_comms.o
+                0x000002ce                BmsProc::ProcessPacket(BmsProc::msgContext_t*, unsigned int)
+ .text._ZN7BmsProc12PacketDecodeEh
+                0x000003a6      0x12e bin/objs/bms_comms.o
+                0x000003a6                BmsProc::PacketDecode(unsigned char)
+ .text._ZL13uart0CallbackN4Uart9IntStatusE
+                0x000004d4       0x28 bin/objs/main.o
+ .text._ZL13uart1CallbackN4Uart9IntStatusE
+                0x000004fc       0x28 bin/objs/main.o
+ .text.startup.main
+                0x00000524      0x1ec bin/objs/main.o
+                0x00000524                main
+ .text.SysTick_Handler
+                0x00000710       0x28 bin/objs/main.o
+                0x00000710                SysTick_Handler
+ .text.startup._GLOBAL__sub_I_ampReset
+                0x00000738       0x94 bin/objs/main.o
+ .text._ZL15slaveCmdProcessP7BmsProcPNS_12msgContext_tEj
+                0x000007cc      0x670 bin/objs/cmdProc.o
+ .text._Z9SendEventtl
+                0x00000e3c       0x38 bin/objs/cmdProc.o
+                0x00000e3c                SendEvent(unsigned short, long)
+ .text._Z11CheckEventsv
+                0x00000e74       0x70 bin/objs/cmdProc.o
+                0x00000e74                CheckEvents()
+ .text.startup._GLOBAL__sub_I_bmsNode0
+                0x00000ee4       0x74 bin/objs/cmdProc.o
+ .text._ZN15FirmwareManager5crc32ERmPhj
+                0x00000f58       0x1c bin/objs/paramManager.o
+                0x00000f58                FirmwareManager::crc32(unsigned long&, unsigned char*, unsigned int)
+ .text._ZL8progValsjPKl
+                0x00000f74       0x9c bin/objs/paramManager.o
+ .text._ZN12ParamManager14getExpectedNumEv
+                0x00001010       0x24 bin/objs/paramManager.o
+                0x00001010                ParamManager::getExpectedNum()
+ .text._ZN12ParamManager4pokeEj
+                0x00001034       0x98 bin/objs/paramManager.o
+                0x00001034                ParamManager::poke(unsigned int)
+ .text._ZN12ParamManager10setParam32Ejl
+                0x000010cc       0x70 bin/objs/paramManager.o
+                0x000010cc                ParamManager::setParam32(unsigned int, long)
+ .text._ZN12ParamManager10getParam32EjRl
+                0x0000113c       0x30 bin/objs/paramManager.o
+                0x0000113c                ParamManager::getParam32(unsigned int, long&)
+ .text._ZN12ParamManager10initialiseEjPKlPKPFvjRlE
+                0x0000116c       0xbc bin/objs/paramManager.o
+                0x0000116c                ParamManager::initialise(unsigned int, long const*, void (* const*)(unsigned int, long&))
+ .text._ZN6Cs84168SetInputEj
+                0x00001228       0x4c bin/objs/cs8416.o
+                0x00001228                Cs8416::SetInput(unsigned int)
+ .text._ZN6Cs84167DisableEv
+                0x00001274       0x30 bin/objs/cs8416.o
+                0x00001274                Cs8416::Disable()
+ .text._ZN6I2Cdrv9GetStatusEv
+                0x000012a4       0x18 bin/objs/tas5508.o
+                0x000012a4                I2Cdrv::GetStatus()
+ .text._ZN7Tas55084InitEv
+                0x000012bc       0x80 bin/objs/tas5508.o
+                0x000012bc                Tas5508::Init()
+ .text._ZN7Tas55086SetVolEj
+                0x0000133c       0x2e bin/objs/tas5508.o
+                0x0000133c                Tas5508::SetVol(unsigned int)
+ .text._ZN7Tas55087SetToneEjb
+                0x0000136a       0x38 bin/objs/tas5508.o
+                0x0000136a                Tas5508::SetTone(unsigned int, bool)
+ *fill*         0x000013a2        0x2 00
+ .text.ampCtrlParamUpdater
+                0x000013a4      0x118 bin/objs/ampCtrl.o
+                0x000013a4                ampCtrlParamUpdater
+ .text._ZN3FSMIN9AmpStates6StatesEE8NewStateES1_
+                0x000014bc       0x14 bin/objs/ampCtrl.o
+                0x000014bc                FSM<AmpStates::States>::NewState(AmpStates::States)
+ .text._ZN7AmpCtrl6ActionEN9AmpStates6StatesEb
+                0x000014d0      0x180 bin/objs/ampCtrl.o
+                0x000014d0                AmpCtrl::Action(AmpStates::States, bool)
+ .text.startup._GLOBAL__sub_I_ampCtrlParamUpdater
+                0x00001650       0x30 bin/objs/ampCtrl.o
+ .text._ZN6UICtrl7CheckIOEv
+                0x00001680       0xdc bin/objs/uiCtrl.o
+                0x00001680                UICtrl::CheckIO()
+ .text.uiCtrlParamUpdater
+                0x0000175c       0x60 bin/objs/uiCtrl.o
+                0x0000175c                uiCtrlParamUpdater
+ .text._ZN3FSMIN8UIStates6StatesEE8NewStateES1_
+                0x000017bc       0x14 bin/objs/uiCtrl.o
+                0x000017bc                FSM<UIStates::States>::NewState(UIStates::States)
+ .text._ZN6UICtrl6ActionEN8UIStates6StatesEb
+                0x000017d0      0x1e8 bin/objs/uiCtrl.o
+                0x000017d0                UICtrl::Action(UIStates::States, bool)
+ .text.startup._GLOBAL__sub_I_enc
+                0x000019b8       0x30 bin/objs/uiCtrl.o
+ .text.Boot_Init
+                0x000019e8       0x50 bin/objs/./arm_cm0/os_init.o
+                0x000019e8                Boot_Init
+ .text.Board_LateInit
+                0x00001a38        0x2 bin/objs/./arm_cm0/m051/board_lateInit.o
+                0x00001a38                Board_LateInit
+ *fill*         0x00001a3a        0x2 00
+ .text.Board_StartScheduler
+                0x00001a3c       0x1c bin/objs/./arm_cm0/m051/board_lateInit.o
+                0x00001a3c                Board_StartScheduler
+ .text._ZN8M051Ctrl9regUnlockEv
+                0x00001a58       0x14 bin/objs/./arm_cm0/m051/m051ctrl.o
+                0x00001a58                M051Ctrl::regUnlock()
+ .text._ZN8M051Ctrl7regLockEv
+                0x00001a6c        0xc bin/objs/./arm_cm0/m051/m051ctrl.o
+                0x00001a6c                M051Ctrl::regLock()
+ .text._ZN8M051Ctrl11patWatchdogEv
+                0x00001a78       0x28 bin/objs/./arm_cm0/m051/m051ctrl.o
+                0x00001a78                M051Ctrl::patWatchdog()
+ .text._ZN8M051Ctrl10enableUartENS_8UartDevsE
+                0x00001aa0       0x20 bin/objs/./arm_cm0/m051/m051ctrl.o
+                0x00001aa0                M051Ctrl::enableUart(M051Ctrl::UartDevs)
+ .text._ZN8M051Ctrl10connectI2CEv
+                0x00001ac0       0x10 bin/objs/./arm_cm0/m051/m051ctrl.o
+                0x00001ac0                M051Ctrl::connectI2C()
+ .text.EXTINT4  0x00001ad0       0x18 bin/objs/./arm_cm0/m051/gpio.o
+                0x00001ad0                EXTINT4
+ .text.EXTINT5  0x00001ae8       0x24 bin/objs/./arm_cm0/m051/gpio.o
+                0x00001ae8                EXTINT5
+ .text._ZN4Gpio9configDirENS_7GpioDirE
+                0x00001b0c       0x2c bin/objs/./arm_cm0/m051/gpio.o
+                0x00001b0c                Gpio::configDir(Gpio::GpioDir)
+ .text.EXTINT12
+                0x00001b38       0x2c bin/objs/./arm_cm0/m051/uart.o
+                0x00001b38                EXTINT12
+ .text.EXTINT13
+                0x00001b64       0x2c bin/objs/./arm_cm0/m051/uart.o
+                0x00001b64                EXTINT13
+ .text._ZN4Uart4openEv
+                0x00001b90       0x60 bin/objs/./arm_cm0/m051/uart.o
+                0x00001b90                Uart::open()
+ .text._ZN4Uart4putcEh
+                0x00001bf0       0x30 bin/objs/./arm_cm0/m051/uart.o
+                0x00001bf0                Uart::putc(unsigned char)
+ .text._ZN4Uart5readcEPh
+                0x00001c20       0x36 bin/objs/./arm_cm0/m051/uart.o
+                0x00001c20                Uart::readc(unsigned char*)
+ *fill*         0x00001c56        0x2 00
+ .text.startup._GLOBAL__sub_I__ZN4Uart5Uart0E
+                0x00001c58       0x24 bin/objs/./arm_cm0/m051/uart.o
+ .text._ZL15setDesiredClockj
+                0x00001c7c       0x48 bin/objs/./arm_cm0/m051/adc.o
+ .text._ZN3Adc10initialiseEv
+                0x00001cc4       0x3c bin/objs/./arm_cm0/m051/adc.o
+                0x00001cc4                Adc::initialise()
+ .text._ZN6I2Cdrv4InitEj
+                0x00001d00       0x58 bin/objs/./arm_cm0/m051/i2c.o
+                0x00001d00                I2Cdrv::Init(unsigned int)
+ .text._ZN6I2Cdrv8TransferEhPhjS0_j
+                0x00001d58       0xa0 bin/objs/./arm_cm0/m051/i2c.o
+                0x00001d58                I2Cdrv::Transfer(unsigned char, unsigned char*, unsigned int, unsigned char*, unsigned int)
+ .text.EXTINT18
+                0x00001df8      0x144 bin/objs/./arm_cm0/m051/i2c.o
+                0x00001df8                EXTINT18
+ .text._ZL6runFmc8ISPCMD_tm
+                0x00001f3c       0x20 bin/objs/./arm_cm0/m051/firmware_updater.o
+ .text._ZN15FirmwareManager5crc32ERmh
+                0x00001f5c       0x24 bin/objs/./arm_cm0/m051/firmware_updater.o
+                0x00001f5c                FirmwareManager::crc32(unsigned long&, unsigned char)
+ .text._ZN15FirmwareManager8readWordEm
+                0x00001f80       0x14 bin/objs/./arm_cm0/m051/firmware_updater.o
+                0x00001f80                FirmwareManager::readWord(unsigned long)
+ .text._ZN15FirmwareManager6getCRCEmm
+                0x00001f94       0x32 bin/objs/./arm_cm0/m051/firmware_updater.o
+                0x00001f94                FirmwareManager::getCRC(unsigned long, unsigned long)
+ *fill*         0x00001fc6        0x2 00
+ .text._ZN15FirmwareManager9writeWordEmm
+                0x00001fc8       0x18 bin/objs/./arm_cm0/m051/firmware_updater.o
+                0x00001fc8                FirmwareManager::writeWord(unsigned long, unsigned long)
+ .text._ZN15FirmwareManager15writeBootUpdateEPjj
+                0x00001fe0       0x48 bin/objs/./arm_cm0/m051/firmware_updater.o
+                0x00001fe0                FirmwareManager::writeBootUpdate(unsigned int*, unsigned int)
+ .text._ZN15FirmwareManager9erasePageEm
+                0x00002028        0xc bin/objs/./arm_cm0/m051/firmware_updater.o
+                0x00002028                FirmwareManager::erasePage(unsigned long)
+ .text._ZN15FirmwareManager15startBootUpdateEmm
+                0x00002034       0x78 bin/objs/./arm_cm0/m051/firmware_updater.o
+                0x00002034                FirmwareManager::startBootUpdate(unsigned long, unsigned long)
+ .text          0x000020ac       0x14 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_thumb1_case_uqi.o)
+                0x000020ac                __gnu_thumb1_case_uqi
+ .text          0x000020c0       0x14 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_thumb1_case_uhi.o)
+                0x000020c0                __gnu_thumb1_case_uhi
+ .text          0x000020d4       0x9c c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_udivsi3.o)
+                0x000020d4                __aeabi_uidiv
+                0x000020d4                __udivsi3
+                0x0000215c                __aeabi_uidivmod
+ .text          0x00002170        0x4 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_dvmd_tls.o)
+                0x00002170                __aeabi_idiv0
+                0x00002170                __aeabi_ldiv0
+ *(.plt)
+ *(.gnu.warning)
+ *(.glue_7t)
+ .glue_7t       0x00000000        0x0 linker stubs
+ *(.glue_7)
+ .glue_7        0x00000000        0x0 linker stubs
+ *(.vfp11_veneer)
+ .vfp11_veneer  0x00000000        0x0 linker stubs
+ *(.rodata .rodata.* .gnu.linkonce.r.*)
+ .rodata._ZL20paramChangedHandlers
+                0x00002174       0x20 bin/objs/main.o
+ .rodata._ZL10paramTypes
+                0x00002194        0x8 bin/objs/cmdProc.o
+ .rodata        0x0000219c        0xe bin/objs/tas5508.o
+ *fill*         0x000021aa        0x6 00
+ .rodata._ZTV7AmpCtrl
+                0x000021b0       0x10 bin/objs/ampCtrl.o
+                0x000021b0                vtable for AmpCtrl
+ .rodata._ZTV6UICtrl
+                0x000021c0       0x10 bin/objs/uiCtrl.o
+                0x000021c0                vtable for UICtrl
+ *(.ARM.extab* .gnu.linkonce.armextab.*)
+ *(.gcc_except_table)
+ *(.eh_frame_hdr)
+ *(.eh_frame)
+ .eh_frame      0x000021d0        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtbegin.o
+                0x000021d0                . = ALIGN (0x4)
+ *(.init)
+ .init          0x000021d0        0x4 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crti.o
+                0x000021d0                _init
+ .init          0x000021d4        0x8 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtn.o
+                0x000021dc                . = ALIGN (0x4)
+                0x000021dc                __preinit_array_start = .
+ *(.preinit_array)
+                0x000021dc                __preinit_array_end = .
+                0x000021dc                . = ALIGN (0x4)
+                0x000021dc                __init_array_start = .
+ *(SORT(.init_array.*))
+ *(.init_array)
+ .init_array    0x000021dc        0x4 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtbegin.o
+ .init_array    0x000021e0        0x4 bin/objs/main.o
+ .init_array    0x000021e4        0x4 bin/objs/cmdProc.o
+ .init_array    0x000021e8        0x4 bin/objs/ampCtrl.o
+ .init_array    0x000021ec        0x4 bin/objs/uiCtrl.o
+ .init_array    0x000021f0        0x4 bin/objs/./arm_cm0/m051/uart.o
+                0x000021f4                __init_array_end = .
+                0x000021f4                . = ALIGN (0x4)
+ *crtbegin.o(.ctors)
+ *(EXCLUDE_FILE(*crtend.o) .ctors)
+ *(SORT(.ctors.*))
+ *crtend.o(.ctors)
+                0x000021f4                . = ALIGN (0x4)
+ *(.fini)
+                0x000021f4                . = ALIGN (0x4)
+                0x000021f4                __fini_array_start = .
+ *(.fini_array)
+ *(SORT(.fini_array.*))
+                0x000021f4                __fini_array_end = .
+ *crtbegin.o(.dtors)
+ *(EXCLUDE_FILE(*crtend.o) .dtors)
+ *(SORT(.dtors.*))
+ *crtend.o(.dtors)
+                0x000021f4                __exidx_start = .
+
+.v4_bx          0x000021f4        0x0
+ .v4_bx         0x00000000        0x0 linker stubs
+
+.iplt           0x000021f4        0x0
+ .iplt          0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtbegin.o
+
+.rel.dyn        0x000021f4        0x0
+ .rel.iplt      0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtbegin.o
+
+.ARM.exidx
+ *(.ARM.exidx* .gnu.linkonce.armexidx.*)
+                0x000021f4                __exidx_end = .
+
+.text.align     0x000021f4        0x4
+                0x000021f8                . = ALIGN (0x8)
+ *fill*         0x000021f4        0x4 00
+                0x000021f8                __text_end__ = .
+
+.bss            0x20000000      0x6c0 load address 0x000021f8
+                0x20000000                __bss_start__ = .
+ *crt0.o(.ram_vectors)
+                0x20000000                __user_bss_start__ = .
+ *(.user_bss)
+                0x20000000                __user_bss_end__ = .
+ *(.shbss)
+ *(.bss .bss.* .gnu.linkonce.b.*)
+ .bss           0x20000000       0x1c c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtbegin.o
+ .bss._ZL8hadATick
+                0x2000001c        0x1 bin/objs/main.o
+ *fill*         0x2000001d        0x3 00
+ .bss.inSel     0x20000020        0x8 bin/objs/main.o
+                0x20000020                inSel
+ .bss.uiIo4     0x20000028        0x8 bin/objs/main.o
+                0x20000028                uiIo4
+ .bss.pbtl      0x20000030        0x8 bin/objs/main.o
+                0x20000030                pbtl
+ .bss.anPdn     0x20000038        0x8 bin/objs/main.o
+                0x20000038                anPdn
+ .bss.clip      0x20000040        0x8 bin/objs/main.o
+                0x20000040                clip
+ .bss.uiIo1     0x20000048        0x8 bin/objs/main.o
+                0x20000048                uiIo1
+ .bss.uiIo2     0x20000050        0x8 bin/objs/main.o
+                0x20000050                uiIo2
+ .bss.uiIo3     0x20000058        0x8 bin/objs/main.o
+                0x20000058                uiIo3
+ .bss.ampReset  0x20000060        0x8 bin/objs/main.o
+                0x20000060                ampReset
+ .bss.ampPdn    0x20000068        0x8 bin/objs/main.o
+                0x20000068                ampPdn
+ .bss.otw       0x20000070        0x8 bin/objs/main.o
+                0x20000070                otw
+ .bss.fault     0x20000078        0x8 bin/objs/main.o
+                0x20000078                fault
+ .bss._ZL9eventRate
+                0x20000080        0x2 bin/objs/cmdProc.o
+ .bss._ZL14eventCountdown
+                0x20000082        0x2 bin/objs/cmdProc.o
+ .bss._ZL13pendingEvents
+                0x20000084        0x2 bin/objs/cmdProc.o
+ *fill*         0x20000086        0x2 00
+ .bss.bmsNode0  0x20000088       0x50 bin/objs/cmdProc.o
+                0x20000088                bmsNode0
+ .bss._ZL15incrementingVal
+                0x200000d8        0x1 bin/objs/cmdProc.o
+ *fill*         0x200000d9        0x3 00
+ .bss._ZL7rxBuff1
+                0x200000dc      0x280 bin/objs/cmdProc.o
+ .bss.eventVals
+                0x2000035c       0x40 bin/objs/cmdProc.o
+                0x2000035c                eventVals
+ .bss._ZL7txBuff1
+                0x2000039c      0x280 bin/objs/cmdProc.o
+ .bss._ZN12ParamManager10defaults_mE
+                0x2000061c        0x4 bin/objs/paramManager.o
+                0x2000061c                ParamManager::defaults_m
+ .bss._ZN12ParamManager17changedHandlers_mE
+                0x20000620        0x4 bin/objs/paramManager.o
+                0x20000620                ParamManager::changedHandlers_m
+ .bss.ampCtrl   0x20000624       0x18 bin/objs/ampCtrl.o
+                0x20000624                ampCtrl
+ .bss.enc       0x2000063c        0x1 bin/objs/uiCtrl.o
+                0x2000063c                enc
+ *fill*         0x2000063d        0x3 00
+ .bss.uiCtrl    0x20000640       0x10 bin/objs/uiCtrl.o
+                0x20000640                uiCtrl
+ .bss._ZZN6UICtrl7CheckIOEvE15prevButtonState
+                0x20000650        0x1 bin/objs/uiCtrl.o
+ *fill*         0x20000651        0x3 00
+ .bss._ZZN6UICtrl7CheckIOEvE11encDebounce
+                0x20000654        0x4 bin/objs/uiCtrl.o
+ .bss._ZZN6UICtrl7CheckIOEvE14buttonDebounce
+                0x20000658        0x4 bin/objs/uiCtrl.o
+ .bss._ZL6volDBs
+                0x2000065c       0x3c bin/objs/uiCtrl.o
+ .bss._ZN4Uart5Uart0E
+                0x20000698        0x8 bin/objs/./arm_cm0/m051/uart.o
+                0x20000698                Uart::Uart0
+ .bss._ZN4Uart5Uart1E
+                0x200006a0        0x8 bin/objs/./arm_cm0/m051/uart.o
+                0x200006a0                Uart::Uart1
+ .bss._ZL4freq  0x200006a8        0x4 bin/objs/./arm_cm0/m051/adc.o
+ .bss._ZL8txData_s
+                0x200006ac        0x4 bin/objs/./arm_cm0/m051/i2c.o
+ .bss._ZL7txLen_s
+                0x200006b0        0x4 bin/objs/./arm_cm0/m051/i2c.o
+ .bss._ZL7rxLen_s
+                0x200006b4        0x4 bin/objs/./arm_cm0/m051/i2c.o
+ .bss._ZL8rxData_s
+                0x200006b8        0x4 bin/objs/./arm_cm0/m051/i2c.o
+ *(COMMON)
+ *(.ram.b)
+                0x200006c0                . = ALIGN (0x8)
+ *fill*         0x200006bc        0x4 00
+                0x200006c0                __bss_end__ = .
+
+.data           0x200006c0       0x90 load address 0x000021f8
+                0x200006c0                __data_start__ = .
+ *(.jcr)
+ .jcr           0x200006c0        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtbegin.o
+ .jcr           0x200006c0        0x4 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtend.o
+ *(.got.plt)
+ *(.got)
+ *(.shdata)
+ *(.data .data.* .gnu.linkonce.d.*)
+ .data._ZL13paramDefaults
+                0x200006c4       0x20 bin/objs/main.o
+ .data._ZL13paramDefaults
+                0x200006e4       0x20 bin/objs/cmdProc.o
+ .data._ZL13paramDefaults
+                0x20000704       0x20 bin/objs/ampCtrl.o
+ .data._ZL13paramDefaults
+                0x20000724       0x20 bin/objs/uiCtrl.o
+ .data._ZN6I2Cdrv9devAddr_sE
+                0x20000744        0x4 bin/objs/./arm_cm0/m051/i2c.o
+                0x20000744                I2Cdrv::devAddr_s
+ .data._ZN15FirmwareManager11appWrAddr_sE
+                0x20000748        0x4 bin/objs/./arm_cm0/m051/firmware_updater.o
+                0x20000748                FirmwareManager::appWrAddr_s
+ *(.ram)
+                0x20000750                . = ALIGN (0x8)
+ *fill*         0x2000074c        0x4 00
+                0x20000750                __data_end__ = .
+                0x000021f8                __data_init_start__ = LOADADDR (.data)
+
+.igot.plt       0x20000750        0x0 load address 0x00002288
+ .igot.plt      0x00000000        0x0 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtbegin.o
+                0x20000750                . = ALIGN (0x8)
+                0x20000750                __heap_start__ = .
+
+.stab
+ *(.stab)
+
+.stabstr
+ *(.stabstr)
+
+.debug
+ *(.debug)
+
+.line
+ *(.line)
+
+.debug_srcinfo
+ *(.debug_srcinfo)
+
+.debug_sfnames
+ *(.debug_sfnames)
+
+.debug_aranges  0x00000000      0x608
+ *(.debug_aranges)
+ .debug_aranges
+                0x00000000       0x20 bin/objs/./arm_cm0/lib/memcmp.o
+ .debug_aranges
+                0x00000020       0x20 bin/objs/./arm_cm0/lib/memset.o
+ .debug_aranges
+                0x00000040       0x20 bin/objs/./arm_cm0/lib/memcpy.o
+ .debug_aranges
+                0x00000060       0x20 bin/objs/./arm_cm0/lib/strnlen.o
+ .debug_aranges
+                0x00000080       0x20 bin/objs/./arm_cm0/lib/strncpy.o
+ .debug_aranges
+                0x000000a0       0x20 bin/objs/./arm_cm0/lib/strncmp.o
+ .debug_aranges
+                0x000000c0       0x28 bin/objs/./arm_cm0/lib/itoa.o
+ .debug_aranges
+                0x000000e8       0x28 bin/objs/./arm_cm0/lib/aeabi.o
+ .debug_aranges
+                0x00000110       0x20 bin/objs/./arm_cm0/crt0.o
+ .debug_aranges
+                0x00000130       0x28 bin/objs/./arm_cm0/dev_cm0.o
+ .debug_aranges
+                0x00000158       0x28 bin/objs/./arm_cm0/fault_handlers.o
+ .debug_aranges
+                0x00000180       0x50 bin/objs/bms_comms.o
+ .debug_aranges
+                0x000001d0       0x40 bin/objs/main.o
+ .debug_aranges
+                0x00000210       0x38 bin/objs/cmdProc.o
+ .debug_aranges
+                0x00000248       0x60 bin/objs/paramManager.o
+ .debug_aranges
+                0x000002a8       0x28 bin/objs/cs8416.o
+ .debug_aranges
+                0x000002d0       0x38 bin/objs/tas5508.o
+ .debug_aranges
+                0x00000308       0x38 bin/objs/ampCtrl.o
+ .debug_aranges
+                0x00000340       0x40 bin/objs/uiCtrl.o
+ .debug_aranges
+                0x00000380       0x20 bin/objs/./arm_cm0/os_init.o
+ .debug_aranges
+                0x000003a0       0x28 bin/objs/./arm_cm0/m051/board_lateInit.o
+ .debug_aranges
+                0x000003c8       0xd0 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .debug_aranges
+                0x00000498       0x48 bin/objs/./arm_cm0/m051/gpio.o
+ .debug_aranges
+                0x000004e0       0x50 bin/objs/./arm_cm0/m051/uart.o
+ .debug_aranges
+                0x00000530       0x38 bin/objs/./arm_cm0/m051/adc.o
+ .debug_aranges
+                0x00000568       0x38 bin/objs/./arm_cm0/m051/i2c.o
+ .debug_aranges
+                0x000005a0       0x68 bin/objs/./arm_cm0/m051/firmware_updater.o
+
+.debug_pubnames
+ *(.debug_pubnames)
+
+.debug_info     0x00000000    0x183e2
+ *(.debug_info .gnu.linkonce.wi.*)
+ .debug_info    0x00000000       0xf0 bin/objs/./arm_cm0/lib/memcmp.o
+ .debug_info    0x000000f0       0xff bin/objs/./arm_cm0/lib/memset.o
+ .debug_info    0x000001ef      0x103 bin/objs/./arm_cm0/lib/memcpy.o
+ .debug_info    0x000002f2       0xd2 bin/objs/./arm_cm0/lib/strnlen.o
+ .debug_info    0x000003c4       0xf6 bin/objs/./arm_cm0/lib/strncpy.o
+ .debug_info    0x000004ba       0xce bin/objs/./arm_cm0/lib/strncmp.o
+ .debug_info    0x00000588      0x17e bin/objs/./arm_cm0/lib/itoa.o
+ .debug_info    0x00000706       0x9e bin/objs/./arm_cm0/lib/aeabi.o
+ .debug_info    0x000007a4      0x118 bin/objs/./arm_cm0/crt0.o
+ .debug_info    0x000008bc       0x6c bin/objs/./arm_cm0/core_cm0.o
+ .debug_info    0x00000928       0xd2 bin/objs/./arm_cm0/dev_cm0.o
+ .debug_info    0x000009fa       0xb8 bin/objs/./arm_cm0/fault_handlers.o
+ .debug_info    0x00000ab2     0x1a45 bin/objs/bms_comms.o
+ .debug_info    0x000024f7     0x38c1 bin/objs/main.o
+ .debug_info    0x00005db8     0x4a4f bin/objs/cmdProc.o
+ .debug_info    0x0000a807     0x12cb bin/objs/paramManager.o
+ .debug_info    0x0000bad2      0x251 bin/objs/cs8416.o
+ .debug_info    0x0000bd23      0x2c0 bin/objs/tas5508.o
+ .debug_info    0x0000bfe3     0x2b50 bin/objs/ampCtrl.o
+ .debug_info    0x0000eb33     0x18ae bin/objs/uiCtrl.o
+ .debug_info    0x000103e1      0x12d bin/objs/./arm_cm0/os_init.o
+ .debug_info    0x0001050e      0x11d bin/objs/./arm_cm0/m051/board_lateInit.o
+ .debug_info    0x0001062b     0x20c9 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .debug_info    0x000126f4      0xa6e bin/objs/./arm_cm0/m051/gpio.o
+ .debug_info    0x00013162     0x1b8c bin/objs/./arm_cm0/m051/uart.o
+ .debug_info    0x00014cee      0xeb9 bin/objs/./arm_cm0/m051/adc.o
+ .debug_info    0x00015ba7     0x1e94 bin/objs/./arm_cm0/m051/i2c.o
+ .debug_info    0x00017a3b      0x9a7 bin/objs/./arm_cm0/m051/firmware_updater.o
+
+.debug_abbrev   0x00000000     0x3d15
+ *(.debug_abbrev)
+ .debug_abbrev  0x00000000       0x8d bin/objs/./arm_cm0/lib/memcmp.o
+ .debug_abbrev  0x0000008d       0xb2 bin/objs/./arm_cm0/lib/memset.o
+ .debug_abbrev  0x0000013f       0xa3 bin/objs/./arm_cm0/lib/memcpy.o
+ .debug_abbrev  0x000001e2       0x7e bin/objs/./arm_cm0/lib/strnlen.o
+ .debug_abbrev  0x00000260       0x8d bin/objs/./arm_cm0/lib/strncpy.o
+ .debug_abbrev  0x000002ed       0x7e bin/objs/./arm_cm0/lib/strncmp.o
+ .debug_abbrev  0x0000036b       0xcb bin/objs/./arm_cm0/lib/itoa.o
+ .debug_abbrev  0x00000436       0x9c bin/objs/./arm_cm0/lib/aeabi.o
+ .debug_abbrev  0x000004d2       0x8d bin/objs/./arm_cm0/crt0.o
+ .debug_abbrev  0x0000055f       0x2a bin/objs/./arm_cm0/core_cm0.o
+ .debug_abbrev  0x00000589       0x9b bin/objs/./arm_cm0/dev_cm0.o
+ .debug_abbrev  0x00000624       0x76 bin/objs/./arm_cm0/fault_handlers.o
+ .debug_abbrev  0x0000069a      0x49c bin/objs/bms_comms.o
+ .debug_abbrev  0x00000b36      0x684 bin/objs/main.o
+ .debug_abbrev  0x000011ba      0x722 bin/objs/cmdProc.o
+ .debug_abbrev  0x000018dc      0x327 bin/objs/paramManager.o
+ .debug_abbrev  0x00001c03      0x11f bin/objs/cs8416.o
+ .debug_abbrev  0x00001d22      0x147 bin/objs/tas5508.o
+ .debug_abbrev  0x00001e69      0x5fd bin/objs/ampCtrl.o
+ .debug_abbrev  0x00002466      0x55d bin/objs/uiCtrl.o
+ .debug_abbrev  0x000029c3       0xd3 bin/objs/./arm_cm0/os_init.o
+ .debug_abbrev  0x00002a96       0xbd bin/objs/./arm_cm0/m051/board_lateInit.o
+ .debug_abbrev  0x00002b53      0x3f0 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .debug_abbrev  0x00002f43      0x2d4 bin/objs/./arm_cm0/m051/gpio.o
+ .debug_abbrev  0x00003217      0x3bf bin/objs/./arm_cm0/m051/uart.o
+ .debug_abbrev  0x000035d6      0x1ef bin/objs/./arm_cm0/m051/adc.o
+ .debug_abbrev  0x000037c5      0x2c4 bin/objs/./arm_cm0/m051/i2c.o
+ .debug_abbrev  0x00003a89      0x28c bin/objs/./arm_cm0/m051/firmware_updater.o
+
+.debug_line     0x00000000     0x32f4
+ *(.debug_line)
+ .debug_line    0x00000000      0x160 bin/objs/./arm_cm0/lib/memcmp.o
+ .debug_line    0x00000160      0x157 bin/objs/./arm_cm0/lib/memset.o
+ .debug_line    0x000002b7      0x154 bin/objs/./arm_cm0/lib/memcpy.o
+ .debug_line    0x0000040b      0x15f bin/objs/./arm_cm0/lib/strnlen.o
+ .debug_line    0x0000056a      0x15e bin/objs/./arm_cm0/lib/strncpy.o
+ .debug_line    0x000006c8      0x161 bin/objs/./arm_cm0/lib/strncmp.o
+ .debug_line    0x00000829       0x98 bin/objs/./arm_cm0/lib/itoa.o
+ .debug_line    0x000008c1       0x55 bin/objs/./arm_cm0/lib/aeabi.o
+ .debug_line    0x00000916       0x56 bin/objs/./arm_cm0/crt0.o
+ .debug_line    0x0000096c       0x1d bin/objs/./arm_cm0/core_cm0.o
+ .debug_line    0x00000989       0x57 bin/objs/./arm_cm0/dev_cm0.o
+ .debug_line    0x000009e0       0x6f bin/objs/./arm_cm0/fault_handlers.o
+ .debug_line    0x00000a4f      0x30c bin/objs/bms_comms.o
+ .debug_line    0x00000d5b      0x311 bin/objs/main.o
+ .debug_line    0x0000106c      0x4f6 bin/objs/cmdProc.o
+ .debug_line    0x00001562      0x360 bin/objs/paramManager.o
+ .debug_line    0x000018c2      0x124 bin/objs/cs8416.o
+ .debug_line    0x000019e6      0x19d bin/objs/tas5508.o
+ .debug_line    0x00001b83      0x324 bin/objs/ampCtrl.o
+ .debug_line    0x00001ea7      0x3ce bin/objs/uiCtrl.o
+ .debug_line    0x00002275       0xd3 bin/objs/./arm_cm0/os_init.o
+ .debug_line    0x00002348      0x12f bin/objs/./arm_cm0/m051/board_lateInit.o
+ .debug_line    0x00002477      0x3db bin/objs/./arm_cm0/m051/m051ctrl.o
+ .debug_line    0x00002852      0x25c bin/objs/./arm_cm0/m051/gpio.o
+ .debug_line    0x00002aae      0x1e9 bin/objs/./arm_cm0/m051/uart.o
+ .debug_line    0x00002c97      0x163 bin/objs/./arm_cm0/m051/adc.o
+ .debug_line    0x00002dfa      0x257 bin/objs/./arm_cm0/m051/i2c.o
+ .debug_line    0x00003051      0x2a3 bin/objs/./arm_cm0/m051/firmware_updater.o
+
+.debug_frame    0x00000000      0xd00
+ *(.debug_frame)
+ .debug_frame   0x00000000       0x2c bin/objs/./arm_cm0/lib/memcmp.o
+ .debug_frame   0x0000002c       0x28 bin/objs/./arm_cm0/lib/memset.o
+ .debug_frame   0x00000054       0x28 bin/objs/./arm_cm0/lib/memcpy.o
+ .debug_frame   0x0000007c       0x28 bin/objs/./arm_cm0/lib/strnlen.o
+ .debug_frame   0x000000a4       0x28 bin/objs/./arm_cm0/lib/strncpy.o
+ .debug_frame   0x000000cc       0x28 bin/objs/./arm_cm0/lib/strncmp.o
+ .debug_frame   0x000000f4       0x48 bin/objs/./arm_cm0/lib/itoa.o
+ .debug_frame   0x0000013c       0x38 bin/objs/./arm_cm0/lib/aeabi.o
+ .debug_frame   0x00000174       0x20 bin/objs/./arm_cm0/crt0.o
+ .debug_frame   0x00000194       0x38 bin/objs/./arm_cm0/dev_cm0.o
+ .debug_frame   0x000001cc       0x40 bin/objs/./arm_cm0/fault_handlers.o
+ .debug_frame   0x0000020c       0xe4 bin/objs/bms_comms.o
+ .debug_frame   0x000002f0       0x9c bin/objs/main.o
+ .debug_frame   0x0000038c       0x88 bin/objs/cmdProc.o
+ .debug_frame   0x00000414      0x128 bin/objs/paramManager.o
+ .debug_frame   0x0000053c       0x50 bin/objs/cs8416.o
+ .debug_frame   0x0000058c       0x84 bin/objs/tas5508.o
+ .debug_frame   0x00000610       0x70 bin/objs/ampCtrl.o
+ .debug_frame   0x00000680       0x94 bin/objs/uiCtrl.o
+ .debug_frame   0x00000714       0x20 bin/objs/./arm_cm0/os_init.o
+ .debug_frame   0x00000734       0x38 bin/objs/./arm_cm0/m051/board_lateInit.o
+ .debug_frame   0x0000076c      0x21c bin/objs/./arm_cm0/m051/m051ctrl.o
+ .debug_frame   0x00000988       0xa0 bin/objs/./arm_cm0/m051/gpio.o
+ .debug_frame   0x00000a28       0xbc bin/objs/./arm_cm0/m051/uart.o
+ .debug_frame   0x00000ae4       0x6c bin/objs/./arm_cm0/m051/adc.o
+ .debug_frame   0x00000b50       0x68 bin/objs/./arm_cm0/m051/i2c.o
+ .debug_frame   0x00000bb8      0x128 bin/objs/./arm_cm0/m051/firmware_updater.o
+ .debug_frame   0x00000ce0       0x20 c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_udivsi3.o)
+
+.debug_str      0x00000000     0x43a5
+ *(.debug_str)
+ .debug_str     0x00000000       0xb0 bin/objs/./arm_cm0/lib/memcmp.o
+                                 0xe9 (size before relaxing)
+ .debug_str     0x000000b0       0x39 bin/objs/./arm_cm0/lib/memset.o
+                                0x104 (size before relaxing)
+ .debug_str     0x000000e9       0x32 bin/objs/./arm_cm0/lib/memcpy.o
+                                 0xfd (size before relaxing)
+ .debug_str     0x0000011b       0x20 bin/objs/./arm_cm0/lib/strnlen.o
+                                 0xf1 (size before relaxing)
+ .debug_str     0x0000013b       0x32 bin/objs/./arm_cm0/lib/strncpy.o
+                                0x107 (size before relaxing)
+ .debug_str     0x0000016d       0x20 bin/objs/./arm_cm0/lib/strncmp.o
+                                 0xeb (size before relaxing)
+ .debug_str     0x0000018d       0x31 bin/objs/./arm_cm0/lib/itoa.o
+                                 0xfa (size before relaxing)
+ .debug_str     0x000001be       0x3d bin/objs/./arm_cm0/lib/aeabi.o
+                                 0x78 (size before relaxing)
+ .debug_str     0x000001fb       0x6e bin/objs/./arm_cm0/crt0.o
+                                0x132 (size before relaxing)
+ .debug_str     0x00000269       0x15 bin/objs/./arm_cm0/core_cm0.o
+                                 0xd4 (size before relaxing)
+ .debug_str     0x0000027e       0x49 bin/objs/./arm_cm0/dev_cm0.o
+                                0x108 (size before relaxing)
+ .debug_str     0x000002c7       0x45 bin/objs/./arm_cm0/fault_handlers.o
+                                0x104 (size before relaxing)
+ .debug_str     0x0000030c      0xaba bin/objs/bms_comms.o
+                                0xbc7 (size before relaxing)
+ .debug_str     0x00000dc6      0xfd6 bin/objs/main.o
+                               0x1bc9 (size before relaxing)
+ .debug_str     0x00001d9c      0xf15 bin/objs/cmdProc.o
+                               0x27b5 (size before relaxing)
+ .debug_str     0x00002cb1      0x2c3 bin/objs/paramManager.o
+                                0x785 (size before relaxing)
+ .debug_str     0x00002f74       0xb6 bin/objs/cs8416.o
+                                0x20b (size before relaxing)
+ .debug_str     0x0000302a       0x6c bin/objs/tas5508.o
+                                0x1cc (size before relaxing)
+ .debug_str     0x00003096      0x1db bin/objs/ampCtrl.o
+                               0x1829 (size before relaxing)
+ .debug_str     0x00003271      0x234 bin/objs/uiCtrl.o
+                                0xd0a (size before relaxing)
+ .debug_str     0x000034a5       0x80 bin/objs/./arm_cm0/os_init.o
+                                0x153 (size before relaxing)
+ .debug_str     0x00003525       0x53 bin/objs/./arm_cm0/m051/board_lateInit.o
+                                0x14e (size before relaxing)
+ .debug_str     0x00003578      0x743 bin/objs/./arm_cm0/m051/m051ctrl.o
+                               0x13e1 (size before relaxing)
+ .debug_str     0x00003cbb       0x99 bin/objs/./arm_cm0/m051/gpio.o
+                                0x6c5 (size before relaxing)
+ .debug_str     0x00003d54       0x9b bin/objs/./arm_cm0/m051/uart.o
+                                0xb62 (size before relaxing)
+ .debug_str     0x00003def      0x1b9 bin/objs/./arm_cm0/m051/adc.o
+                                0x590 (size before relaxing)
+ .debug_str     0x00003fa8      0x167 bin/objs/./arm_cm0/m051/i2c.o
+                                0xe6b (size before relaxing)
+ .debug_str     0x0000410f      0x296 bin/objs/./arm_cm0/m051/firmware_updater.o
+                                0x4ed (size before relaxing)
+
+.debug_loc      0x00000000     0x3c2f
+ *(.debug_loc)
+ .debug_loc     0x00000000       0x77 bin/objs/./arm_cm0/lib/memcmp.o
+ .debug_loc     0x00000077       0x51 bin/objs/./arm_cm0/lib/memset.o
+ .debug_loc     0x000000c8       0x59 bin/objs/./arm_cm0/lib/memcpy.o
+ .debug_loc     0x00000121       0x7c bin/objs/./arm_cm0/lib/strnlen.o
+ .debug_loc     0x0000019d       0xa7 bin/objs/./arm_cm0/lib/strncpy.o
+ .debug_loc     0x00000244       0x51 bin/objs/./arm_cm0/lib/strncmp.o
+ .debug_loc     0x00000295      0x1c1 bin/objs/./arm_cm0/lib/itoa.o
+ .debug_loc     0x00000456       0x33 bin/objs/./arm_cm0/lib/aeabi.o
+ .debug_loc     0x00000489       0x26 bin/objs/./arm_cm0/crt0.o
+ .debug_loc     0x000004af       0x20 bin/objs/./arm_cm0/dev_cm0.o
+ .debug_loc     0x000004cf       0x40 bin/objs/./arm_cm0/fault_handlers.o
+ .debug_loc     0x0000050f      0x800 bin/objs/bms_comms.o
+ .debug_loc     0x00000d0f      0x153 bin/objs/main.o
+ .debug_loc     0x00000e62      0x976 bin/objs/cmdProc.o
+ .debug_loc     0x000017d8      0x6ea bin/objs/paramManager.o
+ .debug_loc     0x00001ec2       0x7c bin/objs/cs8416.o
+ .debug_loc     0x00001f3e      0x185 bin/objs/tas5508.o
+ .debug_loc     0x000020c3      0x475 bin/objs/ampCtrl.o
+ .debug_loc     0x00002538      0x6db bin/objs/uiCtrl.o
+ .debug_loc     0x00002c13       0x36 bin/objs/./arm_cm0/os_init.o
+ .debug_loc     0x00002c49       0x20 bin/objs/./arm_cm0/m051/board_lateInit.o
+ .debug_loc     0x00002c69      0x42c bin/objs/./arm_cm0/m051/m051ctrl.o
+ .debug_loc     0x00003095      0x278 bin/objs/./arm_cm0/m051/gpio.o
+ .debug_loc     0x0000330d      0x1e0 bin/objs/./arm_cm0/m051/uart.o
+ .debug_loc     0x000034ed      0x155 bin/objs/./arm_cm0/m051/adc.o
+ .debug_loc     0x00003642      0x13b bin/objs/./arm_cm0/m051/i2c.o
+ .debug_loc     0x0000377d      0x4b2 bin/objs/./arm_cm0/m051/firmware_updater.o
+
+.debug_macinfo
+ *(.debug_macinfo)
+
+.debug_weaknames
+ *(.debug_weaknames)
+
+.debug_funcnames
+ *(.debug_funcnames)
+
+.debug_typenames
+ *(.debug_typenames)
+
+.debug_varnames
+ *(.debug_varnames)
+
+.debug_pubtypes
+ *(.debug_pubtypes)
+
+.debug_ranges   0x00000000     0x13a0
+ *(.debug_ranges)
+ .debug_ranges  0x00000000       0x10 bin/objs/./arm_cm0/lib/memcmp.o
+ .debug_ranges  0x00000010       0x10 bin/objs/./arm_cm0/lib/memset.o
+ .debug_ranges  0x00000020       0x10 bin/objs/./arm_cm0/lib/memcpy.o
+ .debug_ranges  0x00000030       0x10 bin/objs/./arm_cm0/lib/strnlen.o
+ .debug_ranges  0x00000040       0x10 bin/objs/./arm_cm0/lib/strncpy.o
+ .debug_ranges  0x00000050       0x10 bin/objs/./arm_cm0/lib/strncmp.o
+ .debug_ranges  0x00000060       0x18 bin/objs/./arm_cm0/lib/itoa.o
+ .debug_ranges  0x00000078       0x18 bin/objs/./arm_cm0/lib/aeabi.o
+ .debug_ranges  0x00000090       0x10 bin/objs/./arm_cm0/crt0.o
+ .debug_ranges  0x000000a0       0x18 bin/objs/./arm_cm0/dev_cm0.o
+ .debug_ranges  0x000000b8       0x18 bin/objs/./arm_cm0/fault_handlers.o
+ .debug_ranges  0x000000d0       0xc8 bin/objs/bms_comms.o
+ .debug_ranges  0x00000198      0x2a8 bin/objs/main.o
+ .debug_ranges  0x00000440      0x358 bin/objs/cmdProc.o
+ .debug_ranges  0x00000798      0x190 bin/objs/paramManager.o
+ .debug_ranges  0x00000928       0x18 bin/objs/cs8416.o
+ .debug_ranges  0x00000940       0x28 bin/objs/tas5508.o
+ .debug_ranges  0x00000968      0x340 bin/objs/ampCtrl.o
+ .debug_ranges  0x00000ca8      0x260 bin/objs/uiCtrl.o
+ .debug_ranges  0x00000f08       0x10 bin/objs/./arm_cm0/os_init.o
+ .debug_ranges  0x00000f18       0x18 bin/objs/./arm_cm0/m051/board_lateInit.o
+ .debug_ranges  0x00000f30      0x140 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .debug_ranges  0x00001070       0xf8 bin/objs/./arm_cm0/m051/gpio.o
+ .debug_ranges  0x00001168       0x88 bin/objs/./arm_cm0/m051/uart.o
+ .debug_ranges  0x000011f0       0x40 bin/objs/./arm_cm0/m051/adc.o
+ .debug_ranges  0x00001230       0x68 bin/objs/./arm_cm0/m051/i2c.o
+ .debug_ranges  0x00001298      0x108 bin/objs/./arm_cm0/m051/firmware_updater.o
+
+.comment        0x00000000       0x30
+ .comment       0x00000000       0x30 bin/objs/./arm_cm0/lib/memcmp.o
+                                 0x31 (size before relaxing)
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/lib/memset.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/lib/memcpy.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/lib/strnlen.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/lib/strncpy.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/lib/strncmp.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/lib/itoa.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/lib/aeabi.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/crt0.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/core_cm0.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/dev_cm0.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/fault_handlers.o
+ .comment       0x00000000       0x31 bin/objs/bms_comms.o
+ .comment       0x00000000       0x31 bin/objs/main.o
+ .comment       0x00000000       0x31 bin/objs/cmdProc.o
+ .comment       0x00000000       0x31 bin/objs/paramManager.o
+ .comment       0x00000000       0x31 bin/objs/cs8416.o
+ .comment       0x00000000       0x31 bin/objs/tas5508.o
+ .comment       0x00000000       0x31 bin/objs/ampCtrl.o
+ .comment       0x00000000       0x31 bin/objs/uiCtrl.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/os_init.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/m051/board_lateInit.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/m051/gpio.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/m051/uart.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/m051/adc.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/m051/i2c.o
+ .comment       0x00000000       0x31 bin/objs/./arm_cm0/m051/firmware_updater.o
+
+.note.gnu.arm.ident
+ *(.note.gnu.arm.ident)
+
+.ARM.attributes
+                0x00000000       0x31
+ *(.ARM.attributes)
+ .ARM.attributes
+                0x00000000       0x1f c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crti.o
+ .ARM.attributes
+                0x0000001f       0x2d c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtbegin.o
+ .ARM.attributes
+                0x0000004c       0x33 bin/objs/./arm_cm0/lib/memcmp.o
+ .ARM.attributes
+                0x0000007f       0x33 bin/objs/./arm_cm0/lib/memset.o
+ .ARM.attributes
+                0x000000b2       0x33 bin/objs/./arm_cm0/lib/memcpy.o
+ .ARM.attributes
+                0x000000e5       0x33 bin/objs/./arm_cm0/lib/strnlen.o
+ .ARM.attributes
+                0x00000118       0x33 bin/objs/./arm_cm0/lib/strncpy.o
+ .ARM.attributes
+                0x0000014b       0x33 bin/objs/./arm_cm0/lib/strncmp.o
+ .ARM.attributes
+                0x0000017e       0x33 bin/objs/./arm_cm0/lib/itoa.o
+ .ARM.attributes
+                0x000001b1       0x33 bin/objs/./arm_cm0/lib/aeabi.o
+ .ARM.attributes
+                0x000001e4       0x33 bin/objs/./arm_cm0/crt0.o
+ .ARM.attributes
+                0x00000217       0x33 bin/objs/./arm_cm0/core_cm0.o
+ .ARM.attributes
+                0x0000024a       0x33 bin/objs/./arm_cm0/dev_cm0.o
+ .ARM.attributes
+                0x0000027d       0x33 bin/objs/./arm_cm0/fault_handlers.o
+ .ARM.attributes
+                0x000002b0       0x33 bin/objs/bms_comms.o
+ .ARM.attributes
+                0x000002e3       0x33 bin/objs/main.o
+ .ARM.attributes
+                0x00000316       0x33 bin/objs/cmdProc.o
+ .ARM.attributes
+                0x00000349       0x33 bin/objs/paramManager.o
+ .ARM.attributes
+                0x0000037c       0x33 bin/objs/cs8416.o
+ .ARM.attributes
+                0x000003af       0x33 bin/objs/tas5508.o
+ .ARM.attributes
+                0x000003e2       0x33 bin/objs/ampCtrl.o
+ .ARM.attributes
+                0x00000415       0x33 bin/objs/uiCtrl.o
+ .ARM.attributes
+                0x00000448       0x33 bin/objs/./arm_cm0/os_init.o
+ .ARM.attributes
+                0x0000047b       0x33 bin/objs/./arm_cm0/m051/board_lateInit.o
+ .ARM.attributes
+                0x000004ae       0x33 bin/objs/./arm_cm0/m051/m051ctrl.o
+ .ARM.attributes
+                0x000004e1       0x33 bin/objs/./arm_cm0/m051/gpio.o
+ .ARM.attributes
+                0x00000514       0x33 bin/objs/./arm_cm0/m051/uart.o
+ .ARM.attributes
+                0x00000547       0x33 bin/objs/./arm_cm0/m051/adc.o
+ .ARM.attributes
+                0x0000057a       0x33 bin/objs/./arm_cm0/m051/i2c.o
+ .ARM.attributes
+                0x000005ad       0x33 bin/objs/./arm_cm0/m051/firmware_updater.o
+ .ARM.attributes
+                0x000005e0       0x1f c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_thumb1_case_uqi.o)
+ .ARM.attributes
+                0x000005ff       0x1f c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_thumb1_case_uhi.o)
+ .ARM.attributes
+                0x0000061e       0x1f c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_udivsi3.o)
+ .ARM.attributes
+                0x0000063d       0x1f c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m\libgcc.a(_dvmd_tls.o)
+ .ARM.attributes
+                0x0000065c       0x2d c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtend.o
+ .ARM.attributes
+                0x00000689       0x1f c:/users/robert/dropbox/dev/arm/toolchain/arm-none-eabi-2012.03/bin/../lib/gcc/arm-none-eabi/4.6.3/armv6-m/crtn.o
+ *(.gnu.attributes)
+
+/DISCARD/
+ *(.note.GNU-stack)
+OUTPUT(bin/nu-tiny-m051.elf elf32-littlearm)

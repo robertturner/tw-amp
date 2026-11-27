@@ -1,0 +1,49 @@
+Change Component Comment : Designator=SW1 Old Comment=* New Comment=Rotary Encoder 290VAB0R201B2
+Change Component Designator: OldDesignator=LED1 NewDesignator=LED15
+Change Component Designator: OldDesignator=LED2 NewDesignator=LED1
+Change Component Designator: OldDesignator=LED5 NewDesignator=LED13
+Change Component Designator: OldDesignator=LED6 NewDesignator=LED12
+Change Component Designator: OldDesignator=LED7 NewDesignator=LED8
+Change Component Designator: OldDesignator=LED8 NewDesignator=LED7
+Change Component Designator: OldDesignator=LED9 NewDesignator=LED6
+Change Component Designator: OldDesignator=LED10 NewDesignator=LED9
+Change Component Designator: OldDesignator=LED11 NewDesignator=LED10
+Change Component Designator: OldDesignator=LED12 NewDesignator=LED11
+Change Component Designator: OldDesignator=LED13 NewDesignator=LED5
+Change Component Designator: OldDesignator=LED14 NewDesignator=LED2
+Change Component Designator: OldDesignator=LED15 NewDesignator=LED14
+Change Component Designator: OldDesignator=LED16 NewDesignator=LED23
+Change Component Designator: OldDesignator=LED17 NewDesignator=LED24
+Change Component Designator: OldDesignator=LED18 NewDesignator=LED25
+Change Component Designator: OldDesignator=LED19 NewDesignator=LED26
+Change Component Designator: OldDesignator=LED20 NewDesignator=LED21
+Change Component Designator: OldDesignator=LED21 NewDesignator=LED20
+Change Component Designator: OldDesignator=LED22 NewDesignator=LED16
+Change Component Designator: OldDesignator=LED23 NewDesignator=LED22
+Change Component Designator: OldDesignator=LED24 NewDesignator=LED19
+Change Component Designator: OldDesignator=LED25 NewDesignator=LED18
+Change Component Designator: OldDesignator=LED26 NewDesignator=LED17
+Change Net Name : Old Net Name=NetLED1_2 New Net Name=NetLED15_2
+Change Net Name : Old Net Name=NetLED2_2 New Net Name=NetLED1_2
+Change Net Name : Old Net Name=NetLED5_2 New Net Name=NetLED13_2
+Change Net Name : Old Net Name=NetLED6_2 New Net Name=NetLED12_2
+Change Net Name : Old Net Name=NetLED7_2 New Net Name=NetLED8_2
+Change Net Name : Old Net Name=NetLED8_2 New Net Name=NetLED7_2
+Change Net Name : Old Net Name=NetLED9_2 New Net Name=NetLED6_2
+Change Net Name : Old Net Name=NetLED10_2 New Net Name=NetLED9_2
+Change Net Name : Old Net Name=NetLED11_2 New Net Name=NetLED10_2
+Change Net Name : Old Net Name=NetLED12_2 New Net Name=NetLED11_2
+Change Net Name : Old Net Name=NetLED13_2 New Net Name=NetLED5_2
+Change Net Name : Old Net Name=NetLED14_2 New Net Name=NetLED2_2
+Change Net Name : Old Net Name=NetLED15_2 New Net Name=NetLED14_2
+Change Net Name : Old Net Name=NetLED16_2 New Net Name=NetLED23_2
+Change Net Name : Old Net Name=NetLED17_2 New Net Name=NetLED24_2
+Change Net Name : Old Net Name=NetLED18_2 New Net Name=NetLED25_2
+Change Net Name : Old Net Name=NetLED19_2 New Net Name=NetLED26_2
+Change Net Name : Old Net Name=NetLED20_2 New Net Name=NetLED21_2
+Change Net Name : Old Net Name=NetLED21_2 New Net Name=NetLED20_2
+Change Net Name : Old Net Name=NetLED22_2 New Net Name=NetLED16_2
+Change Net Name : Old Net Name=NetLED23_2 New Net Name=NetLED22_2
+Change Net Name : Old Net Name=NetLED24_2 New Net Name=NetLED19_2
+Change Net Name : Old Net Name=NetLED25_2 New Net Name=NetLED18_2
+Change Net Name : Old Net Name=NetLED26_2 New Net Name=NetLED17_2

@@ -1,0 +1,181 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>9.0.30729</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{148D4CAB-224E-493B-85FA-EAF0027E4BD3}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>EVLibs</RootNamespace>
+    <AssemblyName>EVLibs</AssemblyName>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <FileUpgradeFlags>
+    </FileUpgradeFlags>
+    <OldToolsVersion>3.5</OldToolsVersion>
+    <UpgradeBackupLocation />
+    <PublishUrl>publish\</PublishUrl>
+    <Install>true</Install>
+    <InstallFrom>Disk</InstallFrom>
+    <UpdateEnabled>false</UpdateEnabled>
+    <UpdateMode>Foreground</UpdateMode>
+    <UpdateInterval>7</UpdateInterval>
+    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
+    <UpdatePeriodically>false</UpdatePeriodically>
+    <UpdateRequired>false</UpdateRequired>
+    <MapFileExtensions>true</MapFileExtensions>
+    <ApplicationRevision>0</ApplicationRevision>
+    <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
+    <IsWebBootstrapper>false</IsWebBootstrapper>
+    <UseApplicationTrust>false</UseApplicationTrust>
+    <BootstrapperEnabled>true</BootstrapperEnabled>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <PlatformTarget>x86</PlatformTarget>
+    <CodeAnalysisRuleSet>AllRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <CodeAnalysisRuleSet>AllRules.ruleset</CodeAnalysisRuleSet>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="FTD2XX_NET, Version=1.0.2.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>.\FTD2XX_NET.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.Core">
+      <RequiredTargetFramework>3.5</RequiredTargetFramework>
+    </Reference>
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AVR\AvrProg.cs" />
+    <Compile Include="Bms\BmsMaster.cs" />
+    <Compile Include="Bms\BmsProc.cs" />
+    <Compile Include="Bms\CmdItem.cs" />
+    <Compile Include="Bms\DevProcBase.cs" />
+    <Compile Include="Bms\ICommsProc.cs" />
+    <Compile Include="ByteUtils.cs" />
+    <Compile Include="EVLib.cs" />
+    <Compile Include="FixedPoint.cs" />
+    <Compile Include="GUI\DisplayFilter.cs" />
+    <Compile Include="GUI\Extensions.cs" />
+    <Compile Include="GUI\FTDIChooser.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="GUI\FTDIChooser.Designer.cs">
+      <DependentUpon>FTDIChooser.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GUI\SdiBatMon.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="GUI\SdiBatMon.Designer.cs">
+      <DependentUpon>SdiBatMon.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GUI\SdiBrowserBase.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="GUI\SdiBrowserBase.Designer.cs">
+      <DependentUpon>SdiBrowserBase.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GUI\SdiCmdBrowser.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="GUI\SdiParamBrowser.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="GUI\SdiVarBrowser.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="GUI\SerialChooser.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="GUI\SerialChooser.Designer.cs">
+      <DependentUpon>SerialChooser.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ParamVars\Apps\SdiBms.cs" />
+    <Compile Include="ParamVars\CommandMgr.cs" />
+    <Compile Include="ParamVars\ParamMgr.cs" />
+    <Compile Include="ParamVars\SdiMgr.cs" />
+    <Compile Include="ParamVars\ThreadedMgr.cs" />
+    <Compile Include="ParamVars\VarMgr.cs" />
+    <Compile Include="SDIClient.cs" />
+    <Compile Include="SDIServer.cs" />
+    <Compile Include="Transports\FTDITransport.cs" />
+    <Compile Include="Transports\IPacketTransport.cs" />
+    <Compile Include="Transports\ITransport.cs" />
+    <Compile Include="Transports\PacketTransportTester.cs" />
+    <Compile Include="ParamVars\ParamBackup.cs" />
+    <Compile Include="ParamVars\ParamVarParse.cs" />
+    <Compile Include="Transports\EscapingTransport.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="SDI.cs" />
+    <Compile Include="Transports\SerialTransport.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="SDI format.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="GUI\FTDIChooser.resx">
+      <DependentUpon>FTDIChooser.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="GUI\SdiBatMon.resx">
+      <DependentUpon>SdiBatMon.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="GUI\SdiBrowserBase.resx">
+      <DependentUpon>SdiBrowserBase.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="GUI\SerialChooser.resx">
+      <DependentUpon>SerialChooser.cs</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <BootstrapperPackage Include="Microsoft.Net.Client.3.5">
+      <Visible>False</Visible>
+      <ProductName>.NET Framework 3.5 SP1 Client Profile</ProductName>
+      <Install>false</Install>
+    </BootstrapperPackage>
+    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">
+      <Visible>False</Visible>
+      <ProductName>.NET Framework 3.5 SP1</ProductName>
+      <Install>true</Install>
+    </BootstrapperPackage>
+    <BootstrapperPackage Include="Microsoft.Windows.Installer.3.1">
+      <Visible>False</Visible>
+      <ProductName>Windows Installer 3.1</ProductName>
+      <Install>true</Install>
+    </BootstrapperPackage>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

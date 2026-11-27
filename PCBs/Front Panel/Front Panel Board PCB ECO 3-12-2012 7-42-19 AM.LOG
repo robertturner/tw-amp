@@ -1,0 +1,290 @@
+Added Component: Designator=C1(CAP SMT 2012 (0805))
+Added Component: Designator=C2(CAP SMT 2012 (0805))
+Added Component: Designator=IC1(IC ssop-24)
+Added Component: Designator=IC2(IC ssop-24)
+Added Component: Designator=LED1(LED 2mm Round Panasonic)
+Added Component: Designator=LED2(LED 2mm Round Panasonic)
+Added Component: Designator=LED3(LED 2mm Round Panasonic)
+Added Component: Designator=LED4(LED 2mm Round Panasonic)
+Added Component: Designator=LED5(LED 2mm Round Panasonic)
+Added Component: Designator=LED6(LED 2mm Round Panasonic)
+Added Component: Designator=LED7(LED 2mm Round Panasonic)
+Added Component: Designator=LED8(LED 2mm Round Panasonic)
+Added Component: Designator=LED9(LED 2mm Round Panasonic)
+Added Component: Designator=LED10(LED 2mm Round Panasonic)
+Added Component: Designator=LED11(LED 2mm Round Panasonic)
+Added Component: Designator=LED12(LED 2mm Round Panasonic)
+Added Component: Designator=LED13(LED 2mm Round Panasonic)
+Added Component: Designator=LED14(LED 2mm Round Panasonic)
+Added Component: Designator=LED15(LED 2mm Round Panasonic)
+Added Component: Designator=LED16(LED 2mm Round Panasonic)
+Added Component: Designator=LED17(LED 2mm Round Panasonic)
+Added Component: Designator=LED18(LED 2mm Round Panasonic)
+Added Component: Designator=LED19(LED 2mm Round Panasonic)
+Added Component: Designator=LED20(LED 2mm Round Panasonic)
+Added Component: Designator=LED21(LED 2mm Round Panasonic)
+Added Component: Designator=LED22(LED 2mm Round Panasonic)
+Added Component: Designator=LED23(LED 2mm Round Panasonic)
+Added Component: Designator=LED24(LED 2mm Round Panasonic)
+Added Component: Designator=LED25(LED 2mm Round Panasonic)
+Added Component: Designator=LED26(LED 2mm Round Panasonic)
+Added Component: Designator=P1(Con 10 Way 2.54mm)
+Added Component: Designator=R1(RES SMT 2012 (0805))
+Added Component: Designator=R2(RES SMT 2012 (0805))
+Added Component: Designator=R3(RES SMT 2012 (0805))
+Added Component: Designator=R4(RES SMT 2012 (0805))
+Added Component: Designator=R5(RES SMT 2012 (0805))
+Added Component: Designator=R6(RES SMT 2012 (0805))
+Added Component: Designator=R7(RES SMT 2012 (0805))
+Added Component: Designator=R8(RES SMT 2012 (0805))
+Added Component: Designator=R9(RES SMT 2012 (0805))
+Added Component: Designator=R10(RES SMT 2012 (0805))
+Added Component: Designator=R11(RES SMT 2012 (0805))
+Added Component: Designator=R12(RES SMT 2012 (0805))
+Added Component: Designator=R13(RES SMT 2012 (0805))
+Added Component: Designator=R14(RES SMT 2012 (0805))
+Added Component: Designator=R15(RES SMT 2012 (0805))
+Added Component: Designator=R16(RES SMT 2012 (0805))
+Added Component: Designator=R17(RES SMT 2012 (0805))
+Added Component: Designator=R18(RES SMT 2012 (0805))
+Added Component: Designator=R19(RES SMT 2012 (0805))
+Added Component: Designator=R20(RES SMT 2012 (0805))
+Added Component: Designator=R21(RES SMT 2012 (0805))
+Added Component: Designator=R22(RES SMT 2012 (0805))
+Added Component: Designator=R23(RES SMT 2012 (0805))
+Added Component: Designator=R24(RES SMT 2012 (0805))
+Added Component: Designator=R25(RES SMT 2012 (0805))
+Added Component: Designator=R26(RES SMT 2012 (0805))
+Added Component: Designator=R27(RES SMT 2012 (0805))
+Added Component: Designator=R28(RES SMT 2012 (0805))
+Added Component: Designator=R29(RES SMT 2012 (0805))
+Added Component: Designator=SW1(SW Encoder)
+Added Pin To Net: NetName=0V Pin=C1-1
+Added Pin To Net: NetName=0V Pin=C2-1
+Added Pin To Net: NetName=0V Pin=IC1-1
+Added Pin To Net: NetName=0V Pin=IC2-1
+Added Pin To Net: NetName=0V Pin=IC2-13
+Added Pin To Net: NetName=0V Pin=P1-4
+Added Pin To Net: NetName=0V Pin=P1-6
+Added Pin To Net: NetName=0V Pin=SW1-2
+Added Pin To Net: NetName=0V Pin=SW1-5
+Added Net: Name=0V
+Added Pin To Net: NetName=5V Pin=C1-2
+Added Pin To Net: NetName=5V Pin=C2-2
+Added Pin To Net: NetName=5V Pin=IC1-10
+Added Pin To Net: NetName=5V Pin=IC1-13
+Added Pin To Net: NetName=5V Pin=IC1-14
+Added Pin To Net: NetName=5V Pin=IC2-10
+Added Pin To Net: NetName=5V Pin=IC2-14
+Added Pin To Net: NetName=5V Pin=LED1-1
+Added Pin To Net: NetName=5V Pin=LED2-1
+Added Pin To Net: NetName=5V Pin=LED3-1
+Added Pin To Net: NetName=5V Pin=LED4-1
+Added Pin To Net: NetName=5V Pin=LED5-1
+Added Pin To Net: NetName=5V Pin=LED6-1
+Added Pin To Net: NetName=5V Pin=LED7-1
+Added Pin To Net: NetName=5V Pin=LED8-1
+Added Pin To Net: NetName=5V Pin=LED9-1
+Added Pin To Net: NetName=5V Pin=LED10-1
+Added Pin To Net: NetName=5V Pin=LED11-1
+Added Pin To Net: NetName=5V Pin=LED12-1
+Added Pin To Net: NetName=5V Pin=LED13-1
+Added Pin To Net: NetName=5V Pin=LED14-1
+Added Pin To Net: NetName=5V Pin=LED15-1
+Added Pin To Net: NetName=5V Pin=LED16-1
+Added Pin To Net: NetName=5V Pin=LED17-1
+Added Pin To Net: NetName=5V Pin=LED18-1
+Added Pin To Net: NetName=5V Pin=LED19-1
+Added Pin To Net: NetName=5V Pin=LED20-1
+Added Pin To Net: NetName=5V Pin=LED21-1
+Added Pin To Net: NetName=5V Pin=LED22-1
+Added Pin To Net: NetName=5V Pin=LED23-1
+Added Pin To Net: NetName=5V Pin=LED24-1
+Added Pin To Net: NetName=5V Pin=LED25-1
+Added Pin To Net: NetName=5V Pin=LED26-1
+Added Pin To Net: NetName=5V Pin=P1-3
+Added Pin To Net: NetName=5V Pin=R1-2
+Added Pin To Net: NetName=5V Pin=R2-2
+Added Pin To Net: NetName=5V Pin=R3-2
+Added Net: Name=5V
+Added Pin To Net: NetName=EARTH Pin=SW1-6
+Added Pin To Net: NetName=EARTH Pin=SW1-6
+Added Net: Name=EARTH
+Added Pin To Net: NetName=NetIC1_2 Pin=IC1-2
+Added Pin To Net: NetName=NetIC1_2 Pin=R8-1
+Added Net: Name=NetIC1_2
+Added Pin To Net: NetName=NetIC1_3 Pin=IC1-3
+Added Pin To Net: NetName=NetIC1_3 Pin=R7-1
+Added Net: Name=NetIC1_3
+Added Pin To Net: NetName=NetIC1_4 Pin=IC1-4
+Added Pin To Net: NetName=NetIC1_4 Pin=R6-1
+Added Net: Name=NetIC1_4
+Added Pin To Net: NetName=NetIC1_5 Pin=IC1-5
+Added Pin To Net: NetName=NetIC1_5 Pin=R5-1
+Added Net: Name=NetIC1_5
+Added Pin To Net: NetName=NetIC1_6 Pin=IC1-6
+Added Pin To Net: NetName=NetIC1_6 Pin=R4-1
+Added Net: Name=NetIC1_6
+Added Pin To Net: NetName=NetIC1_17 Pin=IC1-17
+Added Pin To Net: NetName=NetIC1_17 Pin=R16-1
+Added Net: Name=NetIC1_17
+Added Pin To Net: NetName=NetIC1_18 Pin=IC1-18
+Added Pin To Net: NetName=NetIC1_18 Pin=R15-1
+Added Net: Name=NetIC1_18
+Added Pin To Net: NetName=NetIC1_19 Pin=IC1-19
+Added Pin To Net: NetName=NetIC1_19 Pin=R14-1
+Added Net: Name=NetIC1_19
+Added Pin To Net: NetName=NetIC1_20 Pin=IC1-20
+Added Pin To Net: NetName=NetIC1_20 Pin=R13-1
+Added Net: Name=NetIC1_20
+Added Pin To Net: NetName=NetIC1_21 Pin=IC1-21
+Added Pin To Net: NetName=NetIC1_21 Pin=R12-1
+Added Net: Name=NetIC1_21
+Added Pin To Net: NetName=NetIC1_22 Pin=IC1-22
+Added Pin To Net: NetName=NetIC1_22 Pin=R11-1
+Added Net: Name=NetIC1_22
+Added Pin To Net: NetName=NetIC1_23 Pin=IC1-23
+Added Pin To Net: NetName=NetIC1_23 Pin=R10-1
+Added Net: Name=NetIC1_23
+Added Pin To Net: NetName=NetIC1_24 Pin=IC1-24
+Added Pin To Net: NetName=NetIC1_24 Pin=R9-1
+Added Net: Name=NetIC1_24
+Added Pin To Net: NetName=NetIC2_2 Pin=IC2-2
+Added Pin To Net: NetName=NetIC2_2 Pin=R21-1
+Added Net: Name=NetIC2_2
+Added Pin To Net: NetName=NetIC2_3 Pin=IC2-3
+Added Pin To Net: NetName=NetIC2_3 Pin=R20-1
+Added Net: Name=NetIC2_3
+Added Pin To Net: NetName=NetIC2_4 Pin=IC2-4
+Added Pin To Net: NetName=NetIC2_4 Pin=R19-1
+Added Net: Name=NetIC2_4
+Added Pin To Net: NetName=NetIC2_5 Pin=IC2-5
+Added Pin To Net: NetName=NetIC2_5 Pin=R18-1
+Added Net: Name=NetIC2_5
+Added Pin To Net: NetName=NetIC2_6 Pin=IC2-6
+Added Pin To Net: NetName=NetIC2_6 Pin=R17-1
+Added Net: Name=NetIC2_6
+Added Pin To Net: NetName=NetIC2_17 Pin=IC2-17
+Added Pin To Net: NetName=NetIC2_17 Pin=R29-1
+Added Net: Name=NetIC2_17
+Added Pin To Net: NetName=NetIC2_18 Pin=IC2-18
+Added Pin To Net: NetName=NetIC2_18 Pin=R28-1
+Added Net: Name=NetIC2_18
+Added Pin To Net: NetName=NetIC2_19 Pin=IC2-19
+Added Pin To Net: NetName=NetIC2_19 Pin=R27-1
+Added Net: Name=NetIC2_19
+Added Pin To Net: NetName=NetIC2_20 Pin=IC2-20
+Added Pin To Net: NetName=NetIC2_20 Pin=R26-1
+Added Net: Name=NetIC2_20
+Added Pin To Net: NetName=NetIC2_21 Pin=IC2-21
+Added Pin To Net: NetName=NetIC2_21 Pin=R25-1
+Added Net: Name=NetIC2_21
+Added Pin To Net: NetName=NetIC2_22 Pin=IC2-22
+Added Pin To Net: NetName=NetIC2_22 Pin=R24-1
+Added Net: Name=NetIC2_22
+Added Pin To Net: NetName=NetIC2_23 Pin=IC2-23
+Added Pin To Net: NetName=NetIC2_23 Pin=R23-1
+Added Net: Name=NetIC2_23
+Added Pin To Net: NetName=NetIC2_24 Pin=IC2-24
+Added Pin To Net: NetName=NetIC2_24 Pin=R22-1
+Added Net: Name=NetIC2_24
+Added Pin To Net: NetName=NetLED1_2 Pin=LED1-2
+Added Pin To Net: NetName=NetLED1_2 Pin=R4-2
+Added Net: Name=NetLED1_2
+Added Pin To Net: NetName=NetLED2_2 Pin=LED2-2
+Added Pin To Net: NetName=NetLED2_2 Pin=R6-2
+Added Net: Name=NetLED2_2
+Added Pin To Net: NetName=NetLED3_2 Pin=LED3-2
+Added Pin To Net: NetName=NetLED3_2 Pin=R8-2
+Added Net: Name=NetLED3_2
+Added Pin To Net: NetName=NetLED4_2 Pin=LED4-2
+Added Pin To Net: NetName=NetLED4_2 Pin=R10-2
+Added Net: Name=NetLED4_2
+Added Pin To Net: NetName=NetLED5_2 Pin=LED5-2
+Added Pin To Net: NetName=NetLED5_2 Pin=R12-2
+Added Net: Name=NetLED5_2
+Added Pin To Net: NetName=NetLED6_2 Pin=LED6-2
+Added Pin To Net: NetName=NetLED6_2 Pin=R14-2
+Added Net: Name=NetLED6_2
+Added Pin To Net: NetName=NetLED7_2 Pin=LED7-2
+Added Pin To Net: NetName=NetLED7_2 Pin=R16-2
+Added Net: Name=NetLED7_2
+Added Pin To Net: NetName=NetLED8_2 Pin=LED8-2
+Added Pin To Net: NetName=NetLED8_2 Pin=R18-2
+Added Net: Name=NetLED8_2
+Added Pin To Net: NetName=NetLED9_2 Pin=LED9-2
+Added Pin To Net: NetName=NetLED9_2 Pin=R20-2
+Added Net: Name=NetLED9_2
+Added Pin To Net: NetName=NetLED10_2 Pin=LED10-2
+Added Pin To Net: NetName=NetLED10_2 Pin=R22-2
+Added Net: Name=NetLED10_2
+Added Pin To Net: NetName=NetLED11_2 Pin=LED11-2
+Added Pin To Net: NetName=NetLED11_2 Pin=R24-2
+Added Net: Name=NetLED11_2
+Added Pin To Net: NetName=NetLED12_2 Pin=LED12-2
+Added Pin To Net: NetName=NetLED12_2 Pin=R26-2
+Added Net: Name=NetLED12_2
+Added Pin To Net: NetName=NetLED13_2 Pin=LED13-2
+Added Pin To Net: NetName=NetLED13_2 Pin=R28-2
+Added Net: Name=NetLED13_2
+Added Pin To Net: NetName=NetLED14_2 Pin=LED14-2
+Added Pin To Net: NetName=NetLED14_2 Pin=R5-2
+Added Net: Name=NetLED14_2
+Added Pin To Net: NetName=NetLED15_2 Pin=LED15-2
+Added Pin To Net: NetName=NetLED15_2 Pin=R7-2
+Added Net: Name=NetLED15_2
+Added Pin To Net: NetName=NetLED16_2 Pin=LED16-2
+Added Pin To Net: NetName=NetLED16_2 Pin=R9-2
+Added Net: Name=NetLED16_2
+Added Pin To Net: NetName=NetLED17_2 Pin=LED17-2
+Added Pin To Net: NetName=NetLED17_2 Pin=R11-2
+Added Net: Name=NetLED17_2
+Added Pin To Net: NetName=NetLED18_2 Pin=LED18-2
+Added Pin To Net: NetName=NetLED18_2 Pin=R13-2
+Added Net: Name=NetLED18_2
+Added Pin To Net: NetName=NetLED19_2 Pin=LED19-2
+Added Pin To Net: NetName=NetLED19_2 Pin=R15-2
+Added Net: Name=NetLED19_2
+Added Pin To Net: NetName=NetLED20_2 Pin=LED20-2
+Added Pin To Net: NetName=NetLED20_2 Pin=R17-2
+Added Net: Name=NetLED20_2
+Added Pin To Net: NetName=NetLED21_2 Pin=LED21-2
+Added Pin To Net: NetName=NetLED21_2 Pin=R19-2
+Added Net: Name=NetLED21_2
+Added Pin To Net: NetName=NetLED22_2 Pin=LED22-2
+Added Pin To Net: NetName=NetLED22_2 Pin=R21-2
+Added Net: Name=NetLED22_2
+Added Pin To Net: NetName=NetLED23_2 Pin=LED23-2
+Added Pin To Net: NetName=NetLED23_2 Pin=R23-2
+Added Net: Name=NetLED23_2
+Added Pin To Net: NetName=NetLED24_2 Pin=LED24-2
+Added Pin To Net: NetName=NetLED24_2 Pin=R25-2
+Added Net: Name=NetLED24_2
+Added Pin To Net: NetName=NetLED25_2 Pin=LED25-2
+Added Pin To Net: NetName=NetLED25_2 Pin=R27-2
+Added Net: Name=NetLED25_2
+Added Pin To Net: NetName=NetLED26_2 Pin=LED26-2
+Added Pin To Net: NetName=NetLED26_2 Pin=R29-2
+Added Net: Name=NetLED26_2
+Added Pin To Net: NetName=NetP1_8 Pin=P1-8
+Added Pin To Net: NetName=NetP1_8 Pin=R3-1
+Added Pin To Net: NetName=NetP1_8 Pin=SW1-4
+Added Net: Name=NetP1_8
+Added Pin To Net: NetName=NetP1_9 Pin=P1-9
+Added Pin To Net: NetName=NetP1_9 Pin=R2-1
+Added Pin To Net: NetName=NetP1_9 Pin=SW1-3
+Added Net: Name=NetP1_9
+Added Pin To Net: NetName=NetP1_10 Pin=P1-10
+Added Pin To Net: NetName=NetP1_10 Pin=R1-1
+Added Pin To Net: NetName=NetP1_10 Pin=SW1-1
+Added Net: Name=NetP1_10
+Added Pin To Net: NetName=SCL Pin=IC1-11
+Added Pin To Net: NetName=SCL Pin=IC2-11
+Added Pin To Net: NetName=SCL Pin=P1-2
+Added Net: Name=SCL
+Added Pin To Net: NetName=SDA Pin=IC1-12
+Added Pin To Net: NetName=SDA Pin=IC2-12
+Added Pin To Net: NetName=SDA Pin=P1-1
+Added Net: Name=SDA
+Added Class: Name=Front Panel
+Added Room: Name=Front Panel

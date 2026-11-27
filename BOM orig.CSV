@@ -1,0 +1,91 @@
+Bill of Material for PCB1.PcbDoc,,,,
+On 24/08/2012 at 10:36:24 a.m.,,,,
+,,,,
+Comment,Pattern,Quantity,Components,
+,,,,
++36V,Con MTA 1x2,1,P603,"Header, 2-Pin"
++5Vsel,HDR1X3,2,"P601, P604","Header, 3-Pin"
+0.68uF 250V polyprop,MKP 15MM,4,"C118, C119, C120, C121",Capacitor
+0,CR1608-0603,2,"R309, R310",Semiconductor Resistor
+100,CR1608-0603,3,"R5, R7, R8",Semiconductor Resistor
+1000uF 50V,CAPPR7.5-16x25,2,"C116, C117",Polarized Capacitor (Radial)
+100nF 16V,CC1608-0603,3,"C106, C107, C108",Capacitor (Semiconductor SIM Model)
+100nF 3.3V,CC1608-0603,1,C101,Capacitor (Semiconductor SIM Model)
+100nF,CC1608-0603,18,"C1, C202, C203, C205, C206, C207, C209, C211, C212, C216, C305, C307, C309, C501, C503, C504, C506, C616",Capacitor (Semiconductor SIM Model)
+100nF,CC3216-1206,1,C609,Capacitor (Semiconductor SIM Model)
+100R,CR1608-0603,3,"R304, R305, R306",Semiconductor Resistor
+100uF 16V,CAPPR2-5x6.8,2,"C611, C614",Polarized Capacitor (Radial)
+100uF 3.3V,CAPPR2-5x6.8,1,C615,Polarized Capacitor (Radial)
+100uF 6.3V,CAPPR2-5x6.8,1,C612,Polarized Capacitor (Radial)
+10k,CR1608-0603,6,"R504, R505, R506, R507, R601, R611",Semiconductor Resistor
+10nF 100V,CC3216-1206,4,"C126, C127, C128, C129",Capacitor (Semiconductor SIM Model)
+10nF 6.3V X7R,CC1608-0603,1,C605,Capacitor (Semiconductor SIM Model)
+10nF,CC1608-0603,13,"C201, C204, C208, C508, C509, C510, C511, C513, C514, C515, C516, C517, C608",Capacitor (Semiconductor SIM Model)
+10R,CR1608-0603,3,"R301, R302, R603",Semiconductor Resistor
+10uF 16V,CC3216-1206,1,C606,Capacitor (Semiconductor SIM Model)
+10uF 3.3V,CC1608-0603,1,C401,Capacitor (Semiconductor SIM Model)
+10uF 6.3V,CC2012-0805,4,"C601, C603, C604, C607",Capacitor (Semiconductor SIM Model)
+10uF,CC1608-0603,2,"C306, C308",Capacitor (Semiconductor SIM Model)
+10uF,CC2012-0805,6,"C210, C213, C214, C218, C505, C507",Polarized Capacitor (Radial)
+10uH,CC5750-2220,2,"L602, L603",Inductor
+12v_sel,CR1005-0402,1,R001,Semiconductor Resistor
+13.5Mhz,HC49/4H_SMX,1,Y1,Crystal Oscillator
+15pF,CC1608-0603,2,"C219, C220",Capacitor (Semiconductor SIM Model)
+17V,SOD323,1,D001,Schottky Diode
+1K,CR1608-0603,1,R501,Semiconductor Resistor
+1Meg,CR1608-0603,1,R208,Semiconductor Resistor
+1nF 100V,CC3216-1206,4,"C122, C123, C124, C125",Capacitor (Semiconductor SIM Model)
+1nF,CC1608-0603,1,C310,Capacitor (Semiconductor SIM Model)
+1R,CR1608-0603,4,"R205, R206, R502, R503",Semiconductor Resistor
+1uF 16V X7R,CC1608-0603,2,"C109, C110",Capacitor (Semiconductor SIM Model)
+1uF 16V X7R,CC3216-1206,1,C610,Capacitor (Semiconductor SIM Model)
+1uF 16V X7R,CC3225-1210,1,C613,Capacitor (Semiconductor SIM Model)
+1uF 3.3V,CC1608-0603,1,C402,Capacitor (Semiconductor SIM Model)
+1uF 50V,CC3225-1210,4,"C112, C113, C114, C115",Capacitor (Semiconductor SIM Model)
+1uF,CC1608-0603,3,"C301, C302, C303",Capacitor (Semiconductor SIM Model)
+200R,CR1608-0603,2,"R201, R202",Semiconductor Resistor
+220nF,CC1608-0603,2,"C217, C502",Capacitor (Semiconductor SIM Model)
+22nF,CC1608-0603,2,"C311, C312",Capacitor (Semiconductor SIM Model)
+22R,CR1608-0603,1,R207,Semiconductor Resistor
+24k,CR1608-0603,1,R104,Semiconductor Resistor
+2R,CR1608-0603,1,R203,Semiconductor Resistor
+3.3,CR1608-0603,3,"R101, R102, R103",Semiconductor Resistor
+30BQ060,DIODE SMC,4,"D101, D102, D103, D104",Default Diode
+33nF 16V X7R,CC1608-0603,4,"C102, C103, C104, C105",Capacitor (Semiconductor SIM Model)
+3R3,CR1608-0603,5,"R105, R106, R107, R108, R204",Semiconductor Resistor
+4.7uF,CC1608-0603,1,C215,Capacitor (Semiconductor SIM Model)
+4.7uH,INDC4532-1812,1,L601,Inductor
+470pF,CC1608-0603,2,"C313, C314",Capacitor (Semiconductor SIM Model)
+47k,CR1608-0603,9,"R209, R210, R211, R212, R213, R214, R215, R216, R303",Semiconductor Resistor
+47uF 16V,CAPPR2-5x6.8,1,C111,Polarized Capacitor (Radial)
+4k7,CR1608-0603,8,"R1, R2, R3, R4, R307, R308, R401, R402",Semiconductor Resistor
+53k,CR1608-0603,1,R602,Semiconductor Resistor
+5v_sel,CR1005-0402,1,R002,Semiconductor Resistor
+AP1117-3.3,SOT89,1,IC601,LM1117
+ASDMB 24.576MHz,ASDMB,1,Y301,ASDMB Oscillator by Abracon
+BAT54,SOT23,1,D603,Schottky Barrier Diode
+CS8416-Software,TSSO10x6-G28,1,U501,CS8416 in Software mode SPDIF Receiver
+FAN,HDR1X2,1,P602,"Header, 2-Pin"
+I2C,HDR1X4,1,P401,"Header, 4-Pin"
+Inputs,HDR2X7,1,P001,"Header, 7-Pin, Dual row"
+IRLML2803,SOT-23,2,"Q1, Q601",HEXFET Power MOSFET
+ISP,HDR1X5,1,P404,"Header, 5-Pin"
+LM22674M-12,SO-G8,1,U603,
+LMR12010,TSOT6,1,U602,
+M051_LQFP,F-QFP7x7-G48/N,1,U401,
+MA5173-AE,MA5173-AE,4,"L101, L102, L103, L104",Inductor
+PBTL_relay,HDR1X2,1,P002,"Header, 2-Pin"
+PCM1802,TSSOP-5.3-G20,1,U301,
+PMEG2010AEJ,SOD-323,2,"D602, D605",Default Diode
+PSU_FB,HDR1X4,1,P605,"Header, 4-Pin"
+PSVC,HDR1X3,1,P201,"Header, 3-Pin"
+R_FB1,CR2012-0805,1,R605,Semiconductor Resistor
+R_FB2,CR1608-0603,1,R606,Semiconductor Resistor
+RPSU_CTRL,CR2012-0805,1,R403,Semiconductor Resistor
+SN74CBT3257PWLE,PW016,1,U2,4-Bit 1-of-2 FET Multiplexer/Demultiplexer
+SN74LVC2G06,SO-G6/X.5,1,U3,
+Speakers,HDR1X14,1,P105,"Header, 14-Pin"
+SS16,DSO-C2/X2.3,1,D604,Default Diode
+TAS5518,F-QFP10x10-G64/P.5N,1,U1,8 Channel TI PurePath Audio PWM Processor
+TAS5624A,PDSO-G44,1,U101,
+UI,HDR2X5,1,P402,"Header, 5-Pin, Dual row"

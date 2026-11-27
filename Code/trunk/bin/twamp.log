@@ -1,0 +1,14 @@
+﻿Build started 27/10/2012 3:43:08 p.m..
+     1>Project "C:\Users\Robert\Google Drive\TW Amp\Code\trunk\twamp.vcxproj" on node 2 (build target(s)).
+     1>PrepareForBuild:
+         Creating directory "obj\Win32\Debug\".
+       Build:
+         make
+         'make' is not recognized as an internal or external command,
+         operable program or batch file.
+     1>C:\Program Files (x86)\MSBuild\Microsoft.Cpp\v4.0\Microsoft.MakeFile.Targets(38,5): error MSB3073: The command "make" exited with code 9009.
+     1>Done Building Project "C:\Users\Robert\Google Drive\TW Amp\Code\trunk\twamp.vcxproj" (build target(s)) -- FAILED.
+
+Build FAILED.
+
+Time Elapsed 00:00:00.93

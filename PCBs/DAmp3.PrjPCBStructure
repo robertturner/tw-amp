@@ -1,0 +1,7 @@
+Record=SheetSymbol|SourceDocument=Main.SchDoc|Designator=ADC|SchDesignator=ADC|FileName=PCM1802 Stage (3).SCHDOC
+Record=SheetSymbol|SourceDocument=Main.SchDoc|Designator=CS8416|SchDesignator=CS8416|FileName=CS8416 Stage (5).SCHDOC
+Record=SheetSymbol|SourceDocument=Main.SchDoc|Designator=I2S to PWM|SchDesignator=I2S to PWM|FileName=TAS5518 Stage (2).SCHDOC
+Record=SheetSymbol|SourceDocument=Main.SchDoc|Designator=Micro|SchDesignator=Micro|FileName=Micro Stage (4).SCHDOC
+Record=SheetSymbol|SourceDocument=Main.SchDoc|Designator=PWM power stage|SchDesignator=PWM power stage|FileName=TAS5624 Stage (1).SCHDOC
+Record=SheetSymbol|SourceDocument=Main.SchDoc|Designator=Supplies|SchDesignator=Supplies|FileName=Power Supplies (6).SCHDOC
+Record=TopLevelDocument|FileName=Main.SchDoc

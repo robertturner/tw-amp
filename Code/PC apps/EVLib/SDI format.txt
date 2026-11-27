@@ -1,0 +1,102 @@
+﻿SDI packet structure:
+
+Lowest level
+------------
+Encapsulation: escape chars
+Start byte: 0x7D
+End byte: 0x7E
+Esc byte: 0x7F
+Vals for escaped chars:
+- start: 0x0D
+- end: 0x0E
+- Esc: 0x0F
+
+Packet consists of
+Start char,
+n bytes of data followed by crc8,
+End char.
+
+
+Packet Level
+------------
+Words:
+1: 1st byte: Command enum (listed below)
+   2nd byte: index (responses use same index)
+
+8th bit of command byte indicates if response is expected. Response expected if 0
+
+Commands (enum)
+0x01: Write parameters
+	- each pair of words following is first the address of the param to write, followed by value
+0x81: Write response
+	- word of each address written
+
+0x02: Read parameters
+    - each following word is address of param to read
+0x82: Read params result
+	- pairs of words, first is address, second is val
+
+0x03: Set fast read var group
+	- first word is index of var group
+	- list of addresses to read
+0x83: fast var groups response.
+	- var group index
+
+0x04: read fast var group
+	- var group index
+0x84: read var response
+	- list of var results
+
+0x05: read vars
+	- same as 0x02;
+0x85: read vars result
+	- same as 0x82;
+
+0x06: read param strings
+	- list of address words
+0x86: read param strings response
+	- list of the following.
+	- address word, q point word, string length byte, n bytes of the string as specified by the length.
+	- Each addr word, length, string starts word aligned
+
+0x07: read var strings
+	- as per read param strings
+0x87: read var strings response
+	- as per read param strings	
+	
+0x08: Run command
+	- first word indicates command address
+	- remaining words are command data
+0x88: Run command response
+	- first word indicates command address
+	- remaining words are response data
+
+0x09: Read command strings
+	- as per read param strings
+0x89: Read command strings response
+	- list of the following.
+	- address word, number of command words, string length byte, n bytes of the string as specified by the length.
+	- Each addr word, length, string starts word aligned
+
+0x0A: Setup async fast var group read
+	- first word is var group index
+	- second word is interval in ms
+0x8A: Setup async fast read response
+	- first word is var group index
+
+0x0D: Async fast read
+	- first word is var group index
+	- list of address and var pairs
+
+0x0F: Read config. Includes protocol version etc
+	- blank
+0x8F: Read config response.
+	- first byte is protocol version
+	- second byte is device ID ie 0x01 for DSPE controller, 0x08 for Aux io
+	- second word is number of params
+	- third word is number of vars
+	- forth word is number of commands
+
+0xFE: Need to do config
+0xFF: Failed response
+

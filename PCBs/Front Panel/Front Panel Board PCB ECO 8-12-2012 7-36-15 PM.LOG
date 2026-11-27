@@ -1,0 +1,12 @@
+Change Component Comment : Designator=SW1 Old Comment=SW  290VAB0R201B2 New Comment=*
+Added Component: Designator=C3(CAP SMT 3216 (1206))
+Added Pin To Net: NetName=0V Pin=C3-1
+Added Pin To Net: NetName=5V Pin=C3-2
+Added Member To Class: ClassName=Front Panel Member=Component C3 10uF
+Added Member To Class: ClassName=Front Panel Member=Component LED3 Encoder 5
+Added Member To Class: ClassName=Front Panel Member=Component LED7 Encoder 13
+Added Member To Class: ClassName=Front Panel Member=Component LED11 
+Added Member To Class: ClassName=Front Panel Member=Component LED15 Encoder 4
+Added Member To Class: ClassName=Front Panel Member=Component LED19 Encoder 12
+Added Member To Class: ClassName=Front Panel Member=Component LED23 
+Added Room: Name=Front Panel

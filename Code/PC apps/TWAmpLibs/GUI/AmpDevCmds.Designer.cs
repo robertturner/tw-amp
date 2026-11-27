@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            PresentationControls.CheckBoxProperties checkBoxProperties1 = new PresentationControls.CheckBoxProperties();
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.label3 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
@@ -48,6 +49,12 @@
             this.buttonGetVar = new System.Windows.Forms.Button();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.panel1 = new System.Windows.Forms.Panel();
+            this.groupBox6 = new System.Windows.Forms.GroupBox();
+            this.numericUpDownEventRate = new System.Windows.Forms.NumericUpDown();
+            this.label8 = new System.Windows.Forms.Label();
+            this.buttonSetEvents = new System.Windows.Forms.Button();
+            this.checkBoxComboBoxEvents = new PresentationControls.CheckBoxComboBox();
+            this.buttonGetEvents = new System.Windows.Forms.Button();
             this.groupBox5 = new System.Windows.Forms.GroupBox();
             this.numericUpDownUserAddr = new System.Windows.Forms.NumericUpDown();
             this.label7 = new System.Windows.Forms.Label();
@@ -57,6 +64,10 @@
             this.comboBoxSetParams = new System.Windows.Forms.ComboBox();
             this.label5 = new System.Windows.Forms.Label();
             this.buttonSetParam = new System.Windows.Forms.Button();
+            this.groupBox7 = new System.Windows.Forms.GroupBox();
+            this.comboBoxForceEvent = new System.Windows.Forms.ComboBox();
+            this.label9 = new System.Windows.Forms.Label();
+            this.buttonForceEvent = new System.Windows.Forms.Button();
             this.groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownRxLen)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownAddr)).BeginInit();
@@ -64,10 +75,13 @@
             this.groupBox3.SuspendLayout();
             this.tableLayoutPanel1.SuspendLayout();
             this.panel1.SuspendLayout();
+            this.groupBox6.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDownEventRate)).BeginInit();
             this.groupBox5.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownUserAddr)).BeginInit();
             this.groupBox4.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownSetParamVal)).BeginInit();
+            this.groupBox7.SuspendLayout();
             this.SuspendLayout();
             // 
             // groupBox1
@@ -167,7 +181,7 @@
             // 
             // buttonClearLog
             // 
-            this.buttonClearLog.Location = new System.Drawing.Point(246, 194);
+            this.buttonClearLog.Location = new System.Drawing.Point(246, 198);
             this.buttonClearLog.Name = "buttonClearLog";
             this.buttonClearLog.Size = new System.Drawing.Size(75, 23);
             this.buttonClearLog.TabIndex = 27;
@@ -272,6 +286,8 @@
             // 
             // panel1
             // 
+            this.panel1.Controls.Add(this.groupBox7);
+            this.panel1.Controls.Add(this.groupBox6);
             this.panel1.Controls.Add(this.groupBox5);
             this.panel1.Controls.Add(this.groupBox4);
             this.panel1.Controls.Add(this.buttonClearLog);
@@ -283,6 +299,72 @@
             this.panel1.Name = "panel1";
             this.panel1.Size = new System.Drawing.Size(853, 234);
             this.panel1.TabIndex = 0;
+            // 
+            // groupBox6
+            // 
+            this.groupBox6.Controls.Add(this.numericUpDownEventRate);
+            this.groupBox6.Controls.Add(this.label8);
+            this.groupBox6.Controls.Add(this.buttonSetEvents);
+            this.groupBox6.Controls.Add(this.checkBoxComboBoxEvents);
+            this.groupBox6.Controls.Add(this.buttonGetEvents);
+            this.groupBox6.Location = new System.Drawing.Point(246, 118);
+            this.groupBox6.Name = "groupBox6";
+            this.groupBox6.Size = new System.Drawing.Size(276, 74);
+            this.groupBox6.TabIndex = 32;
+            this.groupBox6.TabStop = false;
+            this.groupBox6.Text = "Get User Data";
+            // 
+            // numericUpDownEventRate
+            // 
+            this.numericUpDownEventRate.Location = new System.Drawing.Point(60, 46);
+            this.numericUpDownEventRate.Maximum = new decimal(new int[] {
+            65535,
+            0,
+            0,
+            0});
+            this.numericUpDownEventRate.Name = "numericUpDownEventRate";
+            this.numericUpDownEventRate.Size = new System.Drawing.Size(75, 20);
+            this.numericUpDownEventRate.TabIndex = 34;
+            // 
+            // label8
+            // 
+            this.label8.AutoSize = true;
+            this.label8.Location = new System.Drawing.Point(11, 51);
+            this.label8.Name = "label8";
+            this.label8.Size = new System.Drawing.Size(30, 13);
+            this.label8.TabIndex = 33;
+            this.label8.Text = "Rate";
+            // 
+            // buttonSetEvents
+            // 
+            this.buttonSetEvents.Location = new System.Drawing.Point(190, 43);
+            this.buttonSetEvents.Name = "buttonSetEvents";
+            this.buttonSetEvents.Size = new System.Drawing.Size(75, 23);
+            this.buttonSetEvents.TabIndex = 32;
+            this.buttonSetEvents.Text = "Set Events";
+            this.buttonSetEvents.UseVisualStyleBackColor = true;
+            this.buttonSetEvents.Click += new System.EventHandler(this.buttonSetEvents_Click);
+            // 
+            // checkBoxComboBoxEvents
+            // 
+            checkBoxProperties1.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.checkBoxComboBoxEvents.CheckBoxProperties = checkBoxProperties1;
+            this.checkBoxComboBoxEvents.DisplayMemberSingleItem = "";
+            this.checkBoxComboBoxEvents.FormattingEnabled = true;
+            this.checkBoxComboBoxEvents.Location = new System.Drawing.Point(14, 17);
+            this.checkBoxComboBoxEvents.Name = "checkBoxComboBoxEvents";
+            this.checkBoxComboBoxEvents.Size = new System.Drawing.Size(170, 21);
+            this.checkBoxComboBoxEvents.TabIndex = 31;
+            // 
+            // buttonGetEvents
+            // 
+            this.buttonGetEvents.Location = new System.Drawing.Point(190, 16);
+            this.buttonGetEvents.Name = "buttonGetEvents";
+            this.buttonGetEvents.Size = new System.Drawing.Size(75, 23);
+            this.buttonGetEvents.TabIndex = 26;
+            this.buttonGetEvents.Text = "Get Events";
+            this.buttonGetEvents.UseVisualStyleBackColor = true;
+            this.buttonGetEvents.Click += new System.EventHandler(this.buttonGetEvents_Click);
             // 
             // groupBox5
             // 
@@ -363,6 +445,7 @@
             this.comboBoxSetParams.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comboBoxSetParams.FormattingEnabled = true;
             this.comboBoxSetParams.Location = new System.Drawing.Point(54, 18);
+            this.comboBoxSetParams.MaxDropDownItems = 99;
             this.comboBoxSetParams.Name = "comboBoxSetParams";
             this.comboBoxSetParams.Size = new System.Drawing.Size(140, 21);
             this.comboBoxSetParams.TabIndex = 31;
@@ -386,6 +469,46 @@
             this.buttonSetParam.UseVisualStyleBackColor = true;
             this.buttonSetParam.Click += new System.EventHandler(this.buttonSetParam_Click);
             // 
+            // groupBox7
+            // 
+            this.groupBox7.Controls.Add(this.comboBoxForceEvent);
+            this.groupBox7.Controls.Add(this.label9);
+            this.groupBox7.Controls.Add(this.buttonForceEvent);
+            this.groupBox7.Location = new System.Drawing.Point(528, 118);
+            this.groupBox7.Name = "groupBox7";
+            this.groupBox7.Size = new System.Drawing.Size(282, 50);
+            this.groupBox7.TabIndex = 33;
+            this.groupBox7.TabStop = false;
+            this.groupBox7.Text = "Force UI Event";
+            // 
+            // comboBoxForceEvent
+            // 
+            this.comboBoxForceEvent.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.comboBoxForceEvent.FormattingEnabled = true;
+            this.comboBoxForceEvent.Location = new System.Drawing.Point(51, 18);
+            this.comboBoxForceEvent.Name = "comboBoxForceEvent";
+            this.comboBoxForceEvent.Size = new System.Drawing.Size(140, 21);
+            this.comboBoxForceEvent.TabIndex = 32;
+            // 
+            // label9
+            // 
+            this.label9.AutoSize = true;
+            this.label9.Location = new System.Drawing.Point(11, 21);
+            this.label9.Name = "label9";
+            this.label9.Size = new System.Drawing.Size(35, 13);
+            this.label9.TabIndex = 30;
+            this.label9.Text = "Event";
+            // 
+            // buttonForceEvent
+            // 
+            this.buttonForceEvent.Location = new System.Drawing.Point(197, 17);
+            this.buttonForceEvent.Name = "buttonForceEvent";
+            this.buttonForceEvent.Size = new System.Drawing.Size(75, 23);
+            this.buttonForceEvent.TabIndex = 26;
+            this.buttonForceEvent.Text = "Send Event";
+            this.buttonForceEvent.UseVisualStyleBackColor = true;
+            this.buttonForceEvent.Click += new System.EventHandler(this.buttonForceEvent_Click);
+            // 
             // AmpDevCmds
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -405,12 +528,17 @@
             this.tableLayoutPanel1.ResumeLayout(false);
             this.tableLayoutPanel1.PerformLayout();
             this.panel1.ResumeLayout(false);
+            this.groupBox6.ResumeLayout(false);
+            this.groupBox6.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDownEventRate)).EndInit();
             this.groupBox5.ResumeLayout(false);
             this.groupBox5.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownUserAddr)).EndInit();
             this.groupBox4.ResumeLayout(false);
             this.groupBox4.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDownSetParamVal)).EndInit();
+            this.groupBox7.ResumeLayout(false);
+            this.groupBox7.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -446,5 +574,15 @@
         private System.Windows.Forms.NumericUpDown numericUpDownUserAddr;
         private System.Windows.Forms.Label label7;
         private System.Windows.Forms.Button buttonGetUser;
+        private System.Windows.Forms.GroupBox groupBox6;
+        private System.Windows.Forms.Button buttonGetEvents;
+        private PresentationControls.CheckBoxComboBox checkBoxComboBoxEvents;
+        private System.Windows.Forms.Button buttonSetEvents;
+        private System.Windows.Forms.NumericUpDown numericUpDownEventRate;
+        private System.Windows.Forms.Label label8;
+        private System.Windows.Forms.GroupBox groupBox7;
+        private System.Windows.Forms.ComboBox comboBoxForceEvent;
+        private System.Windows.Forms.Label label9;
+        private System.Windows.Forms.Button buttonForceEvent;
     }
 }

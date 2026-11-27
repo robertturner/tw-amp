@@ -1,0 +1,35 @@
+# Old Subversion metadata (history was imported into git)
+.svn/
+Code/Repo/
+
+# Identical duplicate copies left by a file-sync tool
+Code/**/*(1)*
+PDFs/*(1).pdf
+
+# Firmware build intermediates
+Code/trunk/obj/
+Code/trunk/bin/objs/
+Code/trunk/Bootloader/obj/
+Code/trunk/Bootloader/bin/objs/
+build/
+
+# Visual Studio / Keil user state
+*.suo
+*.user
+*.uvgui.*
+*.vshost.*
+Code/PC apps/**/obj/
+
+# PC app build output: keep only the two known-working tools
+Code/PC apps/*/bin/*
+!Code/PC apps/CommsServer/bin/Debug/
+!Code/PC apps/TWAmpRemote/bin/Debug/
+
+# Altium autosave history and previews
+PCBs/**/History/
+PCBs/**/__Previews/
+PCBs/**/Project Logs*/
+
+# Windows shell files
+Thumbs.db
+desktop.ini

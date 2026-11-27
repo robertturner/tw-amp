@@ -1,0 +1,6 @@
+5V Power Supply Options from Digikey (all less than $20 cost)
+
+Digikey Part Numbers:
+
+102-2521-ND
+102-2212-ND (preferred, 250 000 hours MTBF, 3kV Isolation, open frame PCB mount)

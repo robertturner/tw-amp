@@ -88,6 +88,10 @@
       <Project>{148D4CAB-224E-493B-85FA-EAF0027E4BD3}</Project>
       <Name>EVLibs</Name>
     </ProjectReference>
+    <ProjectReference Include="..\CheckBoxComboBox\CheckBoxComboBox.csproj">
+      <Project>{70A25201-8EA4-48F8-A4A6-ED13ADF8823C}</Project>
+      <Name>CheckBoxComboBox</Name>
+    </ProjectReference>
     <ProjectReference Include="..\WCFLibs\WCFLibs.csproj">
       <Project>{97CE262D-447F-4537-99F9-280FD8EA8B85}</Project>
       <Name>WCFLibs</Name>

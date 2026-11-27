@@ -1,0 +1,4 @@
+Removed Pin From Net: NetName=NetLED6_2 Pin=R9-2
+Removed Pin From Net: NetName=NetLED9_2 Pin=R15-2
+Added Pin To Net: NetName=NetLED9_2 Pin=R9-2
+Added Pin To Net: NetName=NetLED6_2 Pin=R15-2

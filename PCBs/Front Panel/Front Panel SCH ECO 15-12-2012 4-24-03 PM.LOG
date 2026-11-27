@@ -1,0 +1,7 @@
+Change Component Comment: Designator=LED17 Old Comment=Analogue Input New Comment=Analog
+Change Component Comment: Designator=LED19 Old Comment=Coax 1 Input New Comment=Coax 1
+Change Component Comment: Designator=LED18 Old Comment=Coax 2 Input New Comment=Coax 2
+Change Component Comment: Designator=LED4 Old Comment=Encder 4 New Comment=Encoder 4
+Change Component Comment: Designator=LED21 Old Comment=Left New Comment=Left Channel
+Change Component Comment: Designator=LED22 Old Comment=Optical Input New Comment=Optical
+Change Component Comment: Designator=LED20 Old Comment=Right New Comment=Right Channel

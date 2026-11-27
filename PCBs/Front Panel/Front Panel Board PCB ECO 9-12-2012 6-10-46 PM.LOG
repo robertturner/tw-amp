@@ -1,0 +1,24 @@
+Change Component Comment : Designator=LED24 Old Comment= New Comment=Coax 1
+Change Component Comment : Designator=LED25 Old Comment= New Comment=Coax 2
+Change Component Comment : Designator=LED9 Old Comment= New Comment=Encoder 9
+Change Component Comment : Designator=LED10 Old Comment= New Comment=Encoder 10
+Change Component Comment : Designator=LED11 Old Comment= New Comment=Encoder 11
+Change Component Comment : Designator=LED12 Old Comment= New Comment=Encoder 12
+Change Component Comment : Designator=LED13 Old Comment= New Comment=Encoder 13
+Change Component Comment : Designator=LED22 Old Comment= New Comment=Fault/Clipping
+Change Component Comment : Designator=LED23 Old Comment= New Comment=Optical
+Change Component Comment : Designator=LED21 Old Comment= New Comment=Right Channel
+Change Component Comment : Designator=LED14 Old Comment=Encoder 2 New Comment=Encoder 14
+Change Component Comment : Designator=LED2 Old Comment=Encoder 3 New Comment=Encoder 2
+Change Component Comment : Designator=LED15 Old Comment=Encoder 4 New Comment=Encoder 15
+Change Component Comment : Designator=LED3 Old Comment=Encoder 5 New Comment=Encoder 3
+Change Component Comment : Designator=LED16 Old Comment=Encoder 6 New Comment=Mute
+Change Component Comment : Designator=LED4 Old Comment=Encoder 7 New Comment=Encoder 4
+Change Component Comment : Designator=LED17 Old Comment=Encoder 8 New Comment=Bass
+Change Component Comment : Designator=LED5 Old Comment=Encoder 9 New Comment=Encoder 5
+Change Component Comment : Designator=LED18 Old Comment=Encoder 10 New Comment=Treble
+Change Component Comment : Designator=LED6 Old Comment=Encoder 11 New Comment=Encoder 6
+Change Component Comment : Designator=LED19 Old Comment=Encoder 12 New Comment=Balance
+Change Component Comment : Designator=LED7 Old Comment=Encoder 13 New Comment=Encoder 7
+Change Component Comment : Designator=LED20 Old Comment=Encoder 14 New Comment=Left Channel
+Change Component Comment : Designator=LED8 Old Comment=Encoder 15 New Comment=Encoder 8

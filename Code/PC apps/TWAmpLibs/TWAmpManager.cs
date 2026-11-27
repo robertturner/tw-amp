@@ -57,7 +57,8 @@ namespace TWAmpLibs
             UpdateTreble
         };
 
-        public enum UIEvents : byte
+        [Flags]
+        public enum UIEvents : ushort
         {
             VolUpdate = 0x1,
             BassUpdate = 0x2,
@@ -66,7 +67,6 @@ namespace TWAmpLibs
             EncFwd = 0x10,
             EncBack = 0x20,
         };
-
 
         protected int NumParams { get { return Enum.GetValues(typeof(Params)).Length; } }
 
@@ -259,6 +259,69 @@ namespace TWAmpLibs
             }
         }
 
+        public class ForceUIEventRes
+        {
+            public Resps Result { get; protected set; }
+            public UIEvents EventsPending { get; protected set; }
+            public UIEvents EventSent { get; protected set; }
+            public ForceUIEventRes(Resps res, UIEvents eventsPending, UIEvents eventsSent)
+            { Result = res; EventsPending = eventsPending; EventSent = eventsSent; }
+            public ForceUIEventRes(Resps res)
+            { Result = res; EventsPending = 0; EventSent = 0; }
+        }
+
+        public async Task<ForceUIEventRes> ForceUIEventAsync(UIEvents eventToForce)
+        {
+            if (_disposed)
+                return new ForceUIEventRes(Resps.Disposed);
+            else
+            {
+                var res1 = await AmpDev.ForceUIEventAsync(DevNode, false, (byte)eventToForce);
+                if (res1.RespState == DevProcBase.CmdRespState.Successful)
+                    return new ForceUIEventRes(Resps.Successful, (UIEvents)res1.EventsPending, (UIEvents)res1.SentEvents);
+                else
+                    return new ForceUIEventRes(Resps.CommsFailed);
+            }
+        }
+
+        public class UpdateEventsRes
+        {
+            public Resps Result { get; protected set; }
+            public UIEvents Events { get; protected set; }
+            public UInt16 UpdateRate { get; protected set; }
+            public UpdateEventsRes(Resps res, UIEvents events, UInt16 updateRate)
+            { Result = res; Events = events; UpdateRate = updateRate; }
+            public UpdateEventsRes(Resps res)
+            { Result = res; Events = 0; UpdateRate = 0; }
+        }
+
+        public async Task<UpdateEventsRes> GetEventsAsync()
+        {
+            if (_disposed)
+                return new UpdateEventsRes(Resps.Disposed);
+            else
+            {
+                var res1 = await AmpDev.GetUpdateEventsAsync(DevNode, false);
+                if (res1.RespState == DevProcBase.CmdRespState.Successful)
+                    return new UpdateEventsRes(Resps.Successful, (UIEvents)res1.AllFeedbacks, res1.EventRate);
+                else
+                    return new UpdateEventsRes(Resps.CommsFailed);
+            }
+        }
+
+        public async Task<UpdateEventsRes> UpdateEventsAsync(UIEvents eventsToSet, UInt16 eventRate)
+        {
+            if (_disposed)
+                return new UpdateEventsRes(Resps.Disposed);
+            else
+            {
+                var res1 = await AmpDev.UpdateEventsAsync(DevNode, false, (UInt16)eventsToSet, eventRate);
+                if (res1.RespState == DevProcBase.CmdRespState.Successful)
+                    return new UpdateEventsRes(Resps.Successful, (UIEvents)res1.AllFeedbacks, res1.EventRate);
+                else
+                    return new UpdateEventsRes(Resps.CommsFailed);
+            }
+        }
 
         protected void logInt(string text, params object[] args)
         {

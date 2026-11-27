@@ -1,0 +1,73 @@
+Change Component Comment : Designator=LED19 Old Comment=Balance New Comment=Encoder 12
+Change Component Comment : Designator=LED17 Old Comment=Bass New Comment=Encoder 8
+Change Component Comment : Designator=LED24 Old Comment=Coax 1 New Comment=
+Change Component Comment : Designator=LED25 Old Comment=Coax 2 New Comment=
+Change Component Comment : Designator=LED2 Old Comment=Encoder 2 New Comment=Encoder 3
+Change Component Comment : Designator=LED3 Old Comment=Encoder 3 New Comment=Encoder 5
+Change Component Comment : Designator=LED4 Old Comment=Encoder 4 New Comment=Encoder 7
+Change Component Comment : Designator=LED5 Old Comment=Encoder 5 New Comment=Encoder 9
+Change Component Comment : Designator=LED6 Old Comment=Encoder 6 New Comment=Encoder 11
+Change Component Comment : Designator=LED7 Old Comment=Encoder 7 New Comment=Encoder 13
+Change Component Comment : Designator=LED8 Old Comment=Encoder 8 New Comment=Encoder 15
+Change Component Comment : Designator=LED9 Old Comment=Encoder 9 New Comment=
+Change Component Comment : Designator=LED10 Old Comment=Encoder 10 New Comment=
+Change Component Comment : Designator=LED11 Old Comment=Encoder 11 New Comment=
+Change Component Comment : Designator=LED12 Old Comment=Encoder 12 New Comment=
+Change Component Comment : Designator=LED13 Old Comment=Encoder 13 New Comment=
+Change Component Comment : Designator=LED14 Old Comment=Encoder 14 New Comment=Encoder 2
+Change Component Comment : Designator=LED15 Old Comment=Encoder 15 New Comment=Encoder 4
+Change Component Comment : Designator=LED22 Old Comment=Fault/Clipped New Comment=
+Change Component Comment : Designator=LED20 Old Comment=Left New Comment=Encoder 14
+Change Component Comment : Designator=LED16 Old Comment=Mute New Comment=Encoder 6
+Change Component Comment : Designator=LED23 Old Comment=Optical New Comment=
+Change Component Comment : Designator=LED21 Old Comment=Right New Comment=
+Change Component Comment : Designator=LED18 Old Comment=Treble New Comment=Encoder 10
+Change Component Designator: OldDesignator=LED2 NewDesignator=LED3
+Change Component Designator: OldDesignator=LED3 NewDesignator=LED5
+Change Component Designator: OldDesignator=LED4 NewDesignator=LED7
+Change Component Designator: OldDesignator=LED5 NewDesignator=LED9
+Change Component Designator: OldDesignator=LED6 NewDesignator=LED11
+Change Component Designator: OldDesignator=LED7 NewDesignator=LED13
+Change Component Designator: OldDesignator=LED8 NewDesignator=LED15
+Change Component Designator: OldDesignator=LED9 NewDesignator=LED17
+Change Component Designator: OldDesignator=LED10 NewDesignator=LED19
+Change Component Designator: OldDesignator=LED11 NewDesignator=LED21
+Change Component Designator: OldDesignator=LED12 NewDesignator=LED23
+Change Component Designator: OldDesignator=LED13 NewDesignator=LED25
+Change Component Designator: OldDesignator=LED14 NewDesignator=LED2
+Change Component Designator: OldDesignator=LED15 NewDesignator=LED4
+Change Component Designator: OldDesignator=LED16 NewDesignator=LED6
+Change Component Designator: OldDesignator=LED17 NewDesignator=LED8
+Change Component Designator: OldDesignator=LED18 NewDesignator=LED10
+Change Component Designator: OldDesignator=LED19 NewDesignator=LED12
+Change Component Designator: OldDesignator=LED20 NewDesignator=LED14
+Change Component Designator: OldDesignator=LED21 NewDesignator=LED16
+Change Component Designator: OldDesignator=LED22 NewDesignator=LED18
+Change Component Designator: OldDesignator=LED23 NewDesignator=LED20
+Change Component Designator: OldDesignator=LED24 NewDesignator=LED22
+Change Component Designator: OldDesignator=LED25 NewDesignator=LED24
+Change Net Name : Old Net Name=NetLED2_2 New Net Name=NetLED3_2
+Change Net Name : Old Net Name=NetLED3_2 New Net Name=NetLED5_2
+Change Net Name : Old Net Name=NetLED4_2 New Net Name=NetLED7_2
+Change Net Name : Old Net Name=NetLED5_2 New Net Name=NetLED9_2
+Change Net Name : Old Net Name=NetLED6_2 New Net Name=NetLED11_2
+Change Net Name : Old Net Name=NetLED7_2 New Net Name=NetLED13_2
+Change Net Name : Old Net Name=NetLED8_2 New Net Name=NetLED15_2
+Change Net Name : Old Net Name=NetLED9_2 New Net Name=NetLED17_2
+Change Net Name : Old Net Name=NetLED10_2 New Net Name=NetLED19_2
+Change Net Name : Old Net Name=NetLED11_2 New Net Name=NetLED21_2
+Change Net Name : Old Net Name=NetLED12_2 New Net Name=NetLED23_2
+Change Net Name : Old Net Name=NetLED13_2 New Net Name=NetLED25_2
+Change Net Name : Old Net Name=NetLED14_2 New Net Name=NetLED2_2
+Change Net Name : Old Net Name=NetLED15_2 New Net Name=NetLED4_2
+Change Net Name : Old Net Name=NetLED16_2 New Net Name=NetLED6_2
+Change Net Name : Old Net Name=NetLED17_2 New Net Name=NetLED8_2
+Change Net Name : Old Net Name=NetLED18_2 New Net Name=NetLED10_2
+Change Net Name : Old Net Name=NetLED19_2 New Net Name=NetLED12_2
+Change Net Name : Old Net Name=NetLED20_2 New Net Name=NetLED14_2
+Change Net Name : Old Net Name=NetLED21_2 New Net Name=NetLED16_2
+Change Net Name : Old Net Name=NetLED22_2 New Net Name=NetLED18_2
+Change Net Name : Old Net Name=NetLED23_2 New Net Name=NetLED20_2
+Change Net Name : Old Net Name=NetLED24_2 New Net Name=NetLED22_2
+Change Net Name : Old Net Name=NetLED25_2 New Net Name=NetLED24_2
+Added Room: Name=Front Panel

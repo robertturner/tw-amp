@@ -30,6 +30,12 @@ namespace TWAmpLibs.GUI
                 comboBoxVars.Items.Add(var);
             }
             comboBoxVars.SelectedIndex = 0;
+            foreach (TWAmpManager.UIEvents ev in Enum.GetValues(typeof(TWAmpManager.UIEvents)))
+            {
+                checkBoxComboBoxEvents.Items.Add(ev);
+                comboBoxForceEvent.Items.Add(ev);
+            }
+            comboBoxForceEvent.SelectedIndex = 0;
         }
 
         protected override void OnClosed(EventArgs e)
@@ -117,7 +123,7 @@ namespace TWAmpLibs.GUI
             if (comboBoxVars.SelectedIndex < 0 || comboBoxVars.SelectedItem == null)
                 return;
 
-            TWAmpManager.Vars var = (TWAmpManager.Vars)comboBoxParams.SelectedItem;
+            TWAmpManager.Vars var = (TWAmpManager.Vars)comboBoxVars.SelectedItem;
 
             TWAmpManager.GetParamVarRes res = await AmpDev.GetVarAsync(var);
             if (res.Result == TWAmpManager.Resps.Successful)
@@ -153,6 +159,47 @@ namespace TWAmpLibs.GUI
                 LogInt("Get user data 0x{0:X}: 0x{1:X}", addr, res.Data);
             else
                 LogInt("Failed to get user data addr 0x{0:X}: {1}", addr, res.RespState);
+        }
+
+        private async void buttonGetEvents_Click(object sender, EventArgs e)
+        {
+            if (AmpDev == null)
+                throw new Exception("Not initialised!");
+            TWAmpManager.UpdateEventsRes res = await AmpDev.GetEventsAsync();
+            if (res.Result == TWAmpManager.Resps.Successful)
+                LogInt("Got events: 0x{0:X}, update rate: {1}", res.Events, res.UpdateRate);
+            else
+                LogInt("Failed to get events: {0}", res.Result);
+        }
+
+        private async void buttonSetEvents_Click(object sender, EventArgs e)
+        {
+            if (AmpDev == null)
+                throw new Exception("Not initialised!");
+            TWAmpManager.UIEvents ev = 0;
+            var items = checkBoxComboBoxEvents.CheckBoxItems.Where(cb => (cb.CheckState == CheckState.Checked)).ToArray();
+            foreach (PresentationControls.CheckBoxComboBoxItem cb in items)
+                ev |= (TWAmpManager.UIEvents)cb.ComboBoxItem;
+            TWAmpManager.UpdateEventsRes res = await AmpDev.UpdateEventsAsync(ev, (UInt16)numericUpDownEventRate.Value);
+            if (res.Result == TWAmpManager.Resps.Successful)
+                LogInt("Set events: 0x{0:X}, update rate: {1}", res.Events, res.UpdateRate);
+            else
+                LogInt("Failed to set events: {0}", res.Result);
+        }
+
+        private async void buttonForceEvent_Click(object sender, EventArgs e)
+        {
+            if (AmpDev == null)
+                throw new Exception("Not initialised!");
+            if (comboBoxForceEvent.SelectedIndex < 0 || comboBoxForceEvent.SelectedItem == null)
+                return;
+
+            TWAmpManager.UIEvents ev = (TWAmpManager.UIEvents)comboBoxForceEvent.SelectedItem;
+            TWAmpManager.ForceUIEventRes res = await AmpDev.ForceUIEventAsync(ev);
+            if (res.Result == TWAmpManager.Resps.Successful)
+                LogInt("Forced event: {0}, pending: {1}", res.EventSent, res.EventsPending);
+            else
+                LogInt("Failed to force event: {0}", res.Result);
         }
     }
 }
