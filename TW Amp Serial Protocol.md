@@ -27,6 +27,8 @@ The protocol is a reused "BMS" (battery-management) daisy-chain protocol: a mast
 
 **Cables:** ordinary telephone cords are usually *reversed* (pin 1↔4, 2↔3). A reversed cord between two amps would put GND against +3.3 V, so use straight-through 4P4C cords. When cutting a cord for a breakout, identify the wires with a continuity meter, not by colour.
 
+> **Measured 2026-11-28:** the USB-TTL cable that the handoff describes as being on COMM1 is actually decoded by the firmware's **UART1**: requests reach `TxDecode`, and replies go back out of UART1. Either the cable is in COMM2, or the jack-to-UART mapping above is swapped. Commands and replies work on either port, and the 2026 firmware sends events to whichever port the host uses. Check this against the schematic before relying on the jack names.
+
 **COMM2 (P006)** has the same parts but **pins 2 and 3 are swapped** (2 = RX in, 3 = TX out), so a straight 1:1 cable runs COMM1 of one amp to COMM2 of the next.
 
 Compatibility:
@@ -220,7 +222,7 @@ The fingerprint (`sig32`) changes with every build, so read it from Enumerate to
 | # | Fix |
 |---|---|
 | B1 | The default volume is −20 dB (−80). This only applies after a parameter reset; stored values are kept. |
-| B2 | Every event is delivered, not only the first per boot. Events are sent from the main loop only while no request is half received, with the UART0 interrupt masked for the ~20 ms of the frame. The event flags are updated atomically. A host request that arrives during an event waits in the 16-byte RX FIFO. |
+| B2 | Every event is delivered, not only the first per boot. Events go out of **the port the host last sent a request on**; the old firmware always used UART0, so a host on the other port never saw any. Events are sent from the main loop only while no request is half received, with that port's UART interrupt masked for the ~20 ms of the frame. The event flags are updated atomically. A host request that arrives during an event waits in the 16-byte RX FIFO. |
 | B3 | Parameters live in a RAM copy. Flash is written from the main loop only, never from an interrupt: `0x16` writes on the next 1 ms tick, while `0x1F` and the front-panel encoder write after 2 s idle. A Set to the value already stored writes nothing. Get param reads the RAM copy, so it reflects a deferred value straight away. |
 | B4 | Indexes ≥ 10 are rejected with FAIL `02`. Get param's `qType` lookup is bounded too. |
 | B5 | Standby (`0x20`): TAS5508 power-down (soft mute), then after 100 ms the TAS5508 reset and the ADC power-down. Waking re-runs Init → Start → Run, which re-applies input, tone and volume. `PSU_CTRL` (P1.1) is still not driven. |

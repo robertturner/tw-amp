@@ -74,15 +74,17 @@ function Hex([byte[]]$d) { ($d | ForEach-Object { '{0:X2}' -f $_ }) -join ' ' }
 
 function Get-ImageCrc([byte[]]$img) {
     # CRC32 poly 0xEDB88320, init 0xFFFFFFFF, no final XOR (FirmwareManager::getCRC)
-    $table = New-Object 'uint32[]' 256
+    # Done in [int64]: Windows PowerShell 5 parses 0xEDB88320 / 0xFFFFFFFF as negative Int32.
+    $poly = [int64]3988292384   # 0xEDB88320
+    $table = New-Object 'int64[]' 256
     for ($n = 0; $n -lt 256; $n++) {
-        $c = [uint32]$n
-        for ($k = 0; $k -lt 8; $k++) { if ($c -band 1) { $c = [uint32](0xEDB88320 -bxor ($c -shr 1)) } else { $c = [uint32]($c -shr 1) } }
+        $c = [int64]$n
+        for ($k = 0; $k -lt 8; $k++) { if ($c -band 1) { $c = $poly -bxor ($c -shr 1) } else { $c = $c -shr 1 } }
         $table[$n] = $c
     }
-    $crc = [uint32]0xFFFFFFFF
-    foreach ($b in $img) { $crc = [uint32]($table[($crc -bxor $b) -band 0xFF] -bxor ($crc -shr 8)) }
-    return $crc
+    $crc = [int64]4294967295    # 0xFFFFFFFF
+    foreach ($b in $img) { $crc = $table[($crc -bxor $b) -band 0xFF] -bxor ($crc -shr 8) }
+    return [uint32]$crc
 }
 
 function Connect-Node($sp, [int]$tries = 10) {

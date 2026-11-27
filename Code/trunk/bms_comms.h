@@ -180,15 +180,6 @@ public:
 	{
 		return rx_m.SendCmd(command, destID, txData, txLen);
 	}
-	// Unsolicited notification upstream: nothing ever acknowledges it, so don't leave
-	// the sender marked busy (bug B2: that blocked every event after the first).
-	inline uint8_t RxSendNotify(BmsProc::CMDS command, uint8_t destID, uint8_t *txData, unsigned txLen) FORCE_INLINE
-	{
-		uint8_t id = rx_m.SendCmd(command, destID, txData, txLen);
-		rx_m.ResetMaster();
-		return id;
-	}
-	inline bool RxIdle() FORCE_INLINE { return rx_m.RxIdle(); }
 	inline uint8_t TxSendCmd(BmsProc::CMDS command, uint8_t destID, uint8_t *txData, unsigned txLen) FORCE_INLINE
 	{
 		return tx_m.SendCmd(command, destID, txData, txLen);

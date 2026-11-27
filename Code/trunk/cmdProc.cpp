@@ -20,6 +20,11 @@ BmsSlave bmsNode0(&(Uart::Uart0), &(Uart::Uart1), slaveCmdProcess, BmsComms::TYP
 static volatile uint16_t eventRate = 0, eventCountdown = 0, pendingEvents = 0;
 static volatile int32_t eventVals[16];
 
+// The port (UART0/COMM-upstream or UART1/daisy-chain side) the host last sent a request on.
+// Replies always go back out of the receiving port; events must follow the host too, or a
+// host on UART1 never sees them.
+static BmsProc * volatile hostProc = 0;
+
 bool SendEvent(uint16_t event, int32_t val)
 {
 	if (event >= sizeof(eventVals)/sizeof(*eventVals))
@@ -39,7 +44,8 @@ bool CheckEvents()
 	int32_t val;
 
 	uint32_t primask = irqSave();
-	if (!pendingEvents)
+	BmsProc *proc = hostProc;
+	if (!pendingEvents || !proc)
 	{
 		irqRestore(primask);
 		return false;
@@ -52,7 +58,7 @@ bool CheckEvents()
 	}
 	// Don't start talking while a request is half received: the reply to it would
 	// be sent from the UART interrupt and the two frames could interleave.
-	if (!bmsNode0.RxIdle())
+	if (!proc->RxIdle())
 	{
 		irqRestore(primask);
 		return false;
@@ -68,14 +74,18 @@ bool CheckEvents()
 	val = eventVals[i];
 	irqRestore(primask);
 
-	// Mask the UART0 interrupt (which sends command replies on the same port) while the
+	// Mask that port's UART interrupt (which sends command replies on the same wire) while the
 	// event frame goes out, so the two can never interleave. Received bytes wait in the FIFO.
-	NVIC_DisableIRQ(UART0_IRQn);
+	IRQn_Type irq = (proc->GetUartResp() == &Uart::Uart0) ? UART0_IRQn : UART1_IRQn;
+	NVIC_DisableIRQ(irq);
 	int32_t r[2];
 	((uint16_t*)r)[1] = i;
 	r[1] = val;
-	bmsNode0.RxSendNotify((BmsProc::CMDS)CMDS_UPDATE_EVENT, BMS_MASTER_ADDRESS, (uint8_t*)(((uint16_t*)r) + 1), 6);
-	NVIC_EnableIRQ(UART0_IRQn);
+	// Unsolicited notification: nothing acknowledges it, so don't leave the sender marked
+	// busy (bug B2: that blocked every event after the first).
+	proc->SendCmd((BmsProc::CMDS)CMDS_UPDATE_EVENT, BMS_MASTER_ADDRESS, (uint8_t*)(((uint16_t*)r) + 1), 6);
+	proc->ResetMaster();
+	NVIC_EnableIRQ(irq);
 	return true;
 }
 
@@ -118,6 +128,7 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 	}
 	else
 	{
+		hostProc = bmsComms; // events follow the host's port
 		bool successful = true;
 		BmsProc::wordAlignedByte_t *rxDataW = msg->data;
 		uint8_t *rxData = (uint8_t*)rxDataW;
