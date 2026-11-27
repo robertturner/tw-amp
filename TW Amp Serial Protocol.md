@@ -177,12 +177,13 @@ Memory map: app (APROM) at 0x0000–0xFFFF; data flash page 0x1F000 holds app/bo
 **Boot behaviour**
 - If CONFIG0 is set to boot from LDROM: at power-on the bootloader waits about 1 s. A valid frame in that window (for example an Enumerate) keeps it resident. Otherwise, if the app CRC is valid, it jumps to the app. **If the app CRC is bad, it stays in the bootloader**, so a failed update can be recovered.
 - From the running app: `RUN [01]` (`CMD=2B`) → the app checks the bootloader CRC, replies `[1]`, and resets into the bootloader. The bootloader then stays put until told `RUN [00]`.
-- **Unknown:** whether this unit's CONFIG0 boots from LDROM, and whether LDROM was ever programmed. Check with `CMD=29` (read boot CRC) from the app: size ≈ 3984 with expected = actual means the bootloader is present. CONFIG0 itself can only be read with the Nu-Link ICP tool (`Code/Programming/Nuvoton ICP_Programming_Tool_V1.22.6040.zip`). If CONFIG0 boots from APROM, updates still work through `RUN [01]`, but an interrupted update leaves the amp unbootable until it is reflashed over SWD.
+- **Measured on this unit (2026-11-28):** LDROM holds the bootloader (3984 bytes, CRC `0x2B9C145C`, valid). After a power cycle the **app** answers first, so CONFIG0 boots from **APROM**. App → bootloader (`RUN [01]`) → app (`RUN [00]`) round trips work. The 2026 firmware's HardFault handler restarts into the bootloader, so a crashing build stays recoverable over serial.
+- **Originally unknown:** whether this unit's CONFIG0 boots from LDROM, and whether LDROM was ever programmed. Check with `CMD=29` (read boot CRC) from the app: size ≈ 3984 with expected = actual means the bootloader is present. CONFIG0 itself can only be read with the Nu-Link ICP tool (`Code/Programming/Nuvoton ICP_Programming_Tool_V1.22.6040.zip`). If CONFIG0 boots from APROM, updates still work through `RUN [01]`, but an interrupted update leaves the amp unbootable until it is reflashed over SWD.
 
 **App update sequence (talking to the bootloader, type 0x49)**
 1. (From the app) `2B [01]` → wait for the reset → Reset Address + Enumerate → confirm type `0x49`.
 2. `22 [u32 size][u32 crc32]` (PROG_START_APP). The bootloader erases the APROM pages that cover `size` and records size and CRC. Allow a few seconds for the reply.
-3. `26 [chunk]` (PROG_APP), repeated. **Chunks are written sequentially with no address field.** Never resend a chunk: on any lost reply or error, restart from step 2. Chunks must be a multiple of 4 bytes, ≤ 512 recommended.
+3. `26 [chunk]` (PROG_APP), repeated. **Chunks are written sequentially with no address field.** Never resend a chunk: on any lost reply or error, restart from step 2. Chunks must be a multiple of 4 bytes. Use 240 bytes, the original EVLib `ChunkSize`; this was verified at 46/46 frames on the real bootloader. `Code/tools/twamp-flash.ps1` implements the whole sequence and has a `-DryRun` mode.
 4. `2A` → check that `actualCrc == expectedCrc`.
 5. `2B [00]` → the bootloader re-checks the CRC, replies `[1]`, and starts the app.
 

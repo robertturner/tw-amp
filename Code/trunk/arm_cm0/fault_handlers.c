@@ -100,7 +100,15 @@ typedef struct
 	}
 
 #else // defined(STRIPPED_CORE)
+#if defined(FAULT_RUNS_BOOTLOADER)
+// This unit boots from APROM (CONFIG0), so a crashing app would otherwise need SWD/ICP to
+// recover. Instead, restart into the LDROM serial bootloader, which then stays resident
+// until told RUN [00]. Defined in the application (main.cpp).
+extern void Fault_RunBootloader(void);
+void HardFault_Handler(void) { Fault_RunBootloader(); while (1); }
+#else
 void HardFault_Handler(void) { while (1); }
+#endif
 #endif // !defined(STRIPPED_CORE)
 
 

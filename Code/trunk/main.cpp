@@ -120,6 +120,15 @@ extern "C" int main()
 	return 0;
 }
 
+// Called from HardFault_Handler (see fault_handlers.c): restart into the serial bootloader
+extern "C" void Fault_RunBootloader()
+{
+	__disable_irq();
+	M051Ctrl::regUnlock();
+	FirmwareManager::enableISP(true);
+	FirmwareManager::runBoot(); // does not return
+}
+
 extern "C" void SysTick_Handler()
 {
 	hadATick = true;

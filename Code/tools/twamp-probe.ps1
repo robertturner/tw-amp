@@ -4,63 +4,8 @@
 #>
 param([string]$Port = 'COM4', [int]$TimeoutMs = 600)
 
-function Get-Crc8([byte[]]$data) {
-    $crc = 0
-    foreach ($b in $data) {
-        $crc = $crc -bxor $b
-        for ($i = 0; $i -lt 8; $i++) {
-            if ($crc -band 1) { $crc = ($crc -shr 1) -bxor 0x8C } else { $crc = $crc -shr 1 }
-        }
-    }
-    return [byte]$crc
-}
-
-function New-Frame([byte]$dest, [byte]$id, [byte]$cmd, [byte[]]$data = @()) {
-    $body = [byte[]](@($dest, 0, $id, $cmd) + $data)
-    $body = [byte[]]($body + (Get-Crc8 $body))
-    $out = New-Object System.Collections.Generic.List[byte]
-    1..8 | ForEach-Object { $out.Add(0) }
-    $out.Add(0x7D)
-    foreach ($b in $body) { if ($b -ge 0x7D) { $out.Add(0x7F); $out.Add([byte]($b - 0x70)) } else { $out.Add($b) } }
-    $out.Add(0x7E)
-    return , $out.ToArray()
-}
-
-function Read-Frame($sp, [int]$timeoutMs) {
-    $sw = [Diagnostics.Stopwatch]::StartNew(); $buf = $null; $esc = $false
-    while ($sw.ElapsedMilliseconds -lt $timeoutMs) {
-        if ($sp.BytesToRead -eq 0) { Start-Sleep -Milliseconds 5; continue }
-        $b = [byte]$sp.ReadByte()
-        if ($b -eq 0x7D) { $buf = New-Object System.Collections.Generic.List[byte]; $esc = $false; continue }
-        if ($null -eq $buf) { continue }
-        if ($b -eq 0x7E) {
-            $f = $buf.ToArray()
-            if ($f.Length -lt 5) { $buf = $null; continue }
-            $crcOk = (Get-Crc8 $f[0..($f.Length - 2)]) -eq $f[-1]
-            return [pscustomobject]@{ Dest = $f[0]; Src = $f[1]; Id = $f[2]; Cmd = $f[3]; Data = [byte[]]($(if ($f.Length -gt 5) { $f[4..($f.Length - 2)] } else { @() })); CrcOk = $crcOk }
-        }
-        if ($b -eq 0x7F) { $esc = $true; continue }
-        if ($esc) { $b = [byte]($b + 0x70); $esc = $false }
-        $buf.Add($b)
-    }
-    return $null
-}
-
-$script:id = 1
-function Invoke-Cmd($sp, [byte]$dest, [byte]$cmd, [byte[]]$data = @(), [switch]$NoReply) {
-    $myId = $script:id; $script:id = ($script:id % 0x7F) + 1
-    $sp.DiscardInBuffer()
-    $frame = New-Frame $dest $myId $cmd $data
-    $sp.Write($frame, 0, $frame.Length)
-    if ($NoReply) { Start-Sleep -Milliseconds 100; return $null }
-    while ($true) {
-        $r = Read-Frame $sp $TimeoutMs
-        if ($null -eq $r) { return $null }
-        if ($r.Id -eq ($myId -bor 0x80)) { return $r }
-    }
-}
-
-function U32([byte[]]$d, [int]$o) { [BitConverter]::ToUInt32($d, $o) }
+. "$PSScriptRoot\twamp-lib.ps1"
+$script:TimeoutMs = $TimeoutMs
 
 $sp = New-Object System.IO.Ports.SerialPort $Port, 9600, 'None', 8, 'One'
 $sp.ReadTimeout = 50
