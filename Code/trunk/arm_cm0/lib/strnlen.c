@@ -32,15 +32,13 @@ PORTABILITY
 */
 
 #undef __STRICT_ANSI__
-#include <_ansi.h>
 #include <string.h>
 
+/* Plain ANSI definition: newer newlib dropped the _DEFUN/_CONST macros */
 size_t
-_DEFUN (strnlen, (str, n),
-	_CONST char *str _AND
-	size_t n)
+strnlen (const char *str, size_t n)
 {
-  _CONST char *start = str;
+  const char *start = str;
 
   while (n-- > 0 && *str)
     str++;

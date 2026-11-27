@@ -94,7 +94,8 @@ char *ultoa(unsigned long int value, char *buf, int radix)
 }
 #endif
 
-char *itoa(long int value, char *buf, int radix) 
+/* int, not long: matches newlib's prototype (same 32-bit type on Cortex-M0) */
+char *itoa(int value, char *buf, int radix)
 {
 	char *save = buf;
 	if (radix == 10 && value < 0) 
