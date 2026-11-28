@@ -77,7 +77,7 @@ void TWAmp::dump_config() {
   ESP_LOGCONFIG(TAG, "TW Amp bridge:");
   ESP_LOGCONFIG(TAG, "  Bootloader auto-run: %s", YESNO(this->bootloader_auto_run_));
   LOG_UPDATE_INTERVAL(this);
-  this->check_uart_settings(9600);
+  // UART settings (9600 8N1) are enforced by final_validate_device_schema in __init__.py
 }
 
 void TWAmp::loop() {
@@ -192,8 +192,15 @@ void TWAmp::send_frame_(uint8_t dest, uint8_t id, uint8_t cmd, const std::vector
 
 void TWAmp::on_timeout_() {
   this->busy_ = false;
-  if (this->link_ != LinkState::CONNECTED)
-    return;  // enumerate retries on its own timer
+  if (this->link_ != LinkState::CONNECTED) {
+    // Enumerate retries on its own timer; say so now and then (wiring, amp off, wrong pins)
+    const uint32_t now = millis();
+    if (now - this->last_silent_log_ > 30000 || this->last_silent_log_ == 0) {
+      this->last_silent_log_ = now;
+      ESP_LOGW(TAG, "No reply from the amp (check TX/RX wiring, GND, and that the amp is on)");
+    }
+    return;
+  }
   this->failures_++;
   ESP_LOGW(TAG, "No reply to cmd 0x%02X (%u in a row)", this->current_.cmd, this->failures_);
   if (this->failures_ >= MAX_FAILURES) {
@@ -293,7 +300,7 @@ void TWAmp::on_response_(const Request &req, uint8_t cmd, const uint8_t *d, size
       const uint8_t type = d[0];
       const uint32_t sig = (uint32_t) get_i32(d + 1);
       if (type == 0x09) {
-        ESP_LOGI(TAG, "Amp found (firmware 0x%08X)", sig);
+        ESP_LOGI(TAG, "Amp found (firmware 0x%08X)", (unsigned) sig);
         if (this->firmware_sensor_ != nullptr) {
           char buf[12];
           snprintf(buf, sizeof(buf), "0x%08X", (unsigned) sig);

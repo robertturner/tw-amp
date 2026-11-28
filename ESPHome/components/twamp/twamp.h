@@ -142,6 +142,7 @@ class TWAmp : public PollingComponent, public uart::UARTDevice {
   uint32_t timeout_ms_{0};
   uint8_t failures_{0};
   uint32_t retry_at_{0};
+  uint32_t last_silent_log_{0};
   bool bootloader_auto_run_{false};
 
   // RX parser
