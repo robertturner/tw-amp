@@ -8,6 +8,7 @@
 #include "ampCtrl.h"
 #include "uiCtrl.h"
 #include "critical.h"
+#include "signalMon.h"
 
 static unsigned rxBuff1[BMS_PROC_RX_BUFF_LEN / 4], txBuff1[BMS_PROC_TX_BUFF_LEN / 4];
 
@@ -97,6 +98,9 @@ enum BmsVars
 	UICTRL_STATE,
 	AMPCTRL_DELAY,
 	UICTRL_DELAY,
+	SIGNAL_PRESENT,		// 1/0, -1 unknown (analog input or amp not running/standby)
+	MUSIC_PRESENT,		// 1/0, -1 unknown
+	FORMAT_DETECT,		// raw CS8416 reg 0x0B from the last poll, -1 if not polled
 	VARS_END
 };
 
@@ -294,6 +298,9 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 						type = q0;
 					}
 					break;
+				case SIGNAL_PRESENT: val = signalMon.SignalPresent(); break;
+				case MUSIC_PRESENT: val = signalMon.MusicPresent(); break;
+				case FORMAT_DETECT: val = signalMon.RawFormat(); break;
 				default:
 					successful = false;
 				}
@@ -419,7 +426,7 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 				}
 				if (rxDataLen == 4)
 				{
-					ampCtrl.Feedbacks = (AmpCtrl::FeedbackUpdates)(((uint16_t*)rxDataW)[0]);
+					ampCtrl.Feedbacks = ((uint16_t*)rxDataW)[0];
 					eventRate = ((uint16_t*)rxDataW)[1];
 				}
 				uint16_t r[] = { (uint16_t)ampCtrl.Feedbacks, eventRate };

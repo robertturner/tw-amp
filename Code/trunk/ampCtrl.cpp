@@ -10,6 +10,7 @@
 #include "cs8416.h"
 #include "uiCtrl.h"
 #include "cmdProc.h"
+#include "signalMon.h"
 
 
 void ampCtrlParamUpdater(unsigned index, int32_t &val)
@@ -40,6 +41,7 @@ void ampCtrlParamUpdater(unsigned index, int32_t &val)
 			}
 			if (Tas5508::SetAutomute((Tas5508::AutomuteVals)automute) != I2Cdrv::NotRunning)
 				ampCtrl.SetErr(AmpCtrl::ErrorComm);
+			signalMon.Reset(); // re-evaluate signal/music for the new input
 			if (ampCtrl.Feedbacks & _BV(AmpCtrl::UpdateInput))
 				SendEvent((uint16_t)AmpCtrl::UpdateInput, val);
 		}

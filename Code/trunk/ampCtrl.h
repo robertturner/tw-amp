@@ -58,11 +58,13 @@ public:
 		UpdateInput = 0,
 		UpdateVol,
 		UpdateBass,
-		UpdateTreble
+		UpdateTreble,
+		UpdateSignal,	// signal present changed (see signalMon.h)
+		UpdateMusic		// music present changed
 	};
 
 	AmpCtrl()
-		: FSM(AmpStates::Init), Feedbacks((FeedbackUpdates)0), err_m(ErrorNone), softErrCnt_m(0), commsErrCnt_m(0), standbyReq_m(false)
+		: FSM(AmpStates::Init), Feedbacks(0), err_m(ErrorNone), softErrCnt_m(0), commsErrCnt_m(0), standbyReq_m(false)
 	{ }
 
 	// Request standby (true) or normal operation (false). Acted on by the state machine on its next tick.
@@ -74,7 +76,8 @@ public:
 	inline unsigned NumSoftErr() { return softErrCnt_m; }
 	inline unsigned NumCommsErr() { return commsErrCnt_m; }
 
-	FeedbackUpdates Feedbacks;
+	// Event subscription mask: bit n = FeedbackUpdates n (a plain integer, since masks are not enumerators)
+	uint16_t Feedbacks;
 
 protected:
 	virtual void Action(AmpStates::States state, bool entering);

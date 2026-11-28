@@ -59,6 +59,17 @@ try {
     Check 'Amp back in Run after wake' ($st -eq 2) ("state {0} after {1} ms" -f $st, $sw.ElapsedMilliseconds)
     Check 'Volume unchanged after wake' ((Get-Param $sp 1) -eq $vol)
     Check 'No I2C/soft errors' ((Get-Var $sp 0) -eq 0 -and (Get-Var $sp 1) -eq 0) ("comms {0}, soft {1}" -f (Get-Var $sp 0), (Get-Var $sp 1))
+
+    # Signal monitor (vars 6-8). Values depend on what the source is doing, so only sanity-check them.
+    $r = Invoke-Cmd $sp 1 0x19; Check 'Get number of vars = 9' ($r -and [BitConverter]::ToUInt16($r.Data, 0) -eq 9)
+    Start-Sleep -Milliseconds 600
+    $sig = Get-Var $sp 6; $mus = Get-Var $sp 7; $fmt = Get-Var $sp 8
+    $digital = $vals[0] -ne 3
+    Check 'Signal/music vars valid for the input' ($(if ($digital) { $sig -in 0, 1 -and $mus -in 0, 1 -and $fmt -ge 0 } else { $sig -eq -1 -and $mus -eq -1 })) ("input {0}: signal {1}, music {2}, CS8416 0x0B = {3}" -f $vals[0], $sig, $mus, $(if ($fmt -ge 0) { '0x{0:X2}' -f $fmt } else { $fmt }))
+    if ($digital -and $fmt -ge 0) {
+        $expSig = [int](($fmt -band 0x78) -ne 0); $expMus = [int](($fmt -band 0x40) -and -not ($fmt -band 0x02))
+        Check 'Signal/music agree with the raw format byte' ($sig -eq $expSig -and $mus -eq $expMus)
+    }
 }
 finally { $sp.Close() }
 Write-Output $(if ($fail) { "$fail check(s) FAILED" } else { 'ALL CHECKS PASSED' })

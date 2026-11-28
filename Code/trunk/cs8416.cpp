@@ -64,6 +64,15 @@ I2Cdrv::Status Cs8416::SetInput(unsigned input)
 	return r;
 }
 
+I2Cdrv::Status Cs8416::ReadFormat(uint8_t &fmt)
+{
+	uint8_t reg = FormatDetectStatus;
+	I2Cdrv::Status r = I2Cdrv::Transfer(I2C_ADDR_CS8416, &reg, 1, &fmt, 1);
+	for (; r == I2Cdrv::Busy; r = I2Cdrv::GetStatus())
+	{ }
+	return r;
+}
+
 I2Cdrv::Status Cs8416::Disable()
 {
 	uint8_t b[] = { AutoInc | Control4, // cmd

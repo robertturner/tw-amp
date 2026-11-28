@@ -145,10 +145,15 @@ Select analog: `7D 01 00 04 16 03 00 00 00 00 00 F7 7E`.
 | 3 | UI state | 0 Init, 1 Normal, 2 BassEdit, 3 TrebleEdit, 4 SoftError |
 | 4 | amp FSM timer (ms) | |
 | 5 | UI FSM timer (ms) | |
+| 6 | **signal present** *(2026 firmware)* | 1 = the CS8416 decodes a coherent S/PDIF stream (the PCM, IEC61937 or DTS bit is set in reg 0x0B); 0 = none; −1 = unknown (analog input selected, or amp not in Run/Standby). Changes need 300 ms. |
+| 7 | **music present** *(2026 firmware)* | 1 = PCM and not digital silence (DGTL_SIL: ≥ 2047 identical samples ≈ 43 ms); 0 = silent or no stream; −1 = unknown. Goes on after 200 ms, off after 1.5 s of silence. |
+| 8 | CS8416 format byte *(2026 firmware)* | raw reg 0x0B from the last 100 ms poll, −1 if not polled |
+
+Vars 6–8 are polled from the CS8416 every 100 ms in **Run and Standby**. The CS8416 keeps running in standby, so a host can wake the amp when music starts. Get number of vars (0x19) returns 9.
 
 ### 4.3 Events (amp → host, unsolicited)
 
-`0x1E` with `[mask][delayMs]` turns on push notifications. Mask bits: 0 = input, 1 = volume, 2 = bass, 3 = treble. The amp then sends a *request* frame to the host: `DEST=00, CMD=1E, DATA=[u16 eventIdx][i32 value]`, coalesced by `delayMs`. The subscription is held in RAM only and must be re-sent after every reset. Example: `7D 01 00 05 1E 0F 00 32 00 50 7E` (all four events, 50 ms).
+`0x1E` with `[mask][delayMs]` turns on push notifications. Mask bits: 0 = input, 1 = volume, 2 = bass, 3 = treble, plus in the 2026 firmware 4 = signal present and 5 = music present (value 1/0/−1, sent on each debounced change). The amp then sends a *request* frame to the host: `DEST=00, CMD=1E, DATA=[u16 eventIdx][i32 value]`, coalesced by `delayMs`. The subscription is held in RAM only and must be re-sent after every reset. Example: `7D 01 00 05 1E 0F 00 32 00 50 7E` (all four events, 50 ms).
 **Only the first event after boot is delivered. See bug B2.**
 
 ### 4.4 I²C pass-through (0x1A)

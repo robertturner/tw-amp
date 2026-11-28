@@ -11,6 +11,7 @@
 #include "cmdProc.h"
 #include "params.h"
 #include "ampCtrl.h"
+#include "signalMon.h"
 
 static volatile bool hadATick = false;
 
@@ -133,4 +134,5 @@ extern "C" void SysTick_Handler()
 {
 	hadATick = true;
 	ampCtrl.Do();
+	signalMon.Tick();
 }
