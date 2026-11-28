@@ -69,7 +69,19 @@ copy secrets.example.yaml secrets.yaml   # then edit it
 .venv\Scripts\esphome run tw-amp.yaml
 ```
 
-ESPHome downloads its own pinned ESP-IDF through PlatformIO. It does **not** use the ESP-IDF v6.0 in `C:\esp`.
+ESPHome 2026.11 downloads its own ESP-IDF (5.5.6) into `%LOCALAPPDATA%\esphome\Cache\idf`. It does **not** use the ESP-IDF v6.0 in `C:\esp`.
+- On Windows its first ESP32-C6 build stopped with "Missing ESP-IDF tools: xtensa-esp-elf, dfu-util", even though the C6 doesn't use them. Install them into ESPHome's cache once:
+
+```powershell
+$c = "$env:LOCALAPPDATA\esphome\Cache\idf"; $env:IDF_TOOLS_PATH = $c; $env:IDF_PATH = "$c\frameworks\5.5.6"
+& "$c\penvs\5.5.6\Scripts\python.exe" "$c\frameworks\5.5.6\tools\idf_tools.py" install xtensa-esp-elf dfu-util
+```
+
+### Troubleshooting
+
+- `[wifi] No networks found` means no network **matching `wifi_ssid`** was found. It doesn't mean the radio is dead; check the SSID in `secrets.yaml`. A good scan lists the networks it heard under "Found networks".
+- `[twamp] No reply from the amp`: check the TX/RX crossover, the shared GND, that the amp is powered, and that nothing else (e.g. CommsServer) is holding the bus in a bad state.
+- After about a minute without Wi-Fi, the ESP starts a `tw-amp fallback` hotspot (password: `fallback_password`) with a captive portal at http://192.168.4.1.
 
 ## Living alongside PC firmware updates
 
