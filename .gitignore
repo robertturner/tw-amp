@@ -33,3 +33,8 @@ PCBs/**/Project Logs*/
 # Windows shell files
 Thumbs.db
 desktop.ini
+
+# ESPHome
+ESPHome/secrets.yaml
+ESPHome/.esphome/
+ESPHome/.venv/

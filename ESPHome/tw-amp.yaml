@@ -1,0 +1,95 @@
+# TW Amp <-> Home Assistant bridge on a "Super Mini ESP32-C6".
+#
+# Wiring (3.3 V logic on both sides; see README.md):
+#   ESP32-C6 GPIO16 (TX) -> amp RX pin
+#   ESP32-C6 GPIO17 (RX) <- amp TX pin
+#   ESP32-C6 GND         -- amp GND (pin 1)
+# Power the ESP32 from its own USB supply, NOT from the amp's pin 4.
+
+substitutions:
+  name: tw-amp
+  friendly_name: TW Amp
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32-c6-devkitc-1
+  variant: esp32c6
+  framework:
+    type: esp-idf
+
+external_components:
+  # Folder holding components/twamp. In Home Assistant: copy ESPHome/components to
+  # /config/esphome/components and keep this path.
+  - source:
+      type: local
+      path: components
+    components: [twamp]
+
+logger:
+  # Log over the USB-C port, leaving GPIO16/17 (UART0 pins) free for the amp
+  hardware_uart: USB_SERIAL_JTAG
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${name} fallback"
+    password: !secret fallback_password
+
+captive_portal:
+
+uart:
+  id: amp_uart
+  tx_pin: GPIO16
+  rx_pin: GPIO17
+  baud_rate: 9600
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+
+twamp:
+  uart_id: amp_uart
+  update_interval: 5s          # events push changes instantly; polling is the backup
+  bootloader_auto_run: false   # true = restart the amp app if the bridge finds the bootloader
+  unmute_volume: -30           # dB, used by unmute when the pre-mute volume is unknown
+
+  input:
+    name: Input
+  volume:
+    name: Volume
+    min_value: -60             # dB
+    max_value: 6               # dB (the amp can do +17.75; keep a safety margin)
+    step: 0.5
+  bass:
+    name: Bass
+  treble:
+    name: Treble
+  power:
+    name: Power
+  mute:
+    name: Mute
+  signal_present:
+    name: Signal present
+  music_present:
+    name: Music present
+    filters:
+      - delayed_off: 5s        # the amp already holds 1.5 s; smooth over gaps between tracks
+  clip:
+    name: Clip
+  connected:
+    name: Amp link
+  amp_state:
+    name: Amp state
+  firmware:
+    name: Amp firmware
