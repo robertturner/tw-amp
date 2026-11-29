@@ -71,11 +71,19 @@ void TWAmpSwitch::write_state(bool state) {
 void TWAmp::setup() {
   this->set_link_(LinkState::DISCONNECTED);
   this->retry_at_ = millis() + 500;
+  if (this->web_base_ != nullptr) {
+    this->web_handler_ = new TWAmpWebHandler(this);  // NOLINT(cppcoreguidelines-owning-memory)
+    this->web_base_->init();
+    this->web_base_->add_handler(this->web_handler_);
+  }
+  this->flash_status_("Idle", 0);
 }
 
 void TWAmp::dump_config() {
   ESP_LOGCONFIG(TAG, "TW Amp bridge:");
   ESP_LOGCONFIG(TAG, "  Bootloader auto-run: %s", YESNO(this->bootloader_auto_run_));
+  ESP_LOGCONFIG(TAG, "  Amp firmware update page: %s%s", this->web_base_ != nullptr ? "/twamp" : "disabled",
+                this->update_password_ != nullptr ? " (password protected)" : "");
   LOG_UPDATE_INTERVAL(this);
   // UART settings (9600 8N1) are enforced by final_validate_device_schema in __init__.py
 }
@@ -90,6 +98,19 @@ void TWAmp::loop() {
     this->on_timeout_();
   if (this->busy_)
     return;
+
+  // A firmware update (or dry run) requested from the web page
+  if (this->link_ != LinkState::FLASHING) {
+    const uint8_t armed = this->armed_.exchange(0);
+    if (armed != 0)
+      this->flash_begin_(armed == 2);
+  }
+  if (this->link_ == LinkState::FLASHING) {
+    if (this->queue_list_.empty() && (int32_t) (now - this->flash_wait_until_) >= 0)
+      this->flash_tick_();
+    this->send_next_();
+    return;
+  }
 
   if (this->link_ != LinkState::CONNECTED) {
     if (this->queue_list_.empty() && (int32_t) (now - this->retry_at_) >= 0) {
@@ -122,12 +143,12 @@ void TWAmp::update() {
 
 // ---------------------------------------------------------------- requests
 
-void TWAmp::queue_(uint8_t cmd, std::vector<uint8_t> data, bool front, uint8_t dest) {
+void TWAmp::queue_(uint8_t cmd, std::vector<uint8_t> data, bool front, uint8_t dest, uint16_t extra_ms) {
   if (this->queue_list_.size() >= MAX_QUEUE) {
     ESP_LOGW(TAG, "Request queue full, dropping cmd 0x%02X", cmd);
     return;
   }
-  Request r{cmd, std::move(data), dest};
+  Request r{cmd, std::move(data), dest, extra_ms};
   if (front) {
     this->queue_list_.push_front(std::move(r));
   } else {
@@ -162,10 +183,11 @@ void TWAmp::send_next_() {
   this->queue_list_.pop_front();
   this->current_id_ = this->next_id_;
   this->next_id_ = (this->next_id_ >= 0x7F) ? 1 : this->next_id_ + 1;
-  this->send_frame_(this->current_.dest, this->current_id_, this->current_.cmd, this->current_.data);
+  this->send_frame_(this->current_.dest, this->current_id_, this->current_.cmd, this->current_.data,
+                    this->current_.extra_ms);
 }
 
-void TWAmp::send_frame_(uint8_t dest, uint8_t id, uint8_t cmd, const std::vector<uint8_t> &data) {
+void TWAmp::send_frame_(uint8_t dest, uint8_t id, uint8_t cmd, const std::vector<uint8_t> &data, uint16_t extra_ms) {
   std::vector<uint8_t> body{dest, 0x00, id, cmd};
   body.insert(body.end(), data.begin(), data.end());
   body.push_back(crc8_(body.data(), body.size()));
@@ -187,11 +209,16 @@ void TWAmp::send_frame_(uint8_t dest, uint8_t id, uint8_t cmd, const std::vector
 
   this->busy_ = true;
   this->sent_at_ = millis();
-  this->timeout_ms_ = REPLY_TIMEOUT_MS + (uint32_t) (out.size() * 105 / 100);  // ~1.04 ms per byte at 9600
+  // ~1.04 ms per byte at 9600, plus the reply allowance
+  this->timeout_ms_ = REPLY_TIMEOUT_MS + (uint32_t) (out.size() * 105 / 100) + extra_ms;
 }
 
 void TWAmp::on_timeout_() {
   this->busy_ = false;
+  if (this->link_ == LinkState::FLASHING) {
+    this->flash_on_timeout_();
+    return;
+  }
   if (this->link_ != LinkState::CONNECTED) {
     // Enumerate retries on its own timer; say so now and then (wiring, amp off, wrong pins)
     const uint32_t now = millis();
@@ -264,7 +291,7 @@ void TWAmp::on_frame_(const std::vector<uint8_t> &f) {
 
   if (!(id & 0x80)) {
     // Unsolicited request from the amp: an event [u16 index][i32 value]
-    if (cmd == CMD_EVENTS && len >= 6)
+    if (cmd == CMD_EVENTS && len >= 6 && this->link_ == LinkState::CONNECTED)
       this->on_event_(get_u16(d), get_i32(d + 2));
     return;
   }
@@ -272,6 +299,10 @@ void TWAmp::on_frame_(const std::vector<uint8_t> &f) {
     return;  // stale reply
   this->busy_ = false;
   this->failures_ = 0;
+  if (this->link_ == LinkState::FLASHING) {
+    this->flash_on_response_(this->current_, cmd, d, len);
+    return;
+  }
   this->on_response_(this->current_, cmd, d, len);
 }
 
@@ -301,11 +332,7 @@ void TWAmp::on_response_(const Request &req, uint8_t cmd, const uint8_t *d, size
       const uint32_t sig = (uint32_t) get_i32(d + 1);
       if (type == 0x09) {
         ESP_LOGI(TAG, "Amp found (firmware 0x%08X)", (unsigned) sig);
-        if (this->firmware_sensor_ != nullptr) {
-          char buf[12];
-          snprintf(buf, sizeof(buf), "0x%08X", (unsigned) sig);
-          this->firmware_sensor_->publish_state(buf);
-        }
+        this->set_fingerprint_(sig);
         this->after_connect_(true);
       } else if (type == 0x49) {
         ESP_LOGW(TAG, "Amp is in its serial bootloader");
@@ -323,6 +350,11 @@ void TWAmp::on_response_(const Request &req, uint8_t cmd, const uint8_t *d, size
     case CMD_GET_PARAM:
       if (len >= 6)
         this->apply_param_(get_u16(d + 4), get_i32(d));
+      break;
+    case CMD_CRC_APP:
+      // [size][expected][actual]: "expected" is the fingerprint the amp reports in Enumerate
+      if (len >= 12 && get_i32(d) != 0)
+        this->set_fingerprint_((uint32_t) get_i32(d + 4));
       break;
     case CMD_GET_VAR: {
       if (len < 6)
@@ -382,7 +414,10 @@ void TWAmp::set_link_(LinkState state) {
     if (was)
       ESP_LOGW(TAG, "Lost contact with the amp");
     if (this->state_sensor_ != nullptr)
-      this->state_sensor_->publish_state(state == LinkState::BOOTLOADER ? "Bootloader" : "Disconnected");
+      this->state_sensor_->publish_state(state == LinkState::BOOTLOADER ? "Bootloader"
+                                         : state == LinkState::FLASHING ? "Updating firmware"
+                                                                        : "Disconnected");
+    this->pub_amp_state_ = -99;  // republish the real state on reconnect
   }
   if (this->connected_sensor_ != nullptr)
     this->connected_sensor_->publish_state(state == LinkState::CONNECTED);
@@ -396,36 +431,70 @@ void TWAmp::after_connect_(bool amp_was_reset) {
   // Standby is not persisted by the amp; if HA switched it off, re-apply after a reset.
   if (amp_was_reset && this->power_commanded_ && !this->desired_power_)
     this->queue_(CMD_STANDBY, {0x01});
+  // An amp that was already enumerated answers Enumerate with FAIL 04 (no fingerprint): read it
+  if (this->amp_sig_ == 0)
+    this->queue_(CMD_CRC_APP, {}, false, ADDR, 1500);
   this->update();
+}
+
+void TWAmp::set_fingerprint_(uint32_t sig) {
+  if (sig == this->amp_sig_ && this->fingerprint_published_)
+    return;
+  this->amp_sig_ = sig;
+  if (this->firmware_sensor_ != nullptr) {
+    char buf[12];
+    snprintf(buf, sizeof(buf), "0x%08X", (unsigned) sig);
+    this->firmware_sensor_->publish_state(buf);
+    this->fingerprint_published_ = true;
+  }
+}
+
+// Publish helpers: only send a state to Home Assistant when it differs from the last one sent
+// (polls repeat every value every update_interval).
+void TWAmp::pub_input_(int32_t input) {
+  if (this->input_select_ == nullptr || input < 0 || input > 3 || input == this->pub_input_val_)
+    return;
+  this->pub_input_val_ = input;
+  this->input_select_->publish_state(INPUT_NAMES[input]);
+}
+
+void TWAmp::pub_number_(TWAmpNumber *n, float &last, float value) {
+  if (n == nullptr || value == last)
+    return;
+  last = value;
+  n->publish_state(value);
+}
+
+void TWAmp::pub_switch_(TWAmpSwitch *s, int8_t &last, bool value) {
+  if (s == nullptr || last == (int8_t) value)
+    return;
+  last = (int8_t) value;
+  s->publish_state(value);
 }
 
 void TWAmp::apply_param_(uint16_t index, int32_t value) {
   switch (index) {
     case 0:
-      if (this->input_select_ != nullptr && value >= 0 && value <= 3)
-        this->input_select_->publish_state(INPUT_NAMES[value]);
+      this->pub_input_(value);
       break;
     case 1: {
       this->volume_ = value;
       this->volume_known_ = true;
       const bool muted = value <= VOLUME_MUTE;
-      if (this->mute_switch_ != nullptr)
-        this->mute_switch_->publish_state(muted);
+      this->pub_switch_(this->mute_switch_, this->pub_mute_, muted);
       if (!muted) {
         this->premute_volume_ = value;
         this->premute_known_ = true;
-        if (this->volume_number_ != nullptr && !this->pending_volume_set_)
-          this->volume_number_->publish_state(value / 4.0f);
+        if (!this->pending_volume_set_)
+          this->pub_number_(this->volume_number_, this->pub_volume_, value / 4.0f);
       }
       break;
     }
     case 2:
-      if (this->bass_number_ != nullptr)
-        this->bass_number_->publish_state(value);
+      this->pub_number_(this->bass_number_, this->pub_bass_, (float) value);
       break;
     case 3:
-      if (this->treble_number_ != nullptr)
-        this->treble_number_->publish_state(value);
+      this->pub_number_(this->treble_number_, this->pub_treble_, (float) value);
       break;
     default:
       break;
@@ -433,18 +502,18 @@ void TWAmp::apply_param_(uint16_t index, int32_t value) {
 }
 
 void TWAmp::apply_amp_state_(int32_t state) {
-  if (this->state_sensor_ != nullptr)
+  if (this->state_sensor_ != nullptr && state != this->pub_amp_state_) {
+    this->pub_amp_state_ = state;
     this->state_sensor_->publish_state(state >= 0 && state <= 5 ? AMP_STATE_NAMES[state] : "Unknown");
-  if (this->power_switch_ != nullptr)
-    this->power_switch_->publish_state(state != 5);
+  }
+  this->pub_switch_(this->power_switch_, this->pub_power_, state != 5);
 }
 
 // ---------------------------------------------------------------- commands from HA
 
 void TWAmp::set_input(int32_t input) {
   this->queue_set_param_(0, input, false);
-  if (this->input_select_ != nullptr)
-    this->input_select_->publish_state(INPUT_NAMES[input]);
+  this->pub_input_(input);
 }
 
 void TWAmp::set_volume_db(float db) {
@@ -455,10 +524,9 @@ void TWAmp::set_volume_db(float db) {
     q = VOLUME_MUTE;
   this->pending_volume_ = q;
   this->pending_volume_set_ = true;
-  if (this->volume_number_ != nullptr)
-    this->volume_number_->publish_state(q / 4.0f);
-  if (this->mute_switch_ != nullptr && q > VOLUME_MUTE)
-    this->mute_switch_->publish_state(false);  // setting a volume unmutes
+  this->pub_number_(this->volume_number_, this->pub_volume_, q / 4.0f);
+  if (q > VOLUME_MUTE)
+    this->pub_switch_(this->mute_switch_, this->pub_mute_, false);  // setting a volume unmutes
 }
 
 void TWAmp::set_tone(bool bass, int32_t db) {
@@ -467,17 +535,26 @@ void TWAmp::set_tone(bool bass, int32_t db) {
   if (db < -18)
     db = -18;
   this->queue_set_param_(bass ? 2 : 3, db, true);
-  TWAmpNumber *n = bass ? this->bass_number_ : this->treble_number_;
-  if (n != nullptr)
-    n->publish_state(db);
+  if (bass) {
+    this->pub_number_(this->bass_number_, this->pub_bass_, (float) db);
+  } else {
+    this->pub_number_(this->treble_number_, this->pub_treble_, (float) db);
+  }
 }
 
 void TWAmp::set_power(bool on) {
   this->desired_power_ = on;
   this->power_commanded_ = true;
   this->queue_(CMD_STANDBY, {(uint8_t) (on ? 0x00 : 0x01)}, true);
-  if (this->power_switch_ != nullptr)
-    this->power_switch_->publish_state(on);
+  this->pub_switch_(this->power_switch_, this->pub_power_, on);
+  // The amp state has no event: re-read it soon instead of waiting for the next poll
+  // (standby takes ~0.1 s, waking ~0.35 s)
+  for (uint32_t ms : {600u, 1500u}) {
+    this->set_timeout(ms == 600 ? "twamp_pwr_a" : "twamp_pwr_b", ms, [this]() {
+      if (this->link_ == LinkState::CONNECTED)
+        this->queue_get_var_(2);
+    });
+  }
 }
 
 void TWAmp::set_mute(bool mute) {
@@ -491,8 +568,7 @@ void TWAmp::set_mute(bool mute) {
   } else {
     this->queue_set_param_(1, this->premute_known_ ? this->premute_volume_ : this->unmute_quarter_db_, true);
   }
-  if (this->mute_switch_ != nullptr)
-    this->mute_switch_->publish_state(mute);
+  this->pub_switch_(this->mute_switch_, this->pub_mute_, mute);
 }
 
 }  // namespace twamp

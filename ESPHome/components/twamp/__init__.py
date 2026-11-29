@@ -10,7 +10,8 @@ All entities are optional and configured under the hub:
 """
 
 import esphome.codegen as cg
-from esphome.components import binary_sensor, number, select, switch, text_sensor, uart
+from esphome.components import binary_sensor, number, select, sensor, switch, text_sensor, uart, web_server_base
+from esphome.components.web_server_base import CONF_WEB_SERVER_BASE_ID
 import esphome.config_validation as cv
 from esphome.const import (
     CONF_ID,
@@ -22,12 +23,14 @@ from esphome.const import (
     DEVICE_CLASS_RUNNING,
     DEVICE_CLASS_SOUND,
     ENTITY_CATEGORY_DIAGNOSTIC,
+    STATE_CLASS_MEASUREMENT,
     UNIT_DECIBEL,
+    UNIT_PERCENT,
 )
 
 CODEOWNERS = []
-DEPENDENCIES = ["uart"]
-AUTO_LOAD = ["binary_sensor", "number", "select", "switch", "text_sensor"]
+DEPENDENCIES = ["uart", "network"]
+AUTO_LOAD = ["binary_sensor", "number", "select", "sensor", "switch", "text_sensor", "web_server_base"]
 
 CONF_INPUT = "input"
 CONF_VOLUME = "volume"
@@ -43,6 +46,10 @@ CONF_AMP_STATE = "amp_state"
 CONF_FIRMWARE = "firmware"
 CONF_BOOTLOADER_AUTO_RUN = "bootloader_auto_run"
 CONF_UNMUTE_VOLUME = "unmute_volume"
+CONF_UPDATE_PAGE = "update_page"
+CONF_UPDATE_PASSWORD = "update_password"
+CONF_UPDATE_STATUS = "update_status"
+CONF_UPDATE_PROGRESS = "update_progress"
 
 INPUT_OPTIONS = ["Optical", "Coax 1", "Coax 2", "Analog"]
 
@@ -108,6 +115,20 @@ CONFIG_SCHEMA = (
             cv.Optional(CONF_BOOTLOADER_AUTO_RUN, default=False): cv.boolean,
             # Volume restored by "unmute" if the pre-mute volume is unknown (e.g. after an ESP reboot).
             cv.Optional(CONF_UNMUTE_VOLUME, default=-30.0): cv.float_range(min=-237.5, max=17.75),
+            # Amp firmware update page at http://<device>/twamp (served by ESPHome's web server)
+            cv.GenerateID(CONF_WEB_SERVER_BASE_ID): cv.use_id(web_server_base.WebServerBase),
+            cv.Optional(CONF_UPDATE_PAGE, default=True): cv.boolean,
+            cv.Optional(CONF_UPDATE_PASSWORD): cv.string_strict,
+            cv.Optional(CONF_UPDATE_STATUS): text_sensor.text_sensor_schema(
+                icon="mdi:update", entity_category=ENTITY_CATEGORY_DIAGNOSTIC
+            ),
+            cv.Optional(CONF_UPDATE_PROGRESS): sensor.sensor_schema(
+                unit_of_measurement=UNIT_PERCENT,
+                accuracy_decimals=0,
+                icon="mdi:progress-upload",
+                state_class=STATE_CLASS_MEASUREMENT,
+                entity_category=ENTITY_CATEGORY_DIAGNOSTIC,
+            ),
         }
     )
     .extend(cv.polling_component_schema("5s"))
@@ -126,6 +147,12 @@ async def to_code(config):
 
     cg.add(var.set_bootloader_auto_run(config[CONF_BOOTLOADER_AUTO_RUN]))
     cg.add(var.set_unmute_volume(config[CONF_UNMUTE_VOLUME]))
+
+    if config[CONF_UPDATE_PAGE]:
+        base = await cg.get_variable(config[CONF_WEB_SERVER_BASE_ID])
+        cg.add(var.set_web_server_base(base))
+        if pw := config.get(CONF_UPDATE_PASSWORD):
+            cg.add(var.set_update_password(pw))
 
     if conf := config.get(CONF_INPUT):
         sel = await select.new_select(conf, options=INPUT_OPTIONS)
@@ -164,7 +191,12 @@ async def to_code(config):
             sens = await binary_sensor.new_binary_sensor(conf)
             cg.add(getattr(var, setter)(sens))
 
-    for key, setter in ((CONF_AMP_STATE, "set_state_sensor"), (CONF_FIRMWARE, "set_firmware_sensor")):
+    if conf := config.get(CONF_UPDATE_PROGRESS):
+        sens = await sensor.new_sensor(conf)
+        cg.add(var.set_update_progress_sensor(sens))
+
+    for key, setter in ((CONF_AMP_STATE, "set_state_sensor"), (CONF_FIRMWARE, "set_firmware_sensor"),
+                        (CONF_UPDATE_STATUS, "set_update_status_sensor")):
         if conf := config.get(key):
             ts = await text_sensor.new_text_sensor(conf)
             cg.add(getattr(var, setter)(ts))

@@ -83,6 +83,49 @@ $c = "$env:LOCALAPPDATA\esphome\Cache\idf"; $env:IDF_TOOLS_PATH = $c; $env:IDF_P
 - `[twamp] No reply from the amp`: check the TX/RX crossover, the shared GND, that the amp is powered, and that nothing else (e.g. CommsServer) is holding the bus in a bad state.
 - After about a minute without Wi-Fi, the ESP starts a `tw-amp fallback` hotspot (password: `fallback_password`) with a captive portal at http://192.168.4.1.
 
+## Updating the amp firmware through the ESP
+
+The bridge programs the amp itself, through the amp's serial bootloader. No PC cable is needed.
+
+1. Build the amp firmware (`Code/trunk/build.sh gcc15`, giving `build/gcc15/nu-tiny-m051.bin`), or use a saved image from `Code/trunk/bin/`.
+2. Open **http://tw-amp.local/twamp**. Choose the `.bin`, enter the update password (`update_password`; the example YAML uses `ota_password` from `secrets.yaml`), then press **Upload and flash**.
+3. Keep the amp switched on until the status says **Update OK** (about 16 s). The status and progress also appear in Home Assistant as *Amp update status* and *Amp update progress*.
+
+**Bootloader dry run** enters the bootloader, checks the app CRC and starts the app again, with nothing erased (about 2 s). Use it to check the path before a real update.
+
+From a PC:
+
+```powershell
+$pw = "<update password>"
+Invoke-WebRequest -Method Post http://tw-amp.local/twamp/update -Headers @{ 'X-TWAmp-Password' = $pw } `
+  -ContentType 'application/octet-stream' -InFile nu-tiny-m051.bin
+# or: curl -H "X-TWAmp-Password: $pw" -H "Content-Type: application/octet-stream" --data-binary @nu-tiny-m051.bin http://tw-amp.local/twamp/update
+Invoke-WebRequest http://tw-amp.local/twamp/status   # JSON: busy, progress, link, amp_firmware, status
+```
+
+How it works (`components/twamp/twamp_flash.cpp`):
+- **Upload and checks:** the whole image is uploaded into the ESP's RAM and checked before anything on the amp is touched: size 1–64 KB, padded to a multiple of 4, and a vector table with the stack pointer in RAM and an in-image reset vector.
+- **Sequence:** it then runs the sequence proven with `Code/tools/twamp-flash.ps1`:
+  1. Check the bootloader CRC, then `RUN [01]`.
+  2. Confirm the bootloader answers (node type 0x49).
+  3. Erase with 0x22.
+  4. Write 240-byte chunks with 0x26.
+  5. Verify the CRC with 0x2A, then `RUN [00]`.
+  6. Confirm the app is back with the new fingerprint.
+- **Retries:** a failed write restarts from the erase, up to 3 times.
+- **Polling:** the bridge's normal polling pauses during the update and resumes afterwards.
+- **Power:** this amp boots from APROM, so losing **power** between the erase and the final check leaves it with no app (recovery needs SWD). A failed *transfer* is recoverable: the amp waits in its bootloader, so upload again.
+
+Measured on the amp on 2026-11-29: dry run 2.3 s; full update of an 11,080-byte image 16.1 s.
+
+## Testing
+
+`tools/e2e_test.py` drives the bridge through the ESPHome native API, the same interface Home Assistant uses. It changes treble, volume, mute and power, checks each one, and restores them:
+
+```powershell
+& "$env:USERPROFILE\.venvs\esphome\Scripts\python.exe" tools\e2e_test.py --host tw-amp.local --secrets secrets.yaml
+```
+
 ## Living alongside PC firmware updates
 
 - The bridge **never broadcasts Reset Address**. That would knock a PC flasher's session off the amp. It only sends Enumerate, which an already-addressed amp answers with "already enumerated".

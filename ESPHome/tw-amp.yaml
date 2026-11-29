@@ -63,6 +63,8 @@ twamp:
   update_interval: 5s          # events push changes instantly; polling is the backup
   bootloader_auto_run: false   # true = restart the amp app if the bridge finds the bootloader
   unmute_volume: -30           # dB, used by unmute when the pre-mute volume is unknown
+  # Amp firmware updates: http://tw-amp.local/twamp (upload the amp .bin; the bridge flashes it)
+  update_password: !secret ota_password
 
   input:
     name: Input
@@ -93,3 +95,7 @@ twamp:
     name: Amp state
   firmware:
     name: Amp firmware
+  update_status:
+    name: Amp update status
+  update_progress:
+    name: Amp update progress

@@ -21,10 +21,15 @@ BmsSlave bmsNode0(&(Uart::Uart0), &(Uart::Uart1), slaveCmdProcess, BmsComms::TYP
 static volatile uint16_t eventRate = 0, eventCountdown = 0, pendingEvents = 0;
 static volatile int32_t eventVals[16];
 
-// The port (UART0/COMM-upstream or UART1/daisy-chain side) the host last sent a request on.
-// Replies always go back out of the receiving port; events must follow the host too, or a
-// host on UART1 never sees them.
-static BmsProc * volatile hostProc = 0;
+// Every port a host has sent a request on: [0] = UART0 side, [1] = UART1 side. Replies always
+// go back out of the receiving port; events go to every host port, so a PC on one jack and the
+// Home Assistant bridge on the other both see changes made by the other (or the front panel).
+static BmsProc * volatile hostProcs[2] = { 0, 0 };
+
+static inline unsigned portIndex(BmsProc *proc)
+{
+	return (proc->GetUartResp() == &Uart::Uart0) ? 0 : 1;
+}
 
 bool SendEvent(uint16_t event, int32_t val)
 {
@@ -45,8 +50,8 @@ bool CheckEvents()
 	int32_t val;
 
 	uint32_t primask = irqSave();
-	BmsProc *proc = hostProc;
-	if (!pendingEvents || !proc)
+	BmsProc *procs[2] = { hostProcs[0], hostProcs[1] };
+	if (!pendingEvents || (!procs[0] && !procs[1]))
 	{
 		irqRestore(primask);
 		return false;
@@ -57,9 +62,9 @@ bool CheckEvents()
 		irqRestore(primask);
 		return false;
 	}
-	// Don't start talking while a request is half received: the reply to it would
-	// be sent from the UART interrupt and the two frames could interleave.
-	if (!proc->RxIdle())
+	// Don't start talking while a request is half received on a host port: the reply to it
+	// would be sent from the UART interrupt and the two frames could interleave.
+	if ((procs[0] && !procs[0]->RxIdle()) || (procs[1] && !procs[1]->RxIdle()))
 	{
 		irqRestore(primask);
 		return false;
@@ -75,18 +80,24 @@ bool CheckEvents()
 	val = eventVals[i];
 	irqRestore(primask);
 
-	// Mask that port's UART interrupt (which sends command replies on the same wire) while the
-	// event frame goes out, so the two can never interleave. Received bytes wait in the FIFO.
-	IRQn_Type irq = (proc->GetUartResp() == &Uart::Uart0) ? UART0_IRQn : UART1_IRQn;
-	NVIC_DisableIRQ(irq);
 	int32_t r[2];
 	((uint16_t*)r)[1] = i;
 	r[1] = val;
-	// Unsolicited notification: nothing acknowledges it, so don't leave the sender marked
-	// busy (bug B2: that blocked every event after the first).
-	proc->SendCmd((BmsProc::CMDS)CMDS_UPDATE_EVENT, BMS_MASTER_ADDRESS, (uint8_t*)(((uint16_t*)r) + 1), 6);
-	proc->ResetMaster();
-	NVIC_EnableIRQ(irq);
+	for (unsigned p = 0; p < 2; ++p)
+	{
+		BmsProc *proc = procs[p];
+		if (!proc)
+			continue;
+		// Mask that port's UART interrupt (which sends command replies on the same wire) while
+		// the event frame goes out, so the two can never interleave. Received bytes wait in the FIFO.
+		IRQn_Type irq = (p == 0) ? UART0_IRQn : UART1_IRQn;
+		NVIC_DisableIRQ(irq);
+		// Unsolicited notification: nothing acknowledges it, so don't leave the sender marked
+		// busy (bug B2: that blocked every event after the first).
+		proc->SendCmd((BmsProc::CMDS)CMDS_UPDATE_EVENT, BMS_MASTER_ADDRESS, (uint8_t*)(((uint16_t*)r) + 1), 6);
+		proc->ResetMaster();
+		NVIC_EnableIRQ(irq);
+	}
 	return true;
 }
 
@@ -132,7 +143,7 @@ bool slaveCmdProcess(BmsProc *bmsComms, BmsProc::msgContext_t *msg, unsigned rxD
 	}
 	else
 	{
-		hostProc = bmsComms; // events follow the host's port
+		hostProcs[portIndex(bmsComms)] = bmsComms; // this port has a host: send it events
 		bool successful = true;
 		BmsProc::wordAlignedByte_t *rxDataW = msg->data;
 		uint8_t *rxData = (uint8_t*)rxDataW;
