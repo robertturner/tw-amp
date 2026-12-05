@@ -21,12 +21,19 @@ esp32:
     type: esp-idf
 
 external_components:
-  # Folder holding components/twamp. In Home Assistant: copy ESPHome/components to
-  # /config/esphome/components and keep this path.
+  # The twamp component, fetched from the public tw-amp repository
   - source:
-      type: local
-      path: components
+      type: git
+      url: https://github.com/robertturner/tw-amp
+      ref: master
+      path: ESPHome/components
     components: [twamp]
+    refresh: 1d
+  # For local development instead (a components/twamp folder next to this file):
+  # - source:
+  #     type: local
+  #     path: components
+  #   components: [twamp]
 
 logger:
   # Log over the USB-C port, leaving GPIO16/17 (UART0 pins) free for the amp

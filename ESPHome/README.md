@@ -53,11 +53,21 @@ automation:
 
 ## Installing
 
-### Home Assistant ESPHome add-on
+### Home Assistant ESPHome add-on (Device Builder)
 
-1. Copy `ESPHome/components/` to `/config/esphome/components/`, so you end up with `/config/esphome/components/twamp/__init__.py` and the rest.
-2. Copy `tw-amp.yaml` to `/config/esphome/`. Put its secrets (`wifi_ssid`, `wifi_password`, `fallback_password`, `ota_password`, `api_encryption_key`) in the add-on's `secrets.yaml`; `secrets.example.yaml` is a template.
-3. Install. The first flash goes over USB-C (web serial or the add-on's "Plug into this computer"); after that, use OTA.
+`tw-amp.yaml` fetches the component from this public repository (`external_components`, git source `https://github.com/robertturner/tw-amp`, path `ESPHome/components`), so nothing needs copying except the YAML and its secrets.
+
+1. **+ New device → Import from file** (or create a device named `tw-amp`, then **Edit** and paste in `tw-amp.yaml`).
+2. Under **Secrets**, add `wifi_ssid`, `wifi_password`, `fallback_password`, `ota_password` and `api_encryption_key`; `secrets.example.yaml` is a template.
+   - For a board that is already flashed, the values must match the ones it was built with. Otherwise HA can't connect and wireless updates are refused.
+3. Run **⋮ → Validate** ("Cloning https://github.com/robertturner/tw-amp@master", then "Configuration is valid").
+4. Install:
+   - first flash over USB-C, using web serial or "Plug into this computer";
+   - after that, **Install → Wirelessly**.
+   - If the add-on can't find `tw-amp.local`, add `use_address: <ip>` under `wifi:`.
+5. **Settings → Devices & services → + Add integration → ESPHome**: host = the board's IP, port 6053, and the `api_encryption_key`. This step works even where mDNS discovery doesn't reach HA.
+
+The component is refreshed from `master` at most once a day (`refresh: 1d`). To develop locally, switch to the commented-out `type: local` source in `tw-amp.yaml`.
 
 ### Command line (this PC)
 
