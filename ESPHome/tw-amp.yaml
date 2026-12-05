@@ -45,7 +45,8 @@ api:
 
 ota:
   - platform: esphome
-    password: !secret ota_password
+    # Encrypted uploads using the api encryption key (no separate OTA password)
+    encryption: {}
 
 wifi:
   ssid: !secret wifi_ssid
@@ -70,7 +71,8 @@ twamp:
   update_interval: 5s          # events push changes instantly; polling is the backup
   bootloader_auto_run: false   # true = restart the amp app if the bridge finds the bootloader
   unmute_volume: -30           # dB, used by unmute when the pre-mute volume is unknown
-  # Amp firmware updates: http://tw-amp.local/twamp (upload the amp .bin; the bridge flashes it)
+  # Amp firmware updates: http://tw-amp.local/twamp (upload the amp .bin; the bridge flashes it).
+  # Password for that page (the secret keeps its old name; ESPHome OTA itself now uses encryption).
   update_password: !secret ota_password
 
   input:

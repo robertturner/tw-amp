@@ -60,6 +60,8 @@ automation:
 1. **+ New device → Import from file** (or create a device named `tw-amp`, then **Edit** and paste in `tw-amp.yaml`).
 2. Under **Secrets**, add `wifi_ssid`, `wifi_password`, `fallback_password`, `ota_password` and `api_encryption_key`; `secrets.example.yaml` is a template.
    - For a board that is already flashed, the values must match the ones it was built with. Otherwise HA can't connect and wireless updates are refused.
+   - ESPHome OTA is encrypted with `api_encryption_key` (`ota: encryption: {}`). `ota_password` is now only the password for the amp update page (`update_password`).
+   - **Switching over (untested):** boards built before 2026-12-06 used an OTA password. Their log says "Encryption: offered, plaintext accepted", so the first encrypted wireless install should be accepted. If it's refused, put `password: !secret ota_password` back under `ota:` for that one install, or flash once over USB.
 3. Run **⋮ → Validate** ("Cloning https://github.com/robertturner/tw-amp@master", then "Configuration is valid").
 4. Install:
    - first flash over USB-C, using web serial or "Plug into this computer";
