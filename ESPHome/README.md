@@ -9,18 +9,23 @@ It needs the **2026 amp firmware** (`Code/trunk`, flashed 2026-11-28 or later). 
 | ESP32-C6 Super Mini | Amp serial jack (4P4C) |
 |---|---|
 | GND | pin 1, GND |
-| GPIO16 (labelled TX) | amp **RX** pin |
-| GPIO17 (labelled RX) | amp **TX** pin |
-| — | pin 4 (~3 V out): **leave unconnected**; it can't power an ESP32 |
+| GPIO17 (labelled RX on the board), UART **TX**, open-drain | amp **RX** pin |
+| GPIO16 (labelled TX on the board), UART **RX** | amp **TX** pin |
+| 5 V / 3.3 V in | pin 4, **only on an amp modified to supply power there** (as this one is); otherwise leave it unconnected and use USB-C |
 
-- Power the ESP32 from its own USB-C supply.
-- Both sides are 3.3 V logic, so no level shifter is needed:
-  - the amp's RX input is diode-isolated with a pull-up, so the ESP can only pull it low;
-  - the amp's TX output is open-drain with a 1 kΩ pull-up.
-- **Which jack:** on COMM1 the amp TX is pin 2 and RX is pin 3. On COMM2 they are swapped (pin 3 TX, pin 2 RX). The bridge works on either port.
-  - On this unit, the USB-TTL cable that was "on COMM1" turned out to be on the firmware's UART1, so check pin 2/3 with a meter rather than trusting the jack names.
+These are the defaults in `tw-amp.yaml`, for the jack the bridge uses on this amp. The board's TX/RX silkscreen refers to UART0's default pins, so it reads backwards here.
+
+- **Power:** on this amp, pin 4 was modified to power the ESP through the 4P4C lead, so ground is shared through pin 1. On an unmodified amp, pin 4 is ~3 V through a BAT54 diode and can't power an ESP32: use USB-C, and still connect GND to pin 1.
+- **Which jack:** the two jacks have **pins 2 and 3 swapped**. A lead wired for one jack is crossed in the other, and the bridge then gets no reply at all.
+  - On COMM1, the amp TX is pin 2 and RX is pin 3; on COMM2 they are swapped.
+  - Measured on 2026-12-06: the amp firmware answers on both ports. In the other jack the bridge only worked with TX and RX swapped in the config; the alternative pins are commented in the `uart:` block.
+  - On this unit, the jack names in the old notes didn't match the firmware's UART numbering, so check pins 2/3 with a meter rather than trusting labels.
   - Plain telephone cords are often reversed; identify wires with a continuity meter.
-- You can keep a PC on one port and the ESP on the other. Both get replies, and events go to whichever host spoke last. Note that the bridge's polling makes it the host that "spoke last" most of the time.
+- **Open-drain TX:** the ESP only ever pulls the line low; the amp has 1 kΩ pull-ups. A wrong jack or crossed lead then means silence, never two outputs fighting.
+- **Logic levels:** both sides are 3.3 V, so no level shifter is needed:
+  - the amp's RX input is diode-isolated with a pull-up;
+  - the amp's TX output is open-drain with a 1 kΩ pull-up.
+- **Two hosts:** you can keep a PC on one jack and the ESP on the other. Both get replies, and events go to every port a host has used.
 - GPIO16/17 aren't strapping pins on the C6. ESPHome logs over USB (`hardware_uart: USB_SERIAL_JTAG`), so those pins are free.
 
 ## Home Assistant entities

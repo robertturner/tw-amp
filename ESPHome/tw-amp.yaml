@@ -1,10 +1,12 @@
 # TW Amp <-> Home Assistant bridge on a "Super Mini ESP32-C6".
 #
 # Wiring (3.3 V logic on both sides; see README.md):
-#   ESP32-C6 GPIO16 (TX) -> amp RX pin
-#   ESP32-C6 GPIO17 (RX) <- amp TX pin
-#   ESP32-C6 GND         -- amp GND (pin 1)
-# Power the ESP32 from its own USB supply, NOT from the amp's pin 4.
+#   ESP32-C6 GPIO17 (TX, open-drain) -> amp RX pin
+#   ESP32-C6 GPIO16 (RX)             <- amp TX pin
+#   ESP32-C6 GND                     -- amp GND (pin 1)
+# The two amp jacks have pins 2/3 swapped; these pins suit the jack the bridge uses on this amp.
+# For the other jack, swap them (see the uart: block). On this amp, pin 4 was modified to power
+# the ESP32; on an unmodified amp pin 4 (~3 V through a diode) cannot, so use USB power.
 
 substitutions:
   name: tw-amp
@@ -59,8 +61,17 @@ captive_portal:
 
 uart:
   id: amp_uart
-  tx_pin: GPIO16
-  rx_pin: GPIO17
+  # TX is open-drain: the ESP only pulls the line low (the amp has 1 kOhm pull-ups), so a lead in
+  # the wrong jack gives silence, never two outputs fighting.
+  tx_pin:
+    number: GPIO17
+    mode:
+      output: true
+      open_drain: true
+  rx_pin: GPIO16
+  # For the other jack (pins 2/3 swapped), use instead:
+  #   tx_pin: {number: GPIO16, mode: {output: true, open_drain: true}}
+  #   rx_pin: GPIO17
   baud_rate: 9600
   data_bits: 8
   parity: NONE
